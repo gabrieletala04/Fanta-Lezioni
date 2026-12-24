@@ -769,36 +769,9 @@
             <label for="cName">Nome</label>
             <input type="text" id="cName" required maxlength="24" />
           </div>
-          <div class="field">
-            <label for="cEmoji">Emoji / sigla</label>
-            <input type="text" id="cEmoji" value="●" required maxlength="8" />
-          </div>
-          <div class="field">
-            <label for="cMode">Colore</label>
-            <select id="cMode">
-              <option value="solid">Tinta unita</option>
-              <option value="gradient">Gradiente</option>
-            </select>
-          </div>
-          <div class="field">
-            <label for="cC1">Colore 1</label>
-            <input type="color" id="cC1" value="#2563eb" />
-          </div>
-          <div class="field hidden" id="cC2Wrap">
-            <label for="cC2">Colore 2</label>
-            <input type="color" id="cC2" value="#e11d48" />
-          </div>
-          <div class="field hidden" id="cAngWrap">
-            <label for="cAng">Angolo</label>
-            <select id="cAng">
-              <option value="135deg">135°</option>
-              <option value="90deg">90°</option>
-              <option value="180deg">180°</option>
-            </select>
-          </div>
         </form>
         <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:12px;">
-          <div id="cPrev" class="av" style="background:#2563eb; color:#fff;">●</div>
+          <span class="muted">La foto si aggiunge dalla scheda Profilo</span>
           <button type="submit" form="createForm" class="btn btn-b btn-xs">Salva</button>
         </div>
       </div>
@@ -997,6 +970,22 @@
   <!-- Barra di navigazione inferiore -->
   <input type="file" id="filePhoto" accept="image/*" class="hidden" />
 
+  <div id="crop" class="hidden" role="dialog" aria-modal="true" aria-label="Ritaglia foto" style="position:fixed; inset:0; z-index:40; display:flex; align-items:center; justify-content:center; padding:16px; background:rgba(2,6,23,0.75);">
+    <div class="card" style="width:100%; max-width:340px; margin:0; background:var(--glass-hi);">
+      <h3>Ritaglia foto</h3>
+      <div class="muted" style="margin-bottom:10px;">Trascina per spostare, usa il cursore per ingrandire</div>
+      <div style="position:relative; overflow:hidden; border-radius:16px;">
+        <canvas id="cropCanvas" width="480" height="480" style="width:100%; display:block; touch-action:none; cursor:move; background:#000;"></canvas>
+        <div style="position:absolute; inset:0; border-radius:50%; box-shadow:0 0 0 999px rgba(0,0,0,0.5); border:2px solid #fff; pointer-events:none;"></div>
+      </div>
+      <input type="range" id="cropZoom" min="1" max="4" step="0.01" value="1" aria-label="Zoom" style="width:100%; margin:12px 0;" />
+      <div style="display:flex; justify-content:flex-end; gap:8px;">
+        <button type="button" class="btn btn-s" id="cropCancel">Annulla</button>
+        <button type="button" class="btn btn-b" id="cropSave">Salva foto</button>
+      </div>
+    </div>
+  </div>
+
   <nav class="bar" aria-label="Navigazione">
     <button type="button" class="active" data-s="v-classifica" aria-label="Classifica">
       <svg class="ico" viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4z"/></svg>
@@ -1040,7 +1029,7 @@
     const hex = (v, d) => /^#[0-9a-f]{6}$/i.test(v) ? v : d;
 
     const hasPhoto = (p) => /^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(p.photo || "");
-    const face = (p) => hasPhoto(p) ? "" : esc(p.emoji);
+    const face = (p) => hasPhoto(p) ? "" : esc(Array.from(p.name || "?")[0].toUpperCase());
 
     function avBg(p) {
       if (hasPhoto(p)) return `background:url(${p.photo}) center/cover;`;
@@ -1565,11 +1554,16 @@
 
       document.getElementById("prBody").innerHTML = `
         <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;">
-          <div style="display:flex; align-items:center; gap:10px;">
-            <div class="av" style="width:48px; height:48px; ${avBg(p)} color:#fff;">${face(p)}</div>
-            <div>
-              <div style="font-weight:900; font-size:1rem;">${esc(p.name)}</div>
-              <div class="muted">${won.length ? won.join(", ") : "-"}</div>
+          <div style="display:flex; align-items:center; gap:14px; min-width:0; width:100%;">
+            <div class="av" style="width:104px; height:104px; font-size:40px; ${avBg(p)} color:#fff;">${face(p)}</div>
+            <div style="min-width:0;">
+              <div style="font-weight:900; font-size:1.15rem; overflow-wrap:anywhere;">${esc(p.name)}</div>
+              <div style="font-weight:900; font-size:1.7rem; color:var(--blue); line-height:1.2;">${r.pts} <span style="font-size:0.85rem;">punti</span></div>
+              <div style="display:flex; align-items:center; gap:6px; font-weight:800;">
+                ${r.pos}° posto
+                ${r.pos === 1 ? '<svg class="ico" role="img" aria-label="Primo in classifica" viewBox="0 0 24 24" style="width:20px; height:20px; color:var(--blue);"><path d="M8 21h8M12 15v6M7 4h10v6a5 5 0 0 1-10 0V4zM7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3"/></svg>' : ""}
+              </div>
+              <div class="muted">${won.length ? "Mesi vinti: " + won.join(", ") : ""}</div>
             </div>
           </div>
           <button type="button" class="btn btn-s btn-xs own" onclick="st.me='${p.id}'; save(); pop('Attivo');">Profilo attivo</button>
@@ -1589,17 +1583,6 @@
             <span id="gapBadge" class="pill-val"></span>
           </div>
           <div id="gapChartWrap" style="width:100%;"></div>
-        </div>
-        <div class="panel own" style="margin-top:10px;">
-          <div class="grid">
-            <div class="field"><label>Emoji</label><input type="text" id="eEmj" value="${esc(p.emoji)}" maxlength="8" /></div>
-            <div class="field"><label>Colore</label><select id="eMod"><option value="solid" ${p.mode === "solid" ? "selected" : ""}>Tinta unita</option><option value="gradient" ${p.mode === "gradient" ? "selected" : ""}>Gradiente</option></select></div>
-            <div class="field"><label>Colore 1</label><input type="color" id="eC1" value="${hex(p.c1, "#2563eb")}" /></div>
-            <div class="field"><label>Colore 2</label><input type="color" id="eC2" value="${hex(p.c2, "#e11d48")}" /></div>
-          </div>
-          <div style="margin-top:8px; display:flex; justify-content:flex-end;">
-            <button type="button" class="btn btn-b btn-xs" onclick="saveStyle('${p.id}')">Aggiorna</button>
-          </div>
         </div>
         <div class="own" style="margin-top:10px; display:flex; flex-wrap:wrap; gap:6px; justify-content:flex-end;">
           <button type="button" class="btn btn-b btn-xs" onclick="pickPhoto('${esc(p.id)}')">${hasPhoto(p) ? "Cambia foto" : "Carica foto"}</button>
@@ -1671,16 +1654,6 @@
       `;
     }
 
-    function saveStyle(pid) {
-      const p = getP(pid);
-      if (!p || !canPts()) return;
-      p.emoji = document.getElementById("eEmj").value.trim() || p.emoji;
-      p.mode = document.getElementById("eMod").value;
-      p.c1 = document.getElementById("eC1").value;
-      p.c2 = document.getElementById("eC2").value;
-      save(); renderAll(); pop("Salvato");
-    }
-
     function renderHist() {
       const f = document.getElementById("hFilter");
       const prev = f.value || "all";
@@ -1744,7 +1717,23 @@
       save(); renderAll(); pop("Foto tolta");
     }
 
-    // ritaglia un quadrato al centro e lo rimpicciolisce a 160 px
+    // ritaglio: img spostata di (x, y) dal centro e ingrandita di zoom
+    const crop = { img: null, x: 0, y: 0, zoom: 1 };
+    const cv = document.getElementById("cropCanvas");
+
+    function drawCrop(target) {
+      const size = target.width;
+      const scale = size / Math.min(crop.img.width, crop.img.height) * crop.zoom;
+      const w = crop.img.width * scale, h = crop.img.height * scale;
+      // la foto copre sempre tutto il riquadro
+      const mx = (w / size - 1) / 2, my = (h / size - 1) / 2;
+      crop.x = Math.max(-mx, Math.min(mx, crop.x));
+      crop.y = Math.max(-my, Math.min(my, crop.y));
+      target.getContext("2d").drawImage(crop.img, (size - w) / 2 + crop.x * size, (size - h) / 2 + crop.y * size, w, h);
+    }
+
+    function closeCrop() { document.getElementById("crop").classList.add("hidden"); crop.img = null; }
+
     document.getElementById("filePhoto").addEventListener("change", (e) => {
       const file = e.target.files && e.target.files[0];
       e.target.value = "";
@@ -1753,20 +1742,43 @@
       const img = new Image();
       img.onload = () => {
         URL.revokeObjectURL(url);
-        const p = getP(photoFor);
-        if (!p || !canPts()) return;
-        const side = Math.min(img.width, img.height);
-        const c = document.createElement("canvas");
-        c.width = c.height = 160;
-        c.getContext("2d").drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, 160, 160);
-        const old = p.photo;
-        p.photo = c.toDataURL("image/jpeg", 0.8);
-        // il documento Firestore ha un limite di circa 1 MB
-        if (JSON.stringify(st.players).length > 800000) { p.photo = old; pop("Troppe foto salvate"); return; }
-        save(); renderAll(); pop("Foto salvata");
+        Object.assign(crop, { img, x: 0, y: 0, zoom: 1 });
+        document.getElementById("cropZoom").value = 1;
+        document.getElementById("crop").classList.remove("hidden");
+        drawCrop(cv);
       };
       img.onerror = () => { URL.revokeObjectURL(url); pop("Immagine non leggibile"); };
       img.src = url;
+    });
+
+    let drag = null;
+    cv.addEventListener("pointerdown", (e) => { drag = { x: e.clientX, y: e.clientY }; cv.setPointerCapture(e.pointerId); });
+    cv.addEventListener("pointermove", (e) => {
+      if (!drag || !crop.img) return;
+      crop.x += (e.clientX - drag.x) / cv.clientWidth;
+      crop.y += (e.clientY - drag.y) / cv.clientWidth;
+      drag = { x: e.clientX, y: e.clientY };
+      drawCrop(cv);
+    });
+    ["pointerup", "pointercancel"].forEach(n => cv.addEventListener(n, () => { drag = null; }));
+    document.getElementById("cropZoom").addEventListener("input", (e) => {
+      if (!crop.img) return;
+      const z = Number(e.target.value);
+      crop.x *= z / crop.zoom; crop.y *= z / crop.zoom; crop.zoom = z;
+      drawCrop(cv);
+    });
+    document.getElementById("cropCancel").addEventListener("click", closeCrop);
+    document.getElementById("cropSave").addEventListener("click", () => {
+      const p = getP(photoFor);
+      if (!p || !canPts() || !crop.img) return;
+      const out = document.createElement("canvas");
+      out.width = out.height = 240;
+      drawCrop(out);
+      const old = p.photo;
+      p.photo = out.toDataURL("image/jpeg", 0.8);
+      // il documento Firestore ha un limite di circa 1 MB
+      if (JSON.stringify(st.players).length > 800000) { p.photo = old; pop("Troppe foto salvate"); return; }
+      closeCrop(); save(); renderAll(); pop("Foto salvata");
     });
 
     function go(id) {
@@ -1805,36 +1817,15 @@
     document.getElementById("btnOpenCreate").addEventListener("click", () => document.getElementById("createCard").classList.toggle("hidden"));
     document.getElementById("btnCloseCreate").addEventListener("click", () => document.getElementById("createCard").classList.add("hidden"));
 
-    function syncPrev() {
-      const mode = document.getElementById("cMode").value;
-      document.getElementById("cC2Wrap").classList.toggle("hidden", mode !== "gradient");
-      document.getElementById("cAngWrap").classList.toggle("hidden", mode !== "gradient");
-      const prev = document.getElementById("cPrev");
-      prev.textContent = document.getElementById("cEmoji").value.trim() || "●";
-      const c1 = document.getElementById("cC1").value, c2 = document.getElementById("cC2").value, ang = document.getElementById("cAng").value;
-      prev.style.background = mode === "gradient" ? `linear-gradient(${ang},${c1},${c2})` : c1;
-    }
-
-    ["cEmoji", "cMode", "cC1", "cC2", "cAng"].forEach(id => {
-      document.getElementById(id).addEventListener("input", syncPrev);
-      document.getElementById(id).addEventListener("change", syncPrev);
-    });
-
     document.getElementById("createForm").addEventListener("submit", (e) => {
       e.preventDefault();
       const name = document.getElementById("cName").value.trim();
       if (!name || !canPts()) return;
       const id = "p_" + Date.now();
-      st.players.push({
-        id, name,
-        emoji: document.getElementById("cEmoji").value.trim() || "●",
-        mode: document.getElementById("cMode").value,
-        c1: document.getElementById("cC1").value,
-        c2: document.getElementById("cC2").value,
-        angle: document.getElementById("cAng").value
-      });
+      const palette = ["#2563eb", "#e11d48", "#1d4ed8", "#be123c"];
+      st.players.push({ id, name, mode: "solid", c1: palette[st.players.length % palette.length] });
       st.me = id;
-      save(); e.target.reset(); document.getElementById("cEmoji").value = "●"; syncPrev();
+      save(); e.target.reset();
       document.getElementById("createCard").classList.add("hidden");
       renderAll(); pop("Creato");
     });
