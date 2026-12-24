@@ -1,0 +1,1824 @@
+<!DOCTYPE html>
+<html lang="it" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Fantalezioni</title>
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Fantalezioni" />
+  <meta name="theme-color" content="#2563eb" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" href="icona.png" />
+  <link rel="apple-touch-icon" href="icona.png" />
+  <style>
+    /* ==========================================================================
+       VARIABILI DI TEMA — PALETTE BLU & ROSSO LIQUID GLASS (CHIARO / SCURO)
+       ========================================================================== */
+    :root {
+      --bg-1: #eef4ff;
+      --bg-2: #f9fbff;
+      --bg-3: #fff1f4;
+      --orb-b: rgba(37, 99, 235, 0.16);
+      --orb-r: rgba(225, 29, 72, 0.14);
+
+      --glass: rgba(255, 255, 255, 0.72);
+      --glass-hi: rgba(255, 255, 255, 0.88);
+      --border: rgba(15, 23, 42, 0.08);
+      --glass-line: rgba(255, 255, 255, 0.85);
+      --shadow: 0 8px 24px rgba(15, 23, 42, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+
+      --txt: #0f172a;
+      --txt-2: #475569;
+      --txt-3: #64748b;
+
+      --blue: #2563eb;
+      --blue-bg: rgba(37, 99, 235, 0.10);
+      --red: #e11d48;
+      --red-bg: rgba(225, 29, 72, 0.10);
+
+      --inp: rgba(255, 255, 255, 0.82);
+      --dock: rgba(255, 255, 255, 0.84);
+
+      --ring-1: 0 0 0 1.5px var(--blue), 0 10px 24px rgba(37, 99, 235, 0.16);
+      --ring-last: 0 0 0 1.5px rgba(225, 29, 72, 0.45);
+    }
+
+    html[data-theme="dark"] {
+      --bg-1: #09111e;
+      --bg-2: #0d1729;
+      --bg-3: #1b0b13;
+      --orb-b: rgba(59, 130, 246, 0.22);
+      --orb-r: rgba(244, 63, 94, 0.18);
+
+      --glass: rgba(15, 23, 42, 0.68);
+      --glass-hi: rgba(15, 23, 42, 0.86);
+      --border: rgba(255, 255, 255, 0.09);
+      --glass-line: rgba(255, 255, 255, 0.14);
+      --shadow: 0 10px 28px rgba(0, 0, 0, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.10);
+
+      --txt: #f8fafc;
+      --txt-2: #cbd5e1;
+      --txt-3: #94a3b8;
+
+      --blue: #60a5fa;
+      --blue-bg: rgba(96, 165, 250, 0.14);
+      --red: #fb7185;
+      --red-bg: rgba(251, 113, 133, 0.14);
+
+      --inp: rgba(30, 41, 59, 0.78);
+      --dock: rgba(15, 23, 42, 0.88);
+
+      --ring-1: 0 0 0 1.5px var(--blue), 0 12px 26px rgba(59, 130, 246, 0.20);
+      --ring-last: 0 0 0 1.5px rgba(251, 113, 133, 0.45);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+      color: var(--txt);
+      background: linear-gradient(150deg, var(--bg-1), var(--bg-2) 52%, var(--bg-3));
+      background-attachment: fixed;
+      padding-bottom: 86px;
+      overflow-x: hidden;
+      transition: background 0.3s ease, color 0.2s ease;
+    }
+
+    /* Sfondo con orbe blu e rosso */
+    .bg-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(18px);
+    }
+
+    .orb.b {
+      width: 260px;
+      height: 260px;
+      top: -70px;
+      left: -60px;
+      background: var(--orb-b);
+    }
+
+    .orb.r {
+      width: 280px;
+      height: 280px;
+      bottom: 18%;
+      right: -80px;
+      background: var(--orb-r);
+    }
+
+    .container {
+      position: relative;
+      z-index: 1;
+      max-width: 740px;
+      margin: 0 auto;
+      padding: 14px 14px 24px;
+    }
+
+    /* Header Liquid Glass */
+    header.top {
+      position: sticky;
+      top: 10px;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 14px;
+      border-radius: 22px;
+      background: var(--glass-hi);
+      backdrop-filter: blur(20px) saturate(160%);
+      -webkit-backdrop-filter: blur(20px) saturate(160%);
+      border: 1px solid var(--glass-line);
+      box-shadow: var(--shadow);
+      margin-bottom: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 11px;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(135deg, var(--blue), var(--red));
+      color: #fff;
+    }
+
+    .brand-name {
+      font-size: 1.04rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-m {
+      font-size: 0.72rem;
+      color: var(--txt-3);
+      font-weight: 600;
+    }
+
+    .top-r {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .role-pill {
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      border: 1px solid var(--border);
+      background: var(--inp);
+      color: var(--txt-2);
+    }
+
+    .role-pill.admin {
+      background: var(--blue-bg);
+      color: var(--blue);
+      border-color: transparent;
+    }
+
+    .role-pill.editor {
+      background: var(--red-bg);
+      color: var(--red);
+      border-color: transparent;
+    }
+
+    .icon-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--inp);
+      color: var(--txt);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+    }
+
+    .card {
+      background: var(--glass);
+      backdrop-filter: blur(18px) saturate(160%);
+      -webkit-backdrop-filter: blur(18px) saturate(160%);
+      border: 1px solid var(--glass-line);
+      box-shadow: var(--shadow);
+      border-radius: 22px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    .head-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    h2 {
+      margin: 0;
+      font-size: 0.98rem;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+    }
+
+    h3 {
+      margin: 0;
+      font-size: 0.88rem;
+      font-weight: 800;
+    }
+
+    .muted {
+      color: var(--txt-3);
+      font-size: 0.75rem;
+    }
+
+    .strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 9px 14px;
+      border-radius: 18px;
+      background: var(--glass);
+      border: 1px solid var(--glass-line);
+      margin-bottom: 12px;
+      font-size: 0.76rem;
+      color: var(--txt-2);
+    }
+
+    .strip b {
+      color: var(--txt);
+    }
+
+    /* Segmented control */
+    .seg {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+      padding: 4px;
+      border-radius: 16px;
+      background: var(--inp);
+      border: 1px solid var(--border);
+      margin-bottom: 12px;
+    }
+
+    .seg button {
+      border: none;
+      background: transparent;
+      color: var(--txt-2);
+      padding: 8px 10px;
+      border-radius: 12px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .seg button.active.b {
+      background: var(--blue);
+      color: #fff;
+    }
+
+    .seg button.active.r {
+      background: var(--red);
+      color: #fff;
+    }
+
+    .list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .row-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 20px;
+      background: var(--glass-hi);
+      border: 1px solid var(--glass-line);
+      cursor: pointer;
+      transition: transform 0.14s ease;
+    }
+
+    .row-card:active {
+      transform: scale(0.99);
+    }
+
+    .row-card.first {
+      box-shadow: var(--ring-1);
+      border-color: var(--blue);
+    }
+
+    .row-card.last {
+      box-shadow: var(--ring-last);
+      border-color: var(--red);
+    }
+
+    .row-l {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .rank-num {
+      width: 24px;
+      text-align: center;
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--txt-3);
+      flex-shrink: 0;
+    }
+
+    .row-card.first .rank-num {
+      color: var(--blue);
+    }
+
+    .row-card.last .rank-num {
+      color: var(--red);
+    }
+
+    .av {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-size: 16px;
+      font-weight: 800;
+      flex-shrink: 0;
+      border: 1.5px solid rgba(255, 255, 255, 0.75);
+      box-shadow: inset 0 2px 5px rgba(255, 255, 255, 0.4), 0 4px 10px rgba(0, 0, 0, 0.12);
+    }
+
+    .name-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .p-name {
+      font-size: 0.9rem;
+      font-weight: 800;
+    }
+
+    .tag {
+      font-size: 0.64rem;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+
+    .tag.first {
+      background: var(--blue-bg);
+      color: var(--blue);
+    }
+
+    .tag.last {
+      background: var(--red-bg);
+      color: var(--red);
+    }
+
+    .tag.ed {
+      background: var(--inp);
+      color: var(--txt-3);
+      border: 1px solid var(--border);
+    }
+
+    .pts-r {
+      text-align: right;
+      flex-shrink: 0;
+    }
+
+    .pts-n {
+      font-size: 1.02rem;
+      font-weight: 900;
+      color: var(--blue);
+    }
+
+    .row-card.last .pts-n {
+      color: var(--red);
+    }
+
+    /* Form e pannelli */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 10px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--txt-2);
+    }
+
+    input[type="text"],
+    input[type="number"],
+    input[type="month"],
+    input[type="password"],
+    select {
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: 13px;
+      border: 1px solid var(--border);
+      background: var(--inp);
+      color: var(--txt);
+      font-size: 0.85rem;
+      font-family: inherit;
+      outline: none;
+    }
+
+    input[type="color"] {
+      width: 100%;
+      height: 36px;
+      padding: 2px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--inp);
+      cursor: pointer;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 8px 13px;
+      border-radius: 13px;
+      border: 1px solid transparent;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .btn-b {
+      background: var(--blue);
+      color: #fff;
+    }
+
+    .btn-r {
+      background: var(--red);
+      color: #fff;
+    }
+
+    .btn-s {
+      background: var(--inp);
+      color: var(--txt);
+      border-color: var(--border);
+    }
+
+    .btn-xs {
+      padding: 5px 9px;
+      font-size: 0.72rem;
+      border-radius: 10px;
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 10px;
+    }
+
+    .panel {
+      padding: 11px;
+      border-radius: 16px;
+      background: var(--inp);
+      border: 1px solid var(--border);
+    }
+
+    .panel.b {
+      border-top: 2.5px solid var(--blue);
+    }
+
+    .panel.r {
+      border-top: 2.5px solid var(--red);
+    }
+
+    .mini-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 12px;
+      background: var(--glass-hi);
+      border: 1px solid var(--border);
+      margin-top: 7px;
+      font-size: 0.78rem;
+    }
+
+    .pill-val {
+      font-weight: 800;
+      font-size: 0.72rem;
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+
+    .pill-val.pos {
+      background: var(--blue-bg);
+      color: var(--blue);
+    }
+
+    .pill-val.neg {
+      background: var(--red-bg);
+      color: var(--red);
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .stat {
+      padding: 10px;
+      border-radius: 14px;
+      background: var(--inp);
+      border: 1px solid var(--border);
+    }
+
+    .stat .l {
+      font-size: 0.68rem;
+      color: var(--txt-3);
+      font-weight: 700;
+    }
+
+    .stat .v {
+      font-size: 1.04rem;
+      font-weight: 900;
+      margin-top: 2px;
+    }
+
+    .notice {
+      padding: 8px 11px;
+      border-radius: 12px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    .notice.err {
+      background: var(--red-bg);
+      color: var(--red);
+    }
+
+    .notice.inf {
+      background: var(--blue-bg);
+      color: var(--blue);
+    }
+
+    /* Navigazione inferiore */
+    nav.bar {
+      position: fixed;
+      bottom: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 30;
+      width: calc(100% - 20px);
+      max-width: 716px;
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 3px;
+      padding: 5px;
+      border-radius: 22px;
+      background: var(--dock);
+      backdrop-filter: blur(22px) saturate(180%);
+      -webkit-backdrop-filter: blur(22px) saturate(180%);
+      border: 1px solid var(--glass-line);
+      box-shadow: var(--shadow);
+    }
+
+    nav.bar button {
+      border: none;
+      background: transparent;
+      color: var(--txt-2);
+      border-radius: 16px;
+      padding: 6px 2px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      cursor: pointer;
+      font-size: 0.62rem;
+      font-weight: 700;
+    }
+
+    nav.bar button.active {
+      background: var(--blue);
+      color: #fff;
+    }
+
+    nav.bar button { justify-content: center; min-height: 44px; }
+    nav.bar svg.ico { width: 21px; height: 21px; }
+
+    .toast {
+      position: fixed;
+      top: 68px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-8px);
+      z-index: 50;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: var(--glass-hi);
+      border: 1px solid var(--glass-line);
+      box-shadow: var(--shadow);
+      font-size: 0.76rem;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.18s ease, transform 0.18s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    body.ro .own { display: none !important; }
+
+    .hidden {
+      display: none !important;
+    }
+
+    svg.ico {
+      width: 15px;
+      height: 15px;
+      stroke: currentColor;
+      stroke-width: 2;
+      fill: none;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      display: block;
+    }
+
+    .mark svg.ico {
+      width: 17px;
+      height: 17px;
+    }
+  </style>
+</head>
+<body>
+  <!-- Sfondo animabile con orbe blu e rosso -->
+  <div class="bg-layer" aria-hidden="true">
+    <div class="orb b"></div>
+    <div class="orb r"></div>
+  </div>
+
+  <!-- Toast notifiche -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <div class="container">
+    <!-- Header principale -->
+    <header class="top">
+      <div class="brand">
+        <div class="mark" id="hdrIco"><svg class="ico" viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4z"/></svg>
+        </div>
+        <div>
+          <div class="brand-name" id="hdrTitle">Classifica</div>
+          <div class="brand-m" id="hdrMonth"></div>
+        </div>
+      </div>
+      <div class="top-r">
+        <span id="roleChip" class="role-pill">…</span>
+        <button type="button" class="icon-btn" id="lockBtn" aria-label="Accesso proprietario">
+          <svg class="ico" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+        </button>
+        <button type="button" class="icon-btn" id="themeBtn" aria-label="Cambia tema">
+          <svg id="themeIco" class="ico" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Banner riassuntivo 1° posto -->
+    <div id="status" class="notice inf">Carico i dati…</div>
+    <form id="loginForm" class="card hidden">
+      <div class="grid">
+        <div class="field"><label for="lEmail">Email</label><input type="text" id="lEmail" inputmode="email" autocapitalize="off" autocomplete="username" required /></div>
+        <div class="field"><label for="lPass">Password</label><input type="password" id="lPass" autocomplete="current-password" required /></div>
+      </div>
+      <div style="margin-top:10px; display:flex; justify-content:flex-end;"><button type="submit" class="btn btn-b btn-xs">Accedi</button></div>
+    </form>
+    <div class="strip" id="banner"></div>
+
+    <!-- 1. CLASSIFICA -->
+    <section id="v-classifica" class="sec">
+      <div class="card">
+        <div class="head-row">
+          <h2>Classifica</h2>
+          <button type="button" class="btn btn-b btn-xs own" id="btnOpenCreate">+ Profilo</button>
+        </div>
+        <div class="seg">
+          <button type="button" class="active b" id="tabTot">Totale</button>
+          <button type="button" class="r" id="tabMes">Mensile</button>
+        </div>
+        <div id="mPickWrap" class="field hidden" style="margin-bottom:10px;">
+          <label for="mPick">Mese</label>
+          <select id="mPick"></select>
+        </div>
+        <div id="rankList" class="list"></div>
+      </div>
+
+      <!-- Form creazione nuovo profilo -->
+      <div id="createCard" class="card hidden own">
+        <div class="head-row">
+          <h3>Nuovo profilo</h3>
+          <button type="button" class="btn btn-s btn-xs" id="btnCloseCreate">✕</button>
+        </div>
+        <form id="createForm" class="grid">
+          <div class="field">
+            <label for="cName">Nome</label>
+            <input type="text" id="cName" required maxlength="24" />
+          </div>
+          <div class="field">
+            <label for="cEmoji">Emoji / sigla</label>
+            <input type="text" id="cEmoji" value="●" required maxlength="8" />
+          </div>
+          <div class="field">
+            <label for="cMode">Colore</label>
+            <select id="cMode">
+              <option value="solid">Tinta unita</option>
+              <option value="gradient">Gradiente</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="cC1">Colore 1</label>
+            <input type="color" id="cC1" value="#2563eb" />
+          </div>
+          <div class="field hidden" id="cC2Wrap">
+            <label for="cC2">Colore 2</label>
+            <input type="color" id="cC2" value="#e11d48" />
+          </div>
+          <div class="field hidden" id="cAngWrap">
+            <label for="cAng">Angolo</label>
+            <select id="cAng">
+              <option value="135deg">135°</option>
+              <option value="90deg">90°</option>
+              <option value="180deg">180°</option>
+            </select>
+          </div>
+        </form>
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:12px;">
+          <div id="cPrev" class="av" style="background:#2563eb; color:#fff;">●</div>
+          <button type="submit" form="createForm" class="btn btn-b btn-xs">Salva</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. PUNTI -->
+    <section id="v-punti" class="sec hidden">
+      <div class="card">
+        <div class="head-row"><h2>Punti</h2></div>
+        <div id="permErr" class="notice err hidden">Solo il proprietario può assegnare punti. Lo storico è nella scheda Profilo.</div>
+        <form id="ptsForm" class="grid own">
+          <div class="field">
+            <label for="pPlayer">Giocatore</label>
+            <select id="pPlayer"></select>
+          </div>
+          <div class="field">
+            <label for="pMonth">Mese</label>
+            <input type="month" id="pMonth" />
+          </div>
+          <div class="field">
+            <label for="pRule">Regola</label>
+            <select id="pRule"></select>
+          </div>
+          <div class="field hidden" id="pVarWrap">
+            <label id="pVarLbl" for="pVarVal">Valore</label>
+            <input type="number" id="pVarVal" step="1" />
+          </div>
+          <div class="field" style="grid-column:1 / -1;">
+            <label for="pNote">Nota</label>
+            <input type="text" id="pNote" maxlength="70" />
+          </div>
+        </form>
+        <div class="own" style="margin-top:10px;">
+          <button type="submit" form="ptsForm" id="pSubmit" class="btn btn-b">Applica</button>
+        </div>
+        <hr class="own" style="border:none; border-top:1px solid var(--border); margin:14px 0;" />
+        <div id="fastRow" class="own" style="display:flex; flex-wrap:wrap; gap:6px;"></div>
+      </div>
+    </section>
+
+    <!-- 3. REGOLE -->
+    <section id="v-regole" class="sec hidden">
+      <div class="card">
+        <div class="head-row">
+          <h2>Regolamento</h2>
+          <button type="button" class="btn btn-b btn-xs own" id="btnOpenRule">+ Regola</button>
+        </div>
+        <form id="ruleForm" class="panel hidden" style="margin-bottom:10px;">
+          <div class="grid">
+            <div class="field">
+              <label for="rType">Tipo</label>
+              <select id="rType">
+                <option value="bonus">Bonus</option>
+                <option value="malus">Malus</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="rTitle">Titolo</label>
+              <input type="text" id="rTitle" required maxlength="32" />
+            </div>
+            <div class="field">
+              <label for="rMode">Modalità</label>
+              <select id="rMode">
+                <option value="fixed">Fisso</option>
+                <option value="variable">Variabile</option>
+              </select>
+            </div>
+            <div class="field" id="rFixWrap">
+              <label for="rFix">Punti</label>
+              <input type="number" id="rFix" value="10" step="1" />
+            </div>
+            <div class="field hidden" id="rMinWrap">
+              <label for="rMin">Min</label>
+              <input type="number" id="rMin" value="-5" step="1" />
+            </div>
+            <div class="field hidden" id="rMaxWrap">
+              <label for="rMax">Max</label>
+              <input type="number" id="rMax" value="15" step="1" />
+            </div>
+          </div>
+          <div style="margin-top:10px; display:flex; gap:6px; justify-content:flex-end;">
+            <button type="button" class="btn btn-s btn-xs" id="btnCancelRule">Annulla</button>
+            <button type="submit" class="btn btn-b btn-xs">Salva</button>
+          </div>
+        </form>
+        <div class="two-col">
+          <div class="panel b">
+            <span style="font-size:0.76rem; font-weight:800; color:var(--blue);">BONUS</span>
+            <div id="bonusCol"></div>
+          </div>
+          <div class="panel r">
+            <span style="font-size:0.76rem; font-weight:800; color:var(--red);">MALUS</span>
+            <div id="malusCol"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. SCOMMESSE -->
+    <section id="v-scommesse" class="sec hidden">
+      <div class="card">
+        <div class="head-row"><h2>Scommesse</h2></div>
+        <div class="notice inf">Totale: +5 pt · Mensile: +1 pt · Non modificabili</div>
+        <div class="grid" style="margin-bottom:10px;">
+          <div class="field own">
+            <label for="bActor">Giocatore</label>
+            <select id="bActor"></select>
+          </div>
+          <div class="field">
+            <label for="bMonth">Mese</label>
+            <select id="bMonth"></select>
+          </div>
+        </div>
+        <div class="two-col">
+          <div class="panel b">
+            <span style="font-size:0.76rem; font-weight:800; color:var(--blue);">Totale (+5)</span>
+            <div id="sInfo" style="margin:7px 0; font-size:0.78rem;"></div>
+            <div id="sBox" class="own" style="display:flex; gap:6px;">
+              <select id="sTarget"></select>
+              <button type="button" id="sLock" class="btn btn-b btn-xs">Conferma</button>
+            </div>
+          </div>
+          <div class="panel r">
+            <span style="font-size:0.76rem; font-weight:800; color:var(--red);">Mensile (+1)</span>
+            <div id="mInfo" style="margin:7px 0; font-size:0.78rem;"></div>
+            <div id="mBox" class="own" style="display:flex; gap:6px;">
+              <select id="mTarget"></select>
+              <button type="button" id="mLock" class="btn btn-r btn-xs">Conferma</button>
+            </div>
+          </div>
+        </div>
+        <div id="betsRecap" style="margin-top:10px;"></div>
+      </div>
+    </section>
+
+    <!-- 5. VINCITORI -->
+    <section id="v-vincitori" class="sec hidden">
+      <div class="card">
+        <div class="head-row"><h2>Vincitori</h2></div>
+        <div id="overallLead" class="panel b" style="margin-bottom:10px;"></div>
+        <div class="panel r own" style="margin-bottom:10px;">
+          <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:flex-end;">
+            <div class="field" style="min-width:145px;">
+              <label for="closeM">Mese</label>
+              <input type="month" id="closeM" />
+            </div>
+            <button type="button" id="btnCloseM" class="btn btn-b btn-xs">Chiudi mese (+1)</button>
+            <button type="button" id="btnCloseS" class="btn btn-r btn-xs">Chiudi stagione (+5)</button>
+          </div>
+        </div>
+        <div id="winList"></div>
+      </div>
+    </section>
+
+    <!-- 6. PROFILO, STORICO & IMPOSTAZIONI -->
+    <section id="v-profilo" class="sec hidden">
+      <div class="card">
+        <div class="head-row">
+          <h2>Profilo</h2>
+          <select id="prSel" style="max-width:170px;"></select>
+        </div>
+        <div id="prBody"></div>
+      </div>
+
+      <div class="card">
+        <div class="head-row">
+          <h2>Storico</h2>
+          <select id="hFilter" style="max-width:160px;"></select>
+        </div>
+        <div id="hList"></div>
+      </div>
+
+      <div class="card">
+        <h2 style="margin-bottom:10px;">Impostazioni</h2>
+        <div class="grid" style="margin-bottom:10px;">
+          <div class="field">
+            <label for="setTheme">Tema</label>
+            <select id="setTheme">
+              <option value="light">Chiaro</option>
+              <option value="dark">Scuro</option>
+            </select>
+          </div>
+        </div>
+        <div class="own" style="display:flex; flex-wrap:wrap; gap:6px; justify-content:space-between; align-items:center; margin-top:8px;">
+          <div style="display:flex; flex-wrap:wrap; gap:6px;">
+            <button type="button" id="btnExportJson" class="btn btn-s btn-xs">Copia backup</button>
+            <button type="button" id="btnImportJson" class="btn btn-s btn-xs">Importa JSON</button>
+            <input type="file" id="fileImportJson" accept="application/json,.json" class="hidden" />
+          </div>
+          <button type="button" id="btnReset" class="btn btn-s btn-xs">Reset</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Barra di navigazione inferiore -->
+  <nav class="bar" aria-label="Navigazione">
+    <button type="button" class="active" data-s="v-classifica" aria-label="Classifica">
+      <svg class="ico" viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4z"/></svg>
+    </button>
+    <button type="button" data-s="v-punti" aria-label="Punti">
+      <svg class="ico" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+    </button>
+    <button type="button" data-s="v-regole" aria-label="Regole">
+      <svg class="ico" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>
+    </button>
+    <button type="button" data-s="v-scommesse" aria-label="Scommesse">
+      <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/></svg>
+    </button>
+    <button type="button" data-s="v-vincitori" aria-label="Vincitori">
+      <svg class="ico" viewBox="0 0 24 24"><path d="M4 18l2-10 6 5 6-5 2 10H4z"/></svg>
+    </button>
+    <button type="button" data-s="v-profilo" aria-label="Profilo">
+      <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-3.3 3.6-6 8-6s8 2.7 8 6"/></svg>
+    </button>
+  </nav>
+
+  <script>
+    const KEY = "fantalezioni_min_v1";
+
+    function curM() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+    }
+
+    function mLabel(ym) {
+      if (!ym || !ym.includes("-")) return ym || "";
+      const [y, m] = ym.split("-");
+      return new Date(Number(y), Number(m) - 1, 1).toLocaleDateString("it-IT", { month: "long", year: "numeric" });
+    }
+
+    function dtLabel(ts) {
+      return new Date(ts).toLocaleString("it-IT", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+    }
+
+    const esc = (v) => String(v ?? "").replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+    const hex = (v, d) => /^#[0-9a-f]{6}$/i.test(v) ? v : d;
+
+    function avBg(p) {
+      const c1 = hex(p.c1, "#2563eb"), c2 = hex(p.c2, "#e11d48");
+      if (p.mode === "gradient") {
+        const a = /^\d{1,3}deg$/.test(p.angle) ? p.angle : "135deg";
+        return `background:linear-gradient(${a},${c1},${c2});`;
+      }
+      return `background:${c1};`;
+    }
+
+    function seed() {
+      const m = curM();
+      return {
+        theme: "light",
+        role: "viewer",
+        month: m,
+        me: "p1",
+        players: [
+          { id: "p1", name: "Giulia", emoji: "A", mode: "gradient", c1: "#2563eb", c2: "#60a5fa", angle: "135deg" },
+          { id: "p2", name: "Marco", emoji: "B", mode: "gradient", c1: "#e11d48", c2: "#fb7185", angle: "135deg" },
+          { id: "p3", name: "Sofia", emoji: "C", mode: "solid", c1: "#1d4ed8", c2: "#e11d48", angle: "135deg" },
+          { id: "p4", name: "Luca", emoji: "D", mode: "solid", c1: "#be123c", c2: "#2563eb", angle: "135deg" }
+        ],
+        rules: [
+          { id: "r1", type: "bonus", title: "Puntualità", mode: "fixed", fixed: 10, min: 0, max: 0 },
+          { id: "r2", type: "bonus", title: "Intervento", mode: "fixed", fixed: 5, min: 0, max: 0 },
+          { id: "r3", type: "bonus", title: "Voto", mode: "variable", fixed: 0, min: -5, max: 15 },
+          { id: "r4", type: "malus", title: "Ritardo", mode: "fixed", fixed: -8, min: 0, max: 0 },
+          { id: "r5", type: "malus", title: "Penalità", mode: "variable", fixed: 0, min: -15, max: -1 }
+        ],
+        logs: [
+          { id: "l1", pid: "p1", title: "Puntualità", delta: 10, month: m, note: "", ts: Date.now() - 86400000 * 3 },
+          { id: "l2", pid: "p2", title: "Voto", delta: 8, month: m, note: "", ts: Date.now() - 86400000 * 2 },
+          { id: "l3", pid: "p3", title: "Intervento", delta: 5, month: m, note: "", ts: Date.now() - 86400000 },
+          { id: "l4", pid: "p4", title: "Ritardo", delta: -8, month: m, note: "", ts: Date.now() - 7200000 }
+        ],
+        sBets: {},
+        mBets: {},
+        winners: [],
+        closedM: [],
+        closedS: false,
+        champ: null
+      };
+    }
+
+    const local = (k, v) => {
+      try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) {}
+      return null;
+    };
+    let st = seed();
+    st.theme = local(KEY + "_theme") || "light";
+
+    // Archivio condiviso: app/main (profili, regole, scommesse) + un documento di punti per mese
+    const SHARED = ["players", "rules", "sBets", "mBets", "winners", "closedM", "closedS", "champ"];
+    let db = null, owner = false, ready = false, pending = 0, latest = null;
+    let stored = {};
+    let queue = Promise.resolve();
+
+    const stable = (v) => JSON.stringify(v, (k, x) => x && typeof x === "object" && !Array.isArray(x)
+      ? Object.fromEntries(Object.keys(x).sort().map(n => [n, x[n]])) : x);
+
+    function toDocs() {
+      const docs = { main: Object.fromEntries(SHARED.map(k => [k, st[k]])) };
+      st.logs.forEach(l => {
+        const id = "punti-" + (/^\d{4}-\d{2}$/.test(l.month) ? l.month : curM());
+        (docs[id] = docs[id] || { logs: [] }).logs.push(l);
+      });
+      return docs;
+    }
+
+    function apply(docs) {
+      stored = Object.fromEntries(Object.entries(docs).map(([k, v]) => [k, stable(v)]));
+      const keep = { theme: st.theme, role: st.role, month: st.month, me: st.me };
+      const base = seed();
+      if (docs.main) {
+        st = { ...base, ...JSON.parse(JSON.stringify(docs.main)), ...keep };
+        st.logs = Object.keys(docs).filter(k => k.startsWith("punti-"))
+          .flatMap(k => JSON.parse(JSON.stringify(docs[k].logs || []))).sort((a, b) => b.ts - a.ts);
+      } else {
+        st = { ...base, ...keep };
+      }
+      status(docs.main ? "" : "Dati di esempio: nessuna modifica salvata finora.");
+      renderAll();
+    }
+
+    function status(msg, err) {
+      const el = document.getElementById("status");
+      el.textContent = msg;
+      el.className = "notice " + (err ? "err" : "inf") + (msg ? "" : " hidden");
+    }
+
+    function save() {
+      local(KEY + "_theme", st.theme);
+      if (!owner || !ready) return;
+      const docs = toDocs();
+      const ops = [];
+      // prima i punti, main per ultimo
+      Object.keys(docs).sort((a, b) => (a === "main") - (b === "main")).forEach(id => {
+        const json = stable(docs[id]);
+        if (stored[id] !== json) { stored[id] = json; ops.push(() => db.doc("app/" + id).set(JSON.parse(json))); }
+      });
+      Object.keys(stored).filter(id => !docs[id]).forEach(id => {
+        delete stored[id]; ops.push(() => db.doc("app/" + id).delete());
+      });
+      if (!ops.length) return;
+      pending++;
+      queue = queue.then(async () => { for (const op of ops) await op(); })
+        .then(() => { pending--; if (!pending && latest) apply(latest); })
+        .catch(() => { pending--; stored = {}; status("Salvataggio non riuscito: controlla la connessione, l'account e le regole di Firebase. Ricarica la pagina.", true); });
+    }
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyCKUkywkrJG3rh8lGr_qO-Izw8Ijzop-oc",
+      authDomain: "fantalezioni.firebaseapp.com",
+      projectId: "fantalezioni",
+      storageBucket: "fantalezioni.firebasestorage.app",
+      messagingSenderId: "349349069815",
+      appId: "1:349349069815:web:38bbad25ecac7e9e1324f2"
+    };
+
+    async function connect() {
+      const base = "https://www.gstatic.com/firebasejs/13.5.1/";
+      const slow = setTimeout(() => status("I dati non sono ancora raggiungibili. Controlla la connessione.", true), 10000);
+      let A, F, auth, fs, user = null, shown = "";
+      try {
+        const [App, a, f] = await Promise.all(["firebase-app.js", "firebase-auth.js", "firebase-firestore.js"].map(n => import(base + n)));
+        A = a; F = f;
+        const app = App.initializeApp(firebaseConfig);
+        auth = A.getAuth(app); fs = F.getFirestore(app);
+      } catch (e) {
+        clearTimeout(slow); status("Collegamento non riuscito. Ricarica la pagina.", true); setRole(false); return;
+      }
+      db = { doc: (p) => ({ set: (d) => F.setDoc(F.doc(fs, p), d), delete: () => F.deleteDoc(F.doc(fs, p)) }) };
+
+      A.onAuthStateChanged(auth, (u) => {
+        user = u;
+        document.getElementById("loginForm").classList.add("hidden");
+        setRole(Boolean(user) && ready);
+      });
+      F.onSnapshot(F.collection(fs, "app"), { includeMetadataChanges: true }, (snap) => {
+        if (snap.metadata.fromCache) return;
+        clearTimeout(slow);
+        latest = Object.fromEntries(snap.docs.map(d => [d.id, d.data()]));
+        const first = !ready;
+        ready = true;
+        if (first) setRole(Boolean(user));
+        if (!pending && (first || stable(latest) !== shown)) { shown = stable(latest); apply(latest); }
+      }, () => { clearTimeout(slow); ready = false; setRole(false); status("Non riesco a leggere i dati: controlla le regole di Firestore.", true); });
+
+      document.getElementById("lockBtn").addEventListener("click", () => {
+        if (user) { A.signOut(auth).then(() => pop("Uscito")); return; }
+        document.getElementById("loginForm").classList.toggle("hidden");
+      });
+      document.getElementById("loginForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        A.signInWithEmailAndPassword(auth, document.getElementById("lEmail").value.trim(), document.getElementById("lPass").value)
+          .then(() => { e.target.reset(); pop("Accesso eseguito"); }, () => pop("Email o password errate"));
+      });
+    }
+
+    function setRole(isOwner) {
+      owner = isOwner;
+      st.role = owner ? "admin" : "viewer";
+      renderAll();
+    }
+
+    function pop(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(pop._t);
+      pop._t = setTimeout(() => el.classList.remove("show"), 2000);
+    }
+
+    const canPts = () => owner && ready;
+    const isAdm = () => owner && ready;
+    const getP = (id) => st.players.find(p => p.id === id);
+
+    function months() {
+      const s = new Set([st.month, curM()]);
+      st.logs.forEach(l => l.month && s.add(l.month));
+      Object.keys(st.mBets || {}).forEach(m => s.add(m));
+      st.winners.forEach(w => w.month && s.add(w.month));
+      return Array.from(s).sort().reverse();
+    }
+
+    function mRank(m) {
+      const arr = st.players.map(p => {
+        const list = st.logs.filter(l => l.pid === p.id && l.month === m);
+        const pts = list.reduce((a, b) => a + Number(b.delta || 0), 0);
+        const bonus = list.filter(x => x.delta > 0).reduce((a, b) => a + Number(b.delta), 0);
+        const malus = list.filter(x => x.delta < 0).reduce((a, b) => a + Math.abs(Number(b.delta)), 0);
+        return { p, pts, bonus, malus };
+      });
+      arr.sort((a, b) => b.pts - a.pts || a.malus - b.malus || a.p.name.localeCompare(b.p.name));
+      return arr.map((x, i) => ({ ...x, pos: i + 1 }));
+    }
+
+    function podioScore(pid) {
+      let sc = 0;
+      months().forEach(m => {
+        const r = mRank(m).find(x => x.p.id === pid);
+        if (!r) return;
+        if (r.pos === 1) sc += 3;
+        else if (r.pos === 2) sc += 2;
+        else if (r.pos === 3) sc += 1;
+      });
+      return sc;
+    }
+
+    function tRank() {
+      const arr = st.players.map(p => {
+        const list = st.logs.filter(l => l.pid === p.id);
+        const pts = list.reduce((a, b) => a + Number(b.delta || 0), 0);
+        const bonus = list.filter(x => x.delta > 0).reduce((a, b) => a + Number(b.delta), 0);
+        const malus = list.filter(x => x.delta < 0).reduce((a, b) => a + Math.abs(Number(b.delta)), 0);
+        const close = podioScore(p.id);
+        return { p, pts, bonus, malus, close };
+      });
+      arr.sort((a, b) => b.pts - a.pts || b.close - a.close || a.malus - b.malus || a.p.name.localeCompare(b.p.name));
+      return arr.map((x, i) => ({ ...x, pos: i + 1 }));
+    }
+
+    function setTheme() {
+      document.documentElement.setAttribute("data-theme", st.theme);
+      document.getElementById("setTheme").value = st.theme;
+      document.getElementById("themeIco").innerHTML = st.theme === "dark"
+        ? '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>'
+        : '<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>';
+    }
+
+    function renderRank() {
+      const monthly = document.getElementById("tabMes").classList.contains("active");
+      document.getElementById("mPickWrap").classList.toggle("hidden", !monthly);
+      const sel = document.getElementById("mPick");
+      const ms = months();
+      const prev = sel.value || st.month;
+      sel.innerHTML = ms.map(m => `<option value="${m}">${mLabel(m)}</option>`).join("");
+      sel.value = ms.includes(prev) ? prev : st.month;
+
+      const rows = monthly ? mRank(sel.value) : tRank();
+      document.getElementById("rankList").innerHTML = rows.map((r, i) => {
+        const first = i === 0;
+        const last = rows.length > 1 && i === rows.length - 1;
+        const cls = first ? "row-card first" : (last ? "row-card last" : "row-card");
+        const bdg = first ? '<span class="tag first">1°</span>' : (last ? '<span class="tag last">Ultimo</span>' : "");
+        const ed = "";
+        return `
+          <div class="${cls}" onclick="openPr('${r.p.id}')">
+            <div class="row-l">
+              <div class="rank-num">${r.pos}</div>
+              <div class="av" style="${avBg(r.p)} color:#fff;">${esc(r.p.emoji)}</div>
+              <div>
+                <div class="name-wrap"><span class="p-name">${esc(r.p.name)}</span>${bdg}${ed}</div>
+                <div class="muted">+${r.bonus} · -${r.malus}</div>
+              </div>
+            </div>
+            <div class="pts-r"><div class="pts-n">${r.pts}</div></div>
+          </div>
+        `;
+      }).join("");
+
+      const f1 = tRank()[0];
+      const f2 = mRank(sel.value)[0];
+      document.getElementById("hdrMonth").textContent = mLabel(st.month);
+      document.getElementById("banner").innerHTML = `
+        <div><b>Totale:</b> ${f1 ? `${esc(f1.p.name)} (${f1.pts})` : "-"}</div>
+        <div><b>${mLabel(sel.value)}:</b> ${f2 ? `${esc(f2.p.name)} (${f2.pts})` : "-"}</div>
+      `;
+    }
+
+    function openPr(pid) {
+      document.getElementById("prSel").value = pid;
+      go("v-profilo");
+      renderPr();
+    }
+
+    function renderPts() {
+      const pSel = document.getElementById("pPlayer");
+      const keepP = pSel.value, keepR = document.getElementById("pRule").value, keepV = document.getElementById("pVarVal").value;
+      pSel.innerHTML = st.players.map(p => `<option value="${p.id}">${esc(p.name)}</option>`).join("");
+      if (!document.getElementById("pMonth").value) document.getElementById("pMonth").value = st.month;
+
+      const rSel = document.getElementById("pRule");
+      rSel.innerHTML = st.rules.map(r => {
+        const d = r.mode === "fixed" ? `${r.fixed > 0 ? "+" : ""}${r.fixed}` : `${r.min}..${r.max}`;
+        return `<option value="${r.id}">${esc(r.title)} (${d})</option>`;
+      }).join("");
+      if (getP(keepP)) pSel.value = keepP;
+      const same = st.rules.some(r => r.id === keepR);
+      if (same) rSel.value = keepR;
+      syncVar();
+      if (same && keepV !== "") document.getElementById("pVarVal").value = keepV;
+
+      document.getElementById("permErr").classList.toggle("hidden", canPts());
+      document.getElementById("pSubmit").disabled = !canPts();
+
+      document.getElementById("fastRow").innerHTML = st.rules.filter(r => r.mode === "fixed").map(r => {
+        const cls = r.type === "bonus" ? "btn-b" : "btn-r";
+        return `<button type="button" class="btn ${cls} btn-xs" ${!canPts() ? "disabled" : ""} onclick="fastAdd('${r.id}')">${esc(r.title)} ${r.fixed > 0 ? "+" : ""}${r.fixed}</button>`;
+      }).join("");
+    }
+
+    function syncVar() {
+      const r = st.rules.find(x => x.id === document.getElementById("pRule").value);
+      const wrap = document.getElementById("pVarWrap");
+      if (!r || r.mode === "fixed") { wrap.classList.add("hidden"); return; }
+      wrap.classList.remove("hidden");
+      document.getElementById("pVarLbl").textContent = `${r.min} .. ${r.max}`;
+      const inp = document.getElementById("pVarVal");
+      inp.min = r.min; inp.max = r.max;
+      inp.value = Math.round((Number(r.min) + Number(r.max)) / 2);
+    }
+
+    function addLog(pid, title, delta, m, note) {
+      if (!getP(pid)) return;
+      st.logs.unshift({
+        id: "l_" + Date.now() + "_" + Math.random().toString(36).slice(2, 5),
+        pid, title, delta: Number(delta), month: m || st.month, note: note || "", ts: Date.now()
+      });
+      save(); renderAll(); pop(`${delta >= 0 ? "+" : ""}${delta}`);
+    }
+
+    function fastAdd(rid) {
+      if (!canPts()) return;
+      const r = st.rules.find(x => x.id === rid);
+      const pid = document.getElementById("pPlayer").value || st.players[0]?.id;
+      const m = document.getElementById("pMonth").value || st.month;
+      if (r && pid) addLog(pid, r.title, r.fixed, m, "");
+    }
+
+    function renderRules() {
+      // grandezza della regola, senza segno; per le variabili conta il valore massimo possibile
+      const size = (r) => r.mode === "fixed" ? Math.abs(r.fixed) : Math.max(Math.abs(r.min), Math.abs(r.max));
+      const col = (t) => st.rules.filter(r => r.type === t).sort((a, b) => size(a) - size(b)).map(r => {
+        const v = r.mode === "fixed" ? `${r.fixed > 0 ? "+" : ""}${r.fixed}` : `${r.min}..${r.max}`;
+        return `
+          <div class="mini-row">
+            <span><b>${esc(r.title)}</b></span>
+            <div style="display:flex; align-items:center; gap:5px;">
+              <span class="pill-val ${t === "bonus" ? "pos" : "neg"}">${v}</span>
+              <button type="button" class="btn btn-s btn-xs own" onclick="rmRule('${r.id}')">✕</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+      document.getElementById("bonusCol").innerHTML = col("bonus");
+      document.getElementById("malusCol").innerHTML = col("malus");
+    }
+
+    function rmRule(id) {
+      if (!canPts()) return;
+      st.rules = st.rules.filter(r => r.id !== id);
+      save(); renderAll();
+    }
+
+    function renderBets() {
+      const who = document.getElementById("bActor");
+      const cur = who.value || st.me || st.players[0]?.id;
+      who.innerHTML = st.players.map(p => `<option value="${p.id}">${esc(p.name)}</option>`).join("");
+      if (cur && getP(cur)) who.value = cur;
+
+      const mSel = document.getElementById("bMonth");
+      const ms = months();
+      const curMVal = mSel.value || st.month;
+      mSel.innerHTML = ms.map(m => `<option value="${m}">${mLabel(m)}</option>`).join("");
+      mSel.value = ms.includes(curMVal) ? curMVal : st.month;
+
+      const opts = st.players.map(p => `<option value="${p.id}">${esc(p.name)}</option>`).join("");
+      document.getElementById("sTarget").innerHTML = opts;
+      document.getElementById("mTarget").innerHTML = opts;
+
+      const wid = who.value, mVal = mSel.value;
+      const sb = st.sBets[wid];
+      document.getElementById("sInfo").textContent = sb ? `→ ${getP(sb)?.name || ""}` : "";
+      document.getElementById("sBox").classList.toggle("hidden", Boolean(sb));
+
+      const mb = (st.mBets[mVal] || {})[wid];
+      document.getElementById("mInfo").textContent = mb ? `→ ${getP(mb)?.name || ""}` : "";
+      document.getElementById("mBox").classList.toggle("hidden", Boolean(mb));
+
+      document.getElementById("betsRecap").innerHTML = st.players.map(p => {
+        const a = getP(st.sBets[p.id])?.name || "-";
+        const b = getP((st.mBets[mVal] || {})[p.id])?.name || "-";
+        return `<div class="mini-row"><b>${esc(p.name)}</b><span class="muted">Totale: ${esc(a)} · Mese: ${esc(b)}</span></div>`;
+      }).join("");
+    }
+
+    function renderWin() {
+      const l = tRank()[0];
+      document.getElementById("overallLead").innerHTML = l
+        ? `<div style="display:flex; align-items:center; justify-content:space-between; gap:8px;"><b>${esc(l.p.name)}</b><span class="pill-val pos">${l.pts} pt</span></div>`
+        : "";
+      if (!document.getElementById("closeM").value) document.getElementById("closeM").value = st.month;
+      document.getElementById("winList").innerHTML = st.winners.map(w =>
+        `<div class="mini-row"><span><b>${mLabel(w.month)}</b> · ${esc(w.name)}</span><span class="pill-val pos">${w.pts}</span></div>`
+      ).join("");
+    }
+
+    function renderPr() {
+      const sel = document.getElementById("prSel");
+      const cur = sel.value || st.me || st.players[0]?.id;
+      sel.innerHTML = st.players.map(p => `<option value="${p.id}">${esc(p.name)}</option>`).join("");
+      if (cur && getP(cur)) sel.value = cur;
+
+      const p = getP(sel.value);
+      if (!p) { document.getElementById("prBody").innerHTML = '<div class="muted">Nessun profilo</div>'; return; }
+      const r = tRank().find(x => x.p.id === p.id) || { pts: 0, bonus: 0, malus: 0, pos: "-" };
+      const list = st.logs.filter(l => l.pid === p.id);
+      let avg = "0.0";
+      if (list.length) {
+        const ts = list.map(x => x.ts);
+        const w = Math.max(1, (Math.max(...ts, Date.now()) - Math.min(...ts)) / (7 * 86400000));
+        avg = (r.pts / w).toFixed(1);
+      }
+      const mPos = months().map(m => mRank(m).find(x => x.p.id === p.id)?.pos).filter(Boolean);
+      const best = mPos.length ? Math.min(...mPos) : r.pos;
+      const worst = mPos.length ? Math.max(...mPos) : r.pos;
+      const won = st.winners.filter(w => w.pid === p.id).map(w => mLabel(w.month));
+
+      document.getElementById("prBody").innerHTML = `
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;">
+          <div style="display:flex; align-items:center; gap:10px;">
+            <div class="av" style="width:48px; height:48px; ${avBg(p)} color:#fff;">${esc(p.emoji)}</div>
+            <div>
+              <div style="font-weight:900; font-size:1rem;">${esc(p.name)}</div>
+              <div class="muted">${won.length ? won.join(", ") : "-"}</div>
+            </div>
+          </div>
+          <button type="button" class="btn btn-s btn-xs own" onclick="st.me='${p.id}'; save(); pop('Attivo');">Profilo attivo</button>
+        </div>
+        <div class="stats">
+          <div class="stat"><div class="l">Totale</div><div class="v" style="color:var(--blue);">${r.pts}</div></div>
+          <div class="stat"><div class="l">Bonus</div><div class="v" style="color:var(--blue);">+${r.bonus}</div></div>
+          <div class="stat"><div class="l">Malus</div><div class="v" style="color:var(--red);">-${r.malus}</div></div>
+          <div class="stat"><div class="l">Media/sett</div><div class="v">${avg}</div></div>
+          <div class="stat"><div class="l">Posizione</div><div class="v">${r.pos}°</div></div>
+          <div class="stat"><div class="l">Min/Max pos</div><div class="v">${best}°/${worst}°</div></div>
+        </div>
+        <div class="panel" style="margin-top:10px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px; flex-wrap:wrap;">
+            <span style="font-size:0.74rem; font-weight:800; color:var(--txt-2);">Distacco dal 1° posto</span>
+            <span id="gapBadge" class="pill-val"></span>
+          </div>
+          <div id="gapChartWrap" style="width:100%;"></div>
+        </div>
+        <div class="panel own" style="margin-top:10px;">
+          <div class="grid">
+            <div class="field"><label>Emoji</label><input type="text" id="eEmj" value="${esc(p.emoji)}" maxlength="8" /></div>
+            <div class="field"><label>Colore</label><select id="eMod"><option value="solid" ${p.mode === "solid" ? "selected" : ""}>Tinta unita</option><option value="gradient" ${p.mode === "gradient" ? "selected" : ""}>Gradiente</option></select></div>
+            <div class="field"><label>Colore 1</label><input type="color" id="eC1" value="${hex(p.c1, "#2563eb")}" /></div>
+            <div class="field"><label>Colore 2</label><input type="color" id="eC2" value="${hex(p.c2, "#e11d48")}" /></div>
+          </div>
+          <div style="margin-top:8px; display:flex; justify-content:flex-end;">
+            <button type="button" class="btn btn-b btn-xs" onclick="saveStyle('${p.id}')">Aggiorna</button>
+          </div>
+        </div>
+        <div class="own" style="margin-top:10px; display:flex; justify-content:flex-end;">
+          <button type="button" class="btn btn-r btn-xs" onclick="rmPlayer('${esc(p.id)}', this)">Elimina profilo</button>
+        </div>
+      `;
+      renderGapChart(p.id);
+    }
+
+    function renderGapChart(pid) {
+      const badge = document.getElementById("gapBadge");
+      const wrap = document.getElementById("gapChartWrap");
+      if (!badge || !wrap) return;
+
+      const sortedLogs = [...st.logs].sort((a, b) => a.ts - b.ts);
+      const totals = {};
+      st.players.forEach(pl => { totals[pl.id] = 0; });
+
+      const points = [{ label: "Start", gap: 0, leader: 0, me: 0 }];
+      sortedLogs.forEach(l => {
+        totals[l.pid] = (totals[l.pid] || 0) + Number(l.delta || 0);
+        const leader = Math.max(...Object.values(totals));
+        const me = totals[pid] || 0;
+        const gap = Math.max(0, leader - me);
+        points.push({ label: dtLabel(l.ts), gap, leader, me });
+      });
+
+      const last = points[points.length - 1];
+      const pct = last.leader > 0 ? Math.max(0, Math.round((last.me / last.leader) * 100)) : (last.gap === 0 ? 100 : 0);
+      if (last.gap === 0) {
+        badge.className = "pill-val pos";
+        badge.textContent = "0 pt · 1° posto";
+      } else {
+        badge.className = "pill-val neg";
+        badge.textContent = `-${last.gap} pt dal 1° · ${pct}%`;
+      }
+
+      const W = 320, H = 96, padL = 24, padR = 10, padT = 10, padB = 18;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+      const maxGap = Math.max(1, ...points.map(pt => pt.gap));
+      const xStep = points.length > 1 ? plotW / (points.length - 1) : plotW;
+
+      const coords = points.map((pt, i) => {
+        const x = padL + i * xStep;
+        const y = padT + (pt.gap / maxGap) * plotH;
+        return { x, y, gap: pt.gap };
+      });
+
+      const linePath = coords.map((c, i) => `${i === 0 ? "M" : "L"}${c.x.toFixed(1)},${c.y.toFixed(1)}`).join(" ");
+      const areaPath = `${linePath} L${coords[coords.length - 1].x.toFixed(1)},${padT} L${coords[0].x.toFixed(1)},${padT} Z`;
+      const strokeCol = last.gap === 0 ? "var(--blue)" : "var(--red)";
+      const fillCol = last.gap === 0 ? "var(--blue-bg)" : "var(--red-bg)";
+      const lastC = coords[coords.length - 1];
+
+      wrap.innerHTML = `
+        <svg viewBox="0 0 ${W} ${H}" style="width:100%; height:auto; display:block; overflow:visible;">
+          <line x1="${padL}" y1="${padT}" x2="${W - padR}" y2="${padT}" stroke="var(--border)" stroke-width="1" stroke-dasharray="3,3" />
+          <line x1="${padL}" y1="${padT + plotH}" x2="${W - padR}" y2="${padT + plotH}" stroke="var(--border)" stroke-width="1" />
+          <text x="${padL - 4}" y="${padT + 3}" text-anchor="end" font-size="8" fill="var(--txt-3)">0</text>
+          <text x="${padL - 4}" y="${padT + plotH + 3}" text-anchor="end" font-size="8" fill="var(--txt-3)">-${maxGap}</text>
+          <path d="${areaPath}" fill="${fillCol}" />
+          <path d="${linePath}" fill="none" stroke="${strokeCol}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+          <circle cx="${lastC.x.toFixed(1)}" cy="${lastC.y.toFixed(1)}" r="3.5" fill="${strokeCol}" stroke="var(--glass-hi)" stroke-width="1.5" />
+          <text x="${padL}" y="${H - 3}" font-size="8" fill="var(--txt-3)">Inizio</text>
+          <text x="${W - padR}" y="${H - 3}" text-anchor="end" font-size="8" fill="var(--txt-3)">Oggi</text>
+        </svg>
+      `;
+    }
+
+    function saveStyle(pid) {
+      const p = getP(pid);
+      if (!p || !canPts()) return;
+      p.emoji = document.getElementById("eEmj").value.trim() || p.emoji;
+      p.mode = document.getElementById("eMod").value;
+      p.c1 = document.getElementById("eC1").value;
+      p.c2 = document.getElementById("eC2").value;
+      save(); renderAll(); pop("Salvato");
+    }
+
+    function renderHist() {
+      const f = document.getElementById("hFilter");
+      const prev = f.value || "all";
+      f.innerHTML = '<option value="all">Tutti</option>' + st.players.map(p => `<option value="${p.id}">${esc(p.name)}</option>`).join("");
+      f.value = prev;
+
+      document.getElementById("hList").innerHTML = st.logs.filter(l => prev === "all" || l.pid === prev).map(l => {
+        const p = getP(l.pid);
+        const pos = Number(l.delta) >= 0;
+        return `
+          <div class="mini-row">
+            <div><b>${p ? esc(p.name) : ""}</b> · ${esc(l.title)}<div class="muted">${dtLabel(l.ts)}</div></div>
+            <div style="display:flex; align-items:center; gap:8px;">
+              <b style="color:${pos ? "var(--blue)" : "var(--red)"};">${pos ? "+" : ""}${l.delta}</b>
+              <button type="button" class="btn btn-s btn-xs own" aria-label="Togli questi punti" onclick="rmLog('${esc(l.id)}', this)">✕</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    // primo tocco: chiede conferma; secondo tocco: esegue
+    function sure(btn) {
+      if (btn.dataset.sure === "1") return true;
+      const label = btn.textContent;
+      btn.dataset.sure = "1"; btn.textContent = "Conferma?";
+      setTimeout(() => { btn.dataset.sure = ""; btn.textContent = label; }, 4000);
+      return false;
+    }
+
+    function rmLog(id, btn) {
+      if (!canPts() || !sure(btn)) return;
+      st.logs = st.logs.filter(l => l.id !== id);
+      save(); renderAll(); pop("Punti tolti");
+    }
+
+    function rmPlayer(pid, btn) {
+      if (!canPts() || !sure(btn)) return;
+      st.players = st.players.filter(p => p.id !== pid);
+      st.logs = st.logs.filter(l => l.pid !== pid);
+      const clean = (bets) => Object.fromEntries(Object.entries(bets || {}).filter(([who, t]) => who !== pid && t !== pid));
+      st.sBets = clean(st.sBets);
+      st.mBets = Object.fromEntries(Object.entries(st.mBets || {}).map(([m, b]) => [m, clean(b)]));
+      if (st.me === pid) st.me = st.players[0]?.id || "";
+      document.getElementById("hFilter").value = "all";
+      save(); renderAll(); pop("Profilo eliminato");
+    }
+
+    function go(id) {
+      document.querySelectorAll(".sec").forEach(s => s.classList.add("hidden"));
+      document.getElementById(id).classList.remove("hidden");
+      document.querySelectorAll("nav.bar button").forEach(b => b.classList.toggle("active", b.dataset.s === id));
+      const tab = document.querySelector(`nav.bar button[data-s="${id}"]`);
+      document.getElementById("hdrIco").innerHTML = tab.innerHTML;
+      document.getElementById("hdrTitle").textContent = tab.getAttribute("aria-label");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function renderAll() {
+      setTheme();
+      const chip = document.getElementById("roleChip");
+      chip.className = "role-pill " + st.role;
+      chip.textContent = owner ? "Admin" : "Sola lettura";
+      renderRank(); renderPts(); renderRules(); renderBets(); renderWin(); renderPr(); renderHist();
+      document.body.classList.toggle("ro", !canPts());
+    }
+
+    document.querySelectorAll("nav.bar button").forEach(b => b.addEventListener("click", () => go(b.dataset.s)));
+    document.getElementById("tabTot").addEventListener("click", () => {
+      document.getElementById("tabTot").classList.add("active");
+      document.getElementById("tabMes").classList.remove("active");
+      renderRank();
+    });
+    document.getElementById("tabMes").addEventListener("click", () => {
+      document.getElementById("tabMes").classList.add("active");
+      document.getElementById("tabTot").classList.remove("active");
+      renderRank();
+    });
+    document.getElementById("mPick").addEventListener("change", renderRank);
+
+    document.getElementById("btnOpenCreate").addEventListener("click", () => document.getElementById("createCard").classList.toggle("hidden"));
+    document.getElementById("btnCloseCreate").addEventListener("click", () => document.getElementById("createCard").classList.add("hidden"));
+
+    function syncPrev() {
+      const mode = document.getElementById("cMode").value;
+      document.getElementById("cC2Wrap").classList.toggle("hidden", mode !== "gradient");
+      document.getElementById("cAngWrap").classList.toggle("hidden", mode !== "gradient");
+      const prev = document.getElementById("cPrev");
+      prev.textContent = document.getElementById("cEmoji").value.trim() || "●";
+      const c1 = document.getElementById("cC1").value, c2 = document.getElementById("cC2").value, ang = document.getElementById("cAng").value;
+      prev.style.background = mode === "gradient" ? `linear-gradient(${ang},${c1},${c2})` : c1;
+    }
+
+    ["cEmoji", "cMode", "cC1", "cC2", "cAng"].forEach(id => {
+      document.getElementById(id).addEventListener("input", syncPrev);
+      document.getElementById(id).addEventListener("change", syncPrev);
+    });
+
+    document.getElementById("createForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const name = document.getElementById("cName").value.trim();
+      if (!name || !canPts()) return;
+      const id = "p_" + Date.now();
+      st.players.push({
+        id, name,
+        emoji: document.getElementById("cEmoji").value.trim() || "●",
+        mode: document.getElementById("cMode").value,
+        c1: document.getElementById("cC1").value,
+        c2: document.getElementById("cC2").value,
+        angle: document.getElementById("cAng").value
+      });
+      st.me = id;
+      save(); e.target.reset(); document.getElementById("cEmoji").value = "●"; syncPrev();
+      document.getElementById("createCard").classList.add("hidden");
+      renderAll(); pop("Creato");
+    });
+
+    document.getElementById("pRule").addEventListener("change", syncVar);
+    document.getElementById("ptsForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (!canPts()) return;
+      const pid = document.getElementById("pPlayer").value;
+      const m = document.getElementById("pMonth").value || st.month;
+      const r = st.rules.find(x => x.id === document.getElementById("pRule").value);
+      const note = document.getElementById("pNote").value.trim();
+      if (!pid || !r) return;
+      let v = r.fixed;
+      if (r.mode === "variable") {
+        v = Number(document.getElementById("pVarVal").value);
+        if (Number.isNaN(v) || v < Number(r.min) || v > Number(r.max)) { pop(`${r.min}..${r.max}`); return; }
+      }
+      addLog(pid, r.title, v, m, note);
+      document.getElementById("pNote").value = "";
+    });
+
+    document.getElementById("btnOpenRule").addEventListener("click", () => {
+      if (!canPts()) { pop("Solo Admin ed Editor"); return; }
+      document.getElementById("ruleForm").classList.toggle("hidden");
+    });
+    document.getElementById("btnCancelRule").addEventListener("click", () => document.getElementById("ruleForm").classList.add("hidden"));
+    document.getElementById("rMode").addEventListener("change", (e) => {
+      const v = e.target.value === "variable";
+      document.getElementById("rFixWrap").classList.toggle("hidden", v);
+      document.getElementById("rMinWrap").classList.toggle("hidden", !v);
+      document.getElementById("rMaxWrap").classList.toggle("hidden", !v);
+    });
+    document.getElementById("ruleForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (!canPts()) return;
+      const title = document.getElementById("rTitle").value.trim();
+      if (!title) return;
+      st.rules.push({
+        id: "r_" + Date.now(),
+        type: document.getElementById("rType").value,
+        title,
+        mode: document.getElementById("rMode").value,
+        fixed: Number(document.getElementById("rFix").value || 0),
+        min: Number(document.getElementById("rMin").value || 0),
+        max: Number(document.getElementById("rMax").value || 0)
+      });
+      save(); e.target.reset(); document.getElementById("ruleForm").classList.add("hidden"); renderAll();
+    });
+
+    document.getElementById("bActor").addEventListener("change", renderBets);
+    document.getElementById("bMonth").addEventListener("change", renderBets);
+    document.getElementById("sLock").addEventListener("click", () => {
+      const w = document.getElementById("bActor").value, t = document.getElementById("sTarget").value;
+      if (!canPts() || !w || !t || st.sBets[w]) return;
+      st.sBets[w] = t; save(); renderBets(); pop("Bloccata");
+    });
+    document.getElementById("mLock").addEventListener("click", () => {
+      const w = document.getElementById("bActor").value, m = document.getElementById("bMonth").value, t = document.getElementById("mTarget").value;
+      if (!canPts() || !w || !m || !t) return;
+      st.mBets[m] = st.mBets[m] || {};
+      if (st.mBets[m][w]) return;
+      st.mBets[m][w] = t; save(); renderBets(); pop("Bloccata");
+    });
+
+    document.getElementById("btnCloseM").addEventListener("click", () => {
+      if (!isAdm()) { pop("Solo Admin"); return; }
+      const m = document.getElementById("closeM").value || st.month;
+      if (st.closedM.includes(m)) return;
+      const win = mRank(m)[0];
+      if (!win) return;
+      st.closedM.push(m);
+      st.winners.unshift({ month: m, pid: win.p.id, name: win.p.name, pts: win.pts });
+      Object.entries(st.mBets[m] || {}).forEach(([b, t]) => {
+        if (t === win.p.id) st.logs.unshift({ id: "bm_" + Date.now() + "_" + b, pid: b, title: "Bonus mese", delta: 1, month: m, note: "", ts: Date.now() });
+      });
+      save(); renderAll(); pop(win.p.name);
+    });
+
+    document.getElementById("btnCloseS").addEventListener("click", () => {
+      if (!isAdm() || st.closedS) { pop(isAdm() ? "Già chiusa" : "Solo Admin"); return; }
+      const champ = tRank()[0];
+      if (!champ) return;
+      st.closedS = true;
+      st.champ = { id: champ.p.id, name: champ.p.name, pts: champ.pts };
+      Object.entries(st.sBets || {}).forEach(([b, t]) => {
+        if (t === champ.p.id) st.logs.unshift({ id: "bs_" + Date.now() + "_" + b, pid: b, title: "Bonus stagione", delta: 5, month: st.month, note: "", ts: Date.now() });
+      });
+      save(); renderAll(); pop(champ.p.name);
+    });
+
+    document.getElementById("prSel").addEventListener("change", renderPr);
+    document.getElementById("hFilter").addEventListener("change", renderHist);
+    document.getElementById("setTheme").addEventListener("change", (e) => { st.theme = e.target.value; save(); setTheme(); });
+    document.getElementById("themeBtn").addEventListener("click", () => { st.theme = st.theme === "dark" ? "light" : "dark"; save(); setTheme(); });
+    document.getElementById("btnReset").addEventListener("click", (e) => {
+      if (!canPts()) return;
+      const b = e.currentTarget;
+      if (b.dataset.sure !== "1") {
+        b.dataset.sure = "1"; b.textContent = "Tocca ancora per azzerare";
+        setTimeout(() => { b.dataset.sure = ""; b.textContent = "Reset"; }, 4000);
+        return;
+      }
+      b.dataset.sure = ""; b.textContent = "Reset";
+      st = { ...seed(), theme: st.theme, role: st.role }; save(); renderAll(); pop("Reset");
+    });
+
+    document.getElementById("btnExportJson").addEventListener("click", () => {
+      navigator.clipboard.writeText(JSON.stringify(st, null, 2)).then(() => pop("Backup copiato"), () => pop("Copia non riuscita"));
+    });
+
+    const impInput = document.getElementById("fileImportJson");
+    document.getElementById("btnImportJson").addEventListener("click", () => impInput.click());
+    impInput.addEventListener("change", (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file || !canPts()) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result || "{}"));
+          if (!Array.isArray(parsed.players) || !Array.isArray(parsed.logs) || !Array.isArray(parsed.rules)) throw 0;
+          st = { ...seed(), ...parsed, theme: st.theme, role: st.role };
+          save();
+          renderAll();
+          pop("Importato");
+        } catch {
+          pop("File non valido");
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = "";
+    });
+
+    renderAll();
+    connect();
+  </script>
+</body>
+</html>
