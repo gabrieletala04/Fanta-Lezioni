@@ -589,6 +589,122 @@
       margin-top: 2px;
     }
 
+    /* Striscia 7 giorni con fuocherelli stilizzati */
+    .streak-fires {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .fire-slot {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      padding: 6px 2px;
+      border-radius: 12px;
+      background: var(--glass-hi);
+      border: 1px solid var(--border);
+      transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .fire-slot.lit {
+      background: var(--blue-bg);
+      border-color: rgba(37, 99, 235, 0.35);
+    }
+
+    html[data-theme="dark"] .fire-slot.lit {
+      border-color: rgba(96, 165, 250, 0.40);
+    }
+
+    .fire-svg {
+      width: 24px;
+      height: 28px;
+      display: block;
+      overflow: visible;
+    }
+
+    .fire-slot.off .fire-core {
+      opacity: 0.34;
+    }
+
+    .fire-slot.lit .fire-outer {
+      transform-origin: 12px 21px;
+      animation: fireBurnOuter 1.35s ease-in-out infinite alternate;
+    }
+
+    .fire-slot.lit .fire-inner {
+      transform-origin: 12px 21px;
+      animation: fireBurnInner 0.9s ease-in-out infinite alternate-reverse;
+    }
+
+    .fire-slot.lit .fire-spark {
+      animation: fireSparkRise 1.5s ease-out infinite;
+    }
+
+    .fire-slot.lit .fire-slot-inner-glow {
+      filter: drop-shadow(0 0 5px rgba(37, 99, 235, 0.45));
+    }
+
+    html[data-theme="dark"] .fire-slot.lit .fire-slot-inner-glow {
+      filter: drop-shadow(0 0 6px rgba(96, 165, 250, 0.55));
+    }
+
+    .fire-day-lbl {
+      font-size: 0.62rem;
+      font-weight: 800;
+      color: var(--txt-3);
+      line-height: 1;
+    }
+
+    .fire-slot.lit .fire-day-lbl {
+      color: var(--blue);
+    }
+
+    @keyframes fireBurnOuter {
+      0% {
+        transform: scale(0.95, 0.96) rotate(-2deg);
+      }
+      50% {
+        transform: scale(1.04, 1.06) rotate(1.5deg);
+      }
+      100% {
+        transform: scale(0.98, 1.03) rotate(-1deg);
+      }
+    }
+
+    @keyframes fireBurnInner {
+      0% {
+        transform: scale(1.03, 0.94) translateY(0.5px);
+      }
+      100% {
+        transform: scale(0.93, 1.08) translateY(-1px);
+      }
+    }
+
+    @keyframes fireSparkRise {
+      0% {
+        opacity: 0;
+        transform: translateY(2px) scale(0.7);
+      }
+      35% {
+        opacity: 0.95;
+      }
+      100% {
+        opacity: 0;
+        transform: translateY(-7px) translateX(1.5px) scale(1.1);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .fire-slot.lit .fire-outer,
+      .fire-slot.lit .fire-inner,
+      .fire-slot.lit .fire-spark {
+        animation: none !important;
+      }
+    }
+
     .notice {
       padding: 8px 11px;
       border-radius: 12px;
@@ -1240,6 +1356,63 @@
       return { days: Math.max(0, today - anchor - 1), awards };
     }
 
+    function fireSvg(lit, idx) {
+      const uid = `f${idx}_${Math.random().toString(36).slice(2, 6)}`;
+      if (!lit) {
+        return `
+          <svg class="fire-svg" viewBox="0 0 24 28" aria-hidden="true">
+            <g class="fire-core">
+              <path d="M12 6.5c-2.3 3.1-5.5 5.9-5.5 10.1a5.5 5.5 0 0 0 11 0c0-2.6-1.4-4.7-2.9-6.6-0.5 1.1-1.3 1.8-2.1 1.8-0.6-1.9-0.5-4.4-0.5-7.1z"
+                    fill="none" stroke="var(--txt-3)" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="2.2 1.6"/>
+              <path d="M9.5 17.5a2.5 2.5 0 0 0 5 0c0-1.3-0.8-2.4-1.5-3.3-0.3 0.6-0.7 1-1.1 1-0.3-0.9-0.2-1.8 0.6-2.7-1.1 1.1-2.4 2.7-2.4 5z"
+                    fill="var(--txt-3)" opacity="0.45"/>
+            </g>
+          </svg>
+        `;
+      }
+      return `
+        <svg class="fire-svg fire-slot-inner-glow" viewBox="0 0 24 28" aria-hidden="true">
+          <defs>
+            <linearGradient id="fg_${uid}" x1="12" y1="5" x2="12" y2="23" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#93c5fd"/>
+              <stop offset="55%" stop-color="var(--blue)"/>
+              <stop offset="100%" stop-color="#1d4ed8"/>
+            </linearGradient>
+            <linearGradient id="fi_${uid}" x1="12" y1="11" x2="12" y2="22" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#ffffff"/>
+              <stop offset="65%" stop-color="#dbeafe"/>
+              <stop offset="100%" stop-color="#60a5fa"/>
+            </linearGradient>
+          </defs>
+          <circle class="fire-spark" cx="8.5" cy="5" r="1.25" fill="#60a5fa" style="animation-delay:${(idx * 0.22).toFixed(2)}s"/>
+          <circle class="fire-spark" cx="15.8" cy="6.2" r="1.05" fill="#93c5fd" style="animation-delay:${(idx * 0.22 + 0.55).toFixed(2)}s"/>
+          <g class="fire-outer" style="animation-delay:${(idx * 0.14).toFixed(2)}s">
+            <path d="M12 5.2c-2.6 3.5-6.2 6.5-6.2 11.2a6.2 6.2 0 0 0 12.4 0c0-2.9-1.6-5.2-3.2-7.3-0.5 1.3-1.4 2.1-2.3 2.1-0.7-2.1-0.7-4.8-0.7-6z"
+                  fill="url(#fg_${uid})" stroke="rgba(255,255,255,0.65)" stroke-width="0.9" stroke-linejoin="round"/>
+          </g>
+          <g class="fire-inner" style="animation-delay:${(idx * 0.11).toFixed(2)}s">
+            <path d="M9.6 17.6a2.4 2.4 0 0 0 4.8 0c0-1.4-0.9-2.5-1.6-3.5-0.3 0.7-0.8 1.1-1.2 1.1-0.3-1-0.2-1.9 0.5-2.9-1.2 1.2-2.5 2.9-2.5 5.3z"
+                  fill="url(#fi_${uid})"/>
+          </g>
+        </svg>
+      `;
+    }
+
+    function renderStreakFires(streak) {
+      const cycleStep = streak % STREAK_DAYS;
+      const litCount = streak > 0 && cycleStep === 0 ? STREAK_DAYS : cycleStep;
+      const slots = Array.from({ length: STREAK_DAYS }, (_, i) => {
+        const lit = i < litCount;
+        return `
+          <div class="fire-slot ${lit ? "lit" : "off"}" title="Giorno ${i + 1}: ${lit ? "acceso (senza malus)" : "spento"}">
+            ${fireSvg(lit, i)}
+            <span class="fire-day-lbl">${i + 1}°</span>
+          </div>
+        `;
+      }).join("");
+      return `<div class="streak-fires" aria-label="${litCount} fuocherelli accesi su ${STREAK_DAYS}">${slots}</div>`;
+    }
+
     let cache = [];
     function refreshLogs() {
       cache = st.logs.concat(st.players.flatMap(p => streakInfo(p.id).awards)).sort((a, b) => b.ts - a.ts);
@@ -1477,7 +1650,8 @@
         g.n++; g.tot += Number(l.delta); return acc;
       }, Object.create(null)));
       const extra = ["Bonus mese", "Bonus stagione"];
-      const favB = groups(list.filter(l => l.delta > 0 && !l.auto && !extra.includes(l.title))).sort((a, b) => b.tot - a.tot || b.n - a.n)[0];
+      // Preferito in base al numero di volte ricevuto (a parità di conteggio, vince il totale punti maggiore/minore)
+      const favB = groups(list.filter(l => l.delta > 0 && !l.auto && !extra.includes(l.title))).sort((a, b) => b.n - a.n || b.tot - a.tot)[0];
       const favM = groups(list.filter(l => l.delta < 0)).sort((a, b) => b.n - a.n || a.tot - b.tot)[0];
 
       const perDay = list.reduce((acc, l) => { const k = dayNum(l.ts); acc[k] = (acc[k] || 0) + Number(l.delta); return acc; }, {});
@@ -1509,9 +1683,10 @@
           </div>
           <div style="font-size:1.4rem; font-weight:900; color:var(--blue); margin-top:4px;">${streak} ${streak === 1 ? "giorno" : "giorni"}</div>
           <div class="muted">Prossimo bonus tra ${STREAK_DAYS - (streak % STREAK_DAYS)} giorni puliti</div>
+          ${renderStreakFires(streak)}
         </div>
         <div class="stats">
-          ${card("Bonus preferito", favB ? esc(favB.title) : "-", favB ? `+${favB.tot} pt in totale` : "-", "var(--blue)")}
+          ${card("Bonus preferito", favB ? esc(favB.title) : "-", favB ? `${favB.n} ${favB.n === 1 ? "volta" : "volte"} · +${favB.tot} pt` : "-", "var(--blue)")}
           ${card("Malus preferito", favM ? esc(favM.title) : "-", favM ? `${favM.n} ${favM.n === 1 ? "volta" : "volte"} · ${favM.tot} pt` : "-", "var(--red)")}
           ${card("Giornata migliore", best ? sign(best.v) : "-", best ? shortDay(numDate(best.k)) : "-", best && color(best.v))}
           ${card("Giornata peggiore", worst ? sign(worst.v) : "-", worst ? shortDay(numDate(worst.k)) : "-", worst && color(worst.v))}
