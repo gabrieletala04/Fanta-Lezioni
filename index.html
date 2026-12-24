@@ -1334,16 +1334,18 @@
     const numDate = (n) => { const d = new Date(n * 86400000); return new Date(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate(), 23, 59); };
     const shortDay = (ts) => new Date(ts).toLocaleDateString("it-IT", { day: "2-digit", month: "2-digit" });
 
-    // giorni interi senza malus (oggi conta quando è finito) e bonus maturati
+    // giorni senza malus (oggi resta acceso finché non arriva un malus; se arriva un malus oggi si azzera) e bonus maturati
     function streakInfo(pid) {
       const mine = st.logs.filter(l => l.pid === pid);
       const created = /^p_(\d+)$/.exec(pid);
       const [y, m, d] = STREAK_START.split("-").map(Number);
       // il conteggio parte dall'inizio della funzione, o dalla nascita del profilo se successiva
       const born = created ? dayNum(Number(created[1])) : 0;
-      let anchor = Math.max(dayNum(new Date(y, m - 1, d).getTime()), born) - 1;
+      const startDay = Math.max(dayNum(new Date(y, m - 1, d).getTime()), born);
+      let anchor = startDay - 1;
       const today = dayNum(Date.now());
-      const malus = [...new Set(mine.filter(l => Number(l.delta) < 0).map(l => dayNum(l.ts)))].sort((a, b) => a - b);
+      const malusDays = new Set(mine.filter(l => Number(l.delta) < 0).map(l => dayNum(l.ts)));
+      const malus = [...malusDays].sort((a, b) => a - b);
       const awards = [];
       const award = (until) => {
         for (let day = anchor + STREAK_DAYS; day < until; day += STREAK_DAYS) {
@@ -1353,7 +1355,9 @@
       };
       malus.filter(n => n > anchor && n <= today).forEach(n => { award(n); anchor = n; });
       award(today);
-      return { days: Math.max(0, today - anchor - 1), awards };
+      const malusToday = malusDays.has(today);
+      const days = malusToday ? 0 : Math.max(0, today - anchor);
+      return { days, malusToday, startDay, today, awards };
     }
 
     function fireSvg(lit, idx) {
@@ -1398,19 +1402,35 @@
       `;
     }
 
-    function renderStreakFires(streak) {
+    function renderStreakFires(info) {
+      const streak = typeof info === "number" ? info : info.days;
+      const malusToday = typeof info === "object" && Boolean(info.malusToday);
+      const startDay = typeof info === "object" ? info.startDay : 0;
+      const today = typeof info === "object" ? info.today : dayNum(Date.now());
+
+      // Se oggi ha preso un malus, si azzera tutto (0 fuocherelli accesi).
+      // Altrimenti la fiamma del giorno attuale è accesa finché non arriva un malus oggi.
       const cycleStep = streak % STREAK_DAYS;
-      const litCount = streak > 0 && cycleStep === 0 ? STREAK_DAYS : cycleStep;
-      const slots = Array.from({ length: STREAK_DAYS }, (_, i) => {
-        const lit = i < litCount;
+      const litCount = malusToday ? 0 : (streak > 0 && cycleStep === 0 ? STREAK_DAYS : cycleStep);
+
+      // Mostra fino a STREAK_DAYS giorni (includendo i giorni attivi a partire da startDay)
+      const totalDaysSinceStart = Math.max(1, today - startDay + 1);
+      const slotsCount = Math.min(STREAK_DAYS, Math.max(litCount, totalDaysSinceStart));
+
+      const slots = Array.from({ length: slotsCount }, (_, i) => {
+        const lit = !malusToday && i < litCount;
+        const isTodaySlot = !malusToday && lit && (i === litCount - 1);
+        const statusTxt = malusToday
+          ? "spento (malus oggi: serie azzerata)"
+          : (lit ? (isTodaySlot ? "acceso (giorno attuale senza malus)" : "acceso (senza malus)") : "spento");
         return `
-          <div class="fire-slot ${lit ? "lit" : "off"}" title="Giorno ${i + 1}: ${lit ? "acceso (senza malus)" : "spento"}">
+          <div class="fire-slot ${lit ? "lit" : "off"}" title="Giorno ${i + 1}: ${statusTxt}">
             ${fireSvg(lit, i)}
             <span class="fire-day-lbl">${i + 1}°</span>
           </div>
         `;
       }).join("");
-      return `<div class="streak-fires" aria-label="${litCount} fuocherelli accesi su ${STREAK_DAYS}">${slots}</div>`;
+      return `<div class="streak-fires" style="grid-template-columns: repeat(${slotsCount}, 1fr);" aria-label="${litCount} fuocherelli accesi su ${slotsCount}">${slots}</div>`;
     }
 
     let cache = [];
@@ -1641,7 +1661,8 @@
 
     function extraStats(pid) {
       const list = cache.filter(l => l.pid === pid);
-      const streak = streakInfo(pid).days;
+      const sInfo = streakInfo(pid);
+      const streak = sInfo.days;
       const sign = (n) => `${n > 0 ? "+" : ""}${n}`;
       const color = (n) => n > 0 ? "var(--blue)" : (n < 0 ? "var(--red)" : "var(--txt-3)");
 
@@ -1682,8 +1703,8 @@
             <span class="pill-val pos">+${STREAK_PTS} ogni ${STREAK_DAYS} giorni</span>
           </div>
           <div style="font-size:1.4rem; font-weight:900; color:var(--blue); margin-top:4px;">${streak} ${streak === 1 ? "giorno" : "giorni"}</div>
-          <div class="muted">Prossimo bonus tra ${STREAK_DAYS - (streak % STREAK_DAYS)} giorni puliti</div>
-          ${renderStreakFires(streak)}
+          <div class="muted">${sInfo.malusToday ? "Malus ricevuto oggi: serie azzerata · Prossimo bonus tra " + STREAK_DAYS + " giorni puliti" : "Fiamma di oggi accesa · Prossimo bonus tra " + (STREAK_DAYS - (streak % STREAK_DAYS)) + " giorni puliti"}</div>
+          ${renderStreakFires(sInfo)}
         </div>
         <div class="stats">
           ${card("Bonus preferito", favB ? esc(favB.title) : "-", favB ? `${favB.n} ${favB.n === 1 ? "volta" : "volte"} · +${favB.tot} pt` : "-", "var(--blue)")}
