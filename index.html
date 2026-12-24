@@ -1553,8 +1553,8 @@
       const won = st.winners.filter(w => w.pid === p.id).map(w => mLabel(w.month));
 
       document.getElementById("prBody").innerHTML = `
-        <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;">
-          <div style="display:flex; align-items:center; gap:14px; min-width:0; width:100%;">
+        <div style="display:flex; align-items:flex-start; justify-content:space-between; gap:10px; flex-wrap:wrap;">
+          <div style="display:flex; align-items:center; gap:14px; min-width:0; flex:1;">
             <div class="av" style="width:104px; height:104px; font-size:40px; ${avBg(p)} color:#fff;">${face(p)}</div>
             <div style="min-width:0;">
               <div style="font-weight:900; font-size:1.15rem; overflow-wrap:anywhere;">${esc(p.name)}</div>
@@ -1569,11 +1569,9 @@
           <button type="button" class="btn btn-s btn-xs own" onclick="st.me='${p.id}'; save(); pop('Attivo');">Profilo attivo</button>
         </div>
         <div class="stats">
-          <div class="stat"><div class="l">Totale</div><div class="v" style="color:var(--blue);">${r.pts}</div></div>
           <div class="stat"><div class="l">Bonus</div><div class="v" style="color:var(--blue);">+${r.bonus}</div></div>
           <div class="stat"><div class="l">Malus</div><div class="v" style="color:var(--red);">-${r.malus}</div></div>
           <div class="stat"><div class="l">Media/sett</div><div class="v">${avg}</div></div>
-          <div class="stat"><div class="l">Posizione</div><div class="v">${r.pos}°</div></div>
           <div class="stat"><div class="l">Min/Max pos</div><div class="v">${best}°/${worst}°</div></div>
         </div>
         ${extraStats(p.id)}
