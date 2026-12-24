@@ -1220,9 +1220,45 @@
     const isAdm = () => owner && ready;
     const getP = (id) => st.players.find(p => p.id === id);
 
+    // ---- giorni, striscia senza malus e bonus automatico ----
+    const STREAK_START = "2026-12-25"; // da questa data si contano i giorni puliti
+    const STREAK_DAYS = 7, STREAK_PTS = 5;
+
+    const dayKey = (ts) => { const d = new Date(ts); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+    const dayNum = (ts) => { const d = new Date(ts); return Math.round(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000); };
+    const numDate = (n) => { const d = new Date(n * 86400000); return new Date(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate(), 23, 59); };
+    const shortDay = (ts) => new Date(ts).toLocaleDateString("it-IT", { day: "2-digit", month: "2-digit" });
+
+    // giorni interi senza malus (oggi conta quando è finito) e bonus maturati
+    function streakInfo(pid) {
+      const mine = st.logs.filter(l => l.pid === pid);
+      const created = /^p_(\d+)$/.exec(pid);
+      const [y, m, d] = STREAK_START.split("-").map(Number);
+      // il conteggio parte dall'inizio della funzione, o dalla nascita del profilo se successiva
+      const born = created ? dayNum(Number(created[1])) : 0;
+      let anchor = Math.max(dayNum(new Date(y, m - 1, d).getTime()), born) - 1;
+      const today = dayNum(Date.now());
+      const malus = [...new Set(mine.filter(l => Number(l.delta) < 0).map(l => dayNum(l.ts)))].sort((a, b) => a - b);
+      const awards = [];
+      const award = (until) => {
+        for (let day = anchor + STREAK_DAYS; day < until; day += STREAK_DAYS) {
+          const when = numDate(day);
+          awards.push({ id: `auto_${pid}_${day}`, pid, title: "7 giorni senza malus", delta: STREAK_PTS, month: dayKey(when).slice(0, 7), note: "", ts: when.getTime(), auto: true });
+        }
+      };
+      malus.filter(n => n > anchor && n <= today).forEach(n => { award(n); anchor = n; });
+      award(today);
+      return { days: Math.max(0, today - anchor - 1), awards };
+    }
+
+    let cache = [];
+    function refreshLogs() {
+      cache = st.logs.concat(st.players.flatMap(p => streakInfo(p.id).awards)).sort((a, b) => b.ts - a.ts);
+    }
+
     function months() {
       const s = new Set([st.month, curM()]);
-      st.logs.forEach(l => l.month && s.add(l.month));
+      cache.forEach(l => l.month && s.add(l.month));
       Object.keys(st.mBets || {}).forEach(m => s.add(m));
       st.winners.forEach(w => w.month && s.add(w.month));
       return Array.from(s).sort().reverse();
@@ -1230,7 +1266,7 @@
 
     function mRank(m) {
       const arr = st.players.map(p => {
-        const list = st.logs.filter(l => l.pid === p.id && l.month === m);
+        const list = cache.filter(l => l.pid === p.id && l.month === m);
         const pts = list.reduce((a, b) => a + Number(b.delta || 0), 0);
         const bonus = list.filter(x => x.delta > 0).reduce((a, b) => a + Number(b.delta), 0);
         const malus = list.filter(x => x.delta < 0).reduce((a, b) => a + Math.abs(Number(b.delta)), 0);
@@ -1254,7 +1290,7 @@
 
     function tRank() {
       const arr = st.players.map(p => {
-        const list = st.logs.filter(l => l.pid === p.id);
+        const list = cache.filter(l => l.pid === p.id);
         const pts = list.reduce((a, b) => a + Number(b.delta || 0), 0);
         const bonus = list.filter(x => x.delta > 0).reduce((a, b) => a + Number(b.delta), 0);
         const malus = list.filter(x => x.delta < 0).reduce((a, b) => a + Math.abs(Number(b.delta)), 0);
@@ -1441,6 +1477,71 @@
       ).join("");
     }
 
+    function extraStats(pid) {
+      const list = cache.filter(l => l.pid === pid);
+      const streak = streakInfo(pid).days;
+      const sign = (n) => `${n > 0 ? "+" : ""}${n}`;
+      const color = (n) => n > 0 ? "var(--blue)" : (n < 0 ? "var(--red)" : "var(--txt-3)");
+
+      const groups = (items) => Object.values(items.reduce((acc, l) => {
+        const g = acc[l.title] = acc[l.title] || { title: l.title, n: 0, tot: 0 };
+        g.n++; g.tot += Number(l.delta); return acc;
+      }, Object.create(null)));
+      const extra = ["Bonus mese", "Bonus stagione"];
+      const favB = groups(list.filter(l => l.delta > 0 && !l.auto && !extra.includes(l.title))).sort((a, b) => b.tot - a.tot || b.n - a.n)[0];
+      const favM = groups(list.filter(l => l.delta < 0)).sort((a, b) => b.n - a.n || a.tot - b.tot)[0];
+
+      const perDay = list.reduce((acc, l) => { const k = dayNum(l.ts); acc[k] = (acc[k] || 0) + Number(l.delta); return acc; }, {});
+      const days = Object.entries(perDay).map(([k, v]) => ({ k: Number(k), v }));
+      const best = [...days].sort((a, b) => b.v - a.v || b.k - a.k)[0];
+      const worst = [...days].sort((a, b) => a.v - b.v || b.k - a.k)[0];
+
+      const today = dayNum(Date.now());
+      const week = Array.from({ length: 7 }, (_, i) => ({ k: today - 6 + i, v: perDay[today - 6 + i] || 0 }));
+      const net = week.reduce((a, d) => a + d.v, 0);
+      const trend = net > 0 ? ["↗", "In salita"] : (net < 0 ? ["↘", "In discesa"] : ["→", "Stabile"]);
+      const max = Math.max(1, ...week.map(d => Math.abs(d.v)));
+      const bars = week.map((d, i) => {
+        const h = d.v ? Math.max(3, Math.abs(d.v) / max * 30) : 1;
+        const x = 8 + i * 44;
+        return `<rect x="${x}" y="${d.v >= 0 ? 40 - h : 40}" width="28" height="${h}" rx="3" fill="${color(d.v)}"/>
+          <text x="${x + 14}" y="${d.v >= 0 ? 37 - h : 49 + h}" text-anchor="middle" font-size="9" fill="var(--txt-2)">${d.v ? sign(d.v) : ""}</text>
+          <text x="${x + 14}" y="94" text-anchor="middle" font-size="9" fill="var(--txt-3)">${numDate(d.k).toLocaleDateString("it-IT", { weekday: "short" })}</text>`;
+      }).join("");
+
+      const card = (label, value, sub, col) => `<div class="stat"><div class="l">${label}</div><div class="v" style="color:${col || "var(--txt)"}; overflow-wrap:anywhere;">${value}</div><div class="muted">${sub}</div></div>`;
+      const head = (t) => `<span style="font-size:0.74rem; font-weight:800; color:var(--txt-2);">${t}</span>`;
+
+      return `
+        <div class="panel b" style="margin-top:10px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+            ${head("Striscia attuale senza malus")}
+            <span class="pill-val pos">+${STREAK_PTS} ogni ${STREAK_DAYS} giorni</span>
+          </div>
+          <div style="font-size:1.4rem; font-weight:900; color:var(--blue); margin-top:4px;">${streak} ${streak === 1 ? "giorno" : "giorni"}</div>
+          <div class="muted">Prossimo bonus tra ${STREAK_DAYS - (streak % STREAK_DAYS)} giorni puliti</div>
+        </div>
+        <div class="stats">
+          ${card("Bonus preferito", favB ? esc(favB.title) : "-", favB ? `+${favB.tot} pt in totale` : "-", "var(--blue)")}
+          ${card("Malus preferito", favM ? esc(favM.title) : "-", favM ? `${favM.n} ${favM.n === 1 ? "volta" : "volte"} · ${favM.tot} pt` : "-", "var(--red)")}
+          ${card("Giornata migliore", best ? sign(best.v) : "-", best ? shortDay(numDate(best.k)) : "-", best && color(best.v))}
+          ${card("Giornata peggiore", worst ? sign(worst.v) : "-", worst ? shortDay(numDate(worst.k)) : "-", worst && color(worst.v))}
+        </div>
+        <div class="panel" style="margin-top:10px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+            ${head("Trend ultimi 7 giorni")}
+            <b style="color:${color(net)};">${trend[0]} ${trend[1]} (${sign(net)})</b>
+          </div>
+          <svg viewBox="0 0 312 98" style="width:100%; height:auto; display:block; overflow:visible; margin-top:6px;">
+            <line x1="0" y1="40" x2="312" y2="40" stroke="var(--border)"/>${bars}
+          </svg>
+        </div>
+        <div class="panel" style="margin-top:10px;">
+          ${head("Ultime 5 mosse")}
+          ${list.slice(0, 5).map(l => `<div class="mini-row"><div><b>${esc(l.title)}</b><div class="muted">${l.auto ? shortDay(l.ts) + " · automatico" : dtLabel(l.ts)}</div></div><b style="color:${color(l.delta)};">${sign(Number(l.delta))}</b></div>`).join("") || '<div class="muted" style="margin-top:6px;">-</div>'}
+        </div>`;
+    }
+
     function renderPr() {
       const sel = document.getElementById("prSel");
       const cur = sel.value || st.me || st.players[0]?.id;
@@ -1450,7 +1551,7 @@
       const p = getP(sel.value);
       if (!p) { document.getElementById("prBody").innerHTML = '<div class="muted">Nessun profilo</div>'; return; }
       const r = tRank().find(x => x.p.id === p.id) || { pts: 0, bonus: 0, malus: 0, pos: "-" };
-      const list = st.logs.filter(l => l.pid === p.id);
+      const list = cache.filter(l => l.pid === p.id);
       let avg = "0.0";
       if (list.length) {
         const ts = list.map(x => x.ts);
@@ -1481,6 +1582,7 @@
           <div class="stat"><div class="l">Posizione</div><div class="v">${r.pos}°</div></div>
           <div class="stat"><div class="l">Min/Max pos</div><div class="v">${best}°/${worst}°</div></div>
         </div>
+        ${extraStats(p.id)}
         <div class="panel" style="margin-top:10px;">
           <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px; flex-wrap:wrap;">
             <span style="font-size:0.74rem; font-weight:800; color:var(--txt-2);">Distacco dal 1° posto</span>
@@ -1513,7 +1615,7 @@
       const wrap = document.getElementById("gapChartWrap");
       if (!badge || !wrap) return;
 
-      const sortedLogs = [...st.logs].sort((a, b) => a.ts - b.ts);
+      const sortedLogs = [...cache].sort((a, b) => a.ts - b.ts);
       const totals = {};
       st.players.forEach(pl => { totals[pl.id] = 0; });
 
@@ -1585,7 +1687,7 @@
       f.innerHTML = '<option value="all">Tutti</option>' + st.players.map(p => `<option value="${p.id}">${esc(p.name)}</option>`).join("");
       f.value = prev;
 
-      document.getElementById("hList").innerHTML = st.logs.filter(l => prev === "all" || l.pid === prev).map(l => {
+      document.getElementById("hList").innerHTML = cache.filter(l => prev === "all" || l.pid === prev).map(l => {
         const p = getP(l.pid);
         const pos = Number(l.delta) >= 0;
         return `
@@ -1593,7 +1695,7 @@
             <div><b>${p ? esc(p.name) : ""}</b> · ${esc(l.title)}<div class="muted">${dtLabel(l.ts)}</div></div>
             <div style="display:flex; align-items:center; gap:8px;">
               <b style="color:${pos ? "var(--blue)" : "var(--red)"};">${pos ? "+" : ""}${l.delta}</b>
-              <button type="button" class="btn btn-s btn-xs own" aria-label="Togli questi punti" onclick="rmLog('${esc(l.id)}', this)">✕</button>
+              ${l.auto ? '<span class="muted">auto</span>' : `<button type="button" class="btn btn-s btn-xs own" aria-label="Togli questi punti" onclick="rmLog('${esc(l.id)}', this)">✕</button>`}
             </div>
           </div>
         `;
@@ -1678,6 +1780,7 @@
     }
 
     function renderAll() {
+      refreshLogs();
       setTheme();
       const chip = document.getElementById("roleChip");
       chip.className = "role-pill " + st.role;
