@@ -1704,8 +1704,18 @@
       <div class="card" id="prAccentCard">
         <div class="head-row">
           <h2>Profilo</h2>
-          <select id="prSel" style="max-width:170px;"></select>
+          <select id="prSel" class="own" style="max-width:170px;"></select>
         </div>
+        <div id="viewerWhoBox" class="panel b" style="margin-bottom:10px;">
+          <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:flex-end; justify-content:space-between;">
+            <div class="field" style="flex:1; min-width:190px;">
+              <label for="viewerMePick">Chi sei? (seleziona il tuo giocatore)</label>
+              <select id="viewerMePick"></select>
+            </div>
+            <span class="muted" id="viewerMeHint">Puoi cambiare questa scelta in qualsiasi momento</span>
+          </div>
+        </div>
+        <div id="inspectedPrBox" class="hidden" style="margin-bottom:10px;"></div>
         <div id="prBody"></div>
       </div>
 
@@ -2315,11 +2325,13 @@
         const memberIds = new Set(members.map(m => m.id));
         const list = cache.filter(l => memberIds.has(l.pid) && (!monthly || l.month === monthVal));
         const pts = list.reduce((a, b) => a + Number(b.delta || 0), 0);
+        const avgPerMember = members.length ? (pts / members.length) : 0;
+        const avgDisplay = Number.isInteger(avgPerMember) ? String(avgPerMember) : avgPerMember.toFixed(1);
         const bonus = list.filter(x => Number(x.delta) > 0).reduce((a, b) => a + Number(b.delta), 0);
         const malus = list.filter(x => Number(x.delta) < 0).reduce((a, b) => a + Math.abs(Number(b.delta)), 0);
-        return { course: c, membersCount: members.length, pts, bonus, malus };
+        return { course: c, membersCount: members.length, pts, avgPerMember, avgDisplay, bonus, malus };
       });
-      rows.sort((a, b) => b.pts - a.pts || b.bonus - a.bonus || a.malus - b.malus || a.course.localeCompare(b.course));
+      rows.sort((a, b) => b.avgPerMember - a.avgPerMember || b.pts - a.pts || a.course.localeCompare(b.course));
       return rows.map((x, idx) => ({ ...x, pos: idx + 1 }));
     }
 
@@ -2416,12 +2428,12 @@
                     <div class="rank-num">${cr.pos}</div>
                     <div class="av" style="background:linear-gradient(135deg,var(--blue),var(--red)); color:#fff;">${courseLogoSvg(cr.course)}</div>
                     <div style="min-width:0;">
-                      <div class="name-wrap"><span class="p-name course-badge-inline">${courseLogoSvg(cr.course)}<span>${esc(cr.course)}</span></span>${lastTag}</div>
-                      <div class="muted" style="margin-top:2px;">${cr.membersCount} ${cr.membersCount === 1 ? "iscritto" : "iscritti"} · Bonus +${cr.bonus} · Malus -${cr.malus}</div>
+                      <div class="name-wrap"><span class="p-name course-badge-inline">${courseLogoSvg(cr.course)}<span>${esc(cr.course)}</span> <span class="pill-val pos">${esc(cr.avgDisplay)}</span></span>${lastTag}</div>
+                      <div class="muted" style="margin-top:2px;">${cr.membersCount} ${cr.membersCount === 1 ? "iscritto" : "iscritti"} · Tot ${cr.pts} · Bonus +${cr.bonus} · Malus -${cr.malus}</div>
                     </div>
                   </div>
                   <div class="pts-wrap-r">
-                    <div class="pts-r"><div class="pts-n">${cr.pts}</div></div>
+                    <div class="pts-r"><div class="pts-n">${esc(cr.avgDisplay)}</div></div>
                   </div>
                 </div>
               </div>
@@ -2434,7 +2446,7 @@
         const topC = cRows[0];
         document.getElementById("hdrMonth").textContent = mLabel(st.month);
         document.getElementById("banner").innerHTML = `
-          <div><b>Scontro corsi:</b> ${topC ? `${esc(topC.course)} (${topC.pts})` : "-"}</div>
+          <div><b>Scontro corsi:</b> ${topC ? `${esc(topC.course)} (${esc(topC.avgDisplay)})` : "-"}</div>
           <div><b>Totale:</b> ${f1 ? `${esc(f1.p.name)} (${f1.pts})` : "-"} · <b>${mLabel(sel.value)}:</b> ${f2 ? `${esc(f2.p.name)} (${f2.pts})` : "-"}</div>
         `;
         return;
@@ -2466,17 +2478,8 @@
             ? `<span style="color:var(--red); font-weight:900; font-size:0.88rem; line-height:1;" aria-label="Punti persi nelle ultime 24 ore">↓</span>`
             : "");
 
-        const above = i > 0 ? rows[i - 1] : null;
-        const below = i < rows.length - 1 ? rows[i + 1] : null;
-        const needAbove = above ? Math.max(0, above.pts - r.pts) + 1 : null;
-        const marginBelow = below ? (r.pts - below.pts) : null;
-        const gapParts = [];
-        if (above) gapParts.push(`<span><b class="up">+${needAbove} pt</b> per ${esc(above.p.name)}</span>`);
-        if (below) gapParts.push(`<span><b class="dn">${marginBelow >= 0 ? "+" + marginBelow : marginBelow} pt</b> su ${esc(below.p.name)}</span>`);
-        const gapHtml = gapParts.length ? `<div class="rank-gap-strip hidden" data-gap-for="${r.p.id}">${gapParts.join("")}</div>` : "";
-
         return `
-          <div class="${cls}" data-pid="${r.p.id}" onclick="toggleRankGap('${r.p.id}', event)">
+          <div class="${cls}" data-pid="${r.p.id}" onclick="openPlayerSheet('${r.p.id}', event)">
             <div style="width:100%;">
               <div style="display:flex; align-items:center; justify-content:space-between; gap:10px;">
                 <div class="row-l">
@@ -2492,7 +2495,6 @@
                   <div class="pts-r"><div class="pts-n">${r.pts}</div></div>
                 </div>
               </div>
-              ${gapHtml}
             </div>
           </div>
         `;
@@ -2508,16 +2510,31 @@
     }
 
 
-    function toggleRankGap(pid, ev) {
+    let inspectedPid = null;
+
+    function openPlayerSheet(pid, ev) {
       if (ev) ev.stopPropagation();
-      const box = document.querySelector(`.rank-gap-strip[data-gap-for="${pid}"]`);
-      if (box) box.classList.toggle("hidden");
+      if (!getP(pid)) return;
+      if (!canPts()) {
+        // In modalità visualizzatore, cliccando un altro giocatore in classifica si apre la sua scheda completa
+        inspectedPid = (st.me && pid !== st.me) ? pid : null;
+        go("v-profilo");
+        renderPr();
+      } else {
+        inspectedPid = null;
+        document.getElementById("prSel").value = pid;
+        go("v-profilo");
+        renderPr();
+      }
+    }
+
+    function closeInspectedSheet() {
+      inspectedPid = null;
+      renderPr();
     }
 
     function openPr(pid) {
-      document.getElementById("prSel").value = pid;
-      go("v-profilo");
-      renderPr();
+      openPlayerSheet(pid);
     }
 
     function renderCoursesSettings() {
@@ -3121,14 +3138,7 @@
       `;
     }
 
-    function renderPr() {
-      const sel = document.getElementById("prSel");
-      const cur = sel.value || st.me || st.players[0]?.id;
-      sel.innerHTML = st.players.map(p => `<option value="${p.id}">${esc(p.name)}</option>`).join("");
-      if (cur && getP(cur)) sel.value = cur;
-
-      const p = getP(sel.value);
-      if (!p) { document.getElementById("prBody").innerHTML = '<div class="muted">Nessun profilo</div>'; return; }
+    function buildPlayerSheetHtml(p, isOtherViewerSheet) {
       const r = tRank().find(x => x.p.id === p.id) || { pts: 0, bonus: 0, malus: 0, pos: "-" };
       const list = cache.filter(l => l.pid === p.id);
       let avg = "0.0";
@@ -3142,34 +3152,20 @@
       const worst = mPos.length ? Math.max(...mPos) : r.pos;
       const won = st.winners.filter(w => w.pid === p.id).map(w => mLabel(w.month));
 
-      const accent = hex(p.c1, "#2563eb");
-      const prCard = document.getElementById("prAccentCard");
-      if (prCard) {
-        prCard.style.borderTop = `3px solid ${accent}`;
-        prCard.style.background = `linear-gradient(160deg, ${accent}14, var(--glass) 42%)`;
-      }
-      document.getElementById("prBody").innerHTML = `
-        <div style="display:flex; align-items:flex-start; justify-content:space-between; gap:10px; flex-wrap:wrap;">
-          <div style="display:flex; align-items:center; gap:14px; min-width:0; flex:1;">
-            <div class="av" style="width:104px; height:104px; font-size:40px; ${avBg(p)} color:#fff;">${face(p)}</div>
-            <div style="min-width:0;">
+      const headerExtra = isOtherViewerSheet
+        ? `<div class="head-row" style="margin-bottom:8px;">
+             <span class="pill-val pos">Scheda giocatore selezionato</span>
+             <button type="button" class="btn btn-s btn-xs" onclick="closeInspectedSheet()">Torna al mio profilo</button>
+           </div>`
+        : "";
+
+      const nameEditBlock = isOtherViewerSheet ? "" : `
               <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
                 <span style="font-weight:900; font-size:1.15rem; overflow-wrap:anywhere;">${esc(p.name)}</span>
                 <button type="button" class="btn btn-s btn-xs own" id="btnEditName" onclick="toggleNameEdit()">Modifica nome</button>
-              </div>
-              <div style="font-weight:900; font-size:1.7rem; color:var(--blue); line-height:1.2;">${r.pts} <span style="font-size:0.85rem;">punti</span></div>
-              <div style="display:flex; align-items:center; gap:6px; font-weight:800;">
-                ${r.pos}° posto
-                ${r.pos === 1 ? '<svg class="ico" role="img" aria-label="Primo in classifica" viewBox="0 0 24 24" style="width:20px; height:20px; color:var(--blue);"><path d="M8 21h8M12 15v6M7 4h10v6a5 5 0 0 1-10 0V4zM7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3"/></svg>' : ""}
-              </div>
-              ${won.length ? `<div style="display:flex; flex-wrap:wrap; gap:4px; margin-top:4px; align-items:center;"><span class="muted">Mesi vinti:</span>${won.map(wn => `<span class="pill-val pos">${esc(wn)}</span>`).join("")}</div>` : ""}
-            </div>
-          </div>
-          <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
-            <span class="course-tag course-badge-inline">${pCourse(p) ? `${courseLogoSvg(pCourse(p))}<span>${esc(courseDisplayName(pCourse(p)))}</span>` : "Nessun corso"}</span>
-            <button type="button" class="btn btn-s btn-xs own" id="btnEditCourse" onclick="toggleCourseEdit()">Modifica corso</button>
-          </div>
-        </div>
+              </div>`;
+
+      const courseEditBlock = isOtherViewerSheet ? "" : `
         <div id="nameEditBox" class="panel hidden own" style="margin-top:10px;">
           <div style="display:flex; gap:8px; align-items:flex-end; flex-wrap:wrap;">
             <div class="field" style="flex:1; min-width:180px;">
@@ -3193,7 +3189,36 @@
             <button type="button" class="btn btn-s btn-xs" onclick="toggleCourseEdit(false)">Annulla</button>
           </div>
           ${allCourses().length ? "" : `<div class="muted" style="margin-top:6px;">Nessun corso configurato: aggiungili dalla sezione <b>Corsi</b> nelle Impostazioni qui sotto.</div>`}
+        </div>`;
+
+      const ownActions = isOtherViewerSheet ? "" : `
+        <div class="own" style="margin-top:10px; display:flex; flex-wrap:wrap; gap:6px; justify-content:flex-end;">
+          <button type="button" class="btn btn-b btn-xs" onclick="pickPhoto('${esc(p.id)}')">${hasPhoto(p) ? "Cambia foto" : "Carica foto"}</button>
+          ${hasPhoto(p) ? `<button type="button" class="btn btn-s btn-xs" onclick="rmPhoto('${esc(p.id)}')">Togli foto</button>` : ""}
+          <button type="button" class="btn btn-r btn-xs" onclick="rmPlayer('${esc(p.id)}', this)">Elimina profilo</button>
+        </div>`;
+
+      return `
+        ${headerExtra}
+        <div style="display:flex; align-items:flex-start; justify-content:space-between; gap:10px; flex-wrap:wrap;">
+          <div style="display:flex; align-items:center; gap:14px; min-width:0; flex:1;">
+            <div class="av" style="width:104px; height:104px; font-size:40px; ${avBg(p)} color:#fff;">${face(p)}</div>
+            <div style="min-width:0;">
+              ${isOtherViewerSheet ? `<div style="font-weight:900; font-size:1.15rem; overflow-wrap:anywhere;">${esc(p.name)}</div>` : nameEditBlock}
+              <div style="font-weight:900; font-size:1.7rem; color:var(--blue); line-height:1.2;">${r.pts} <span style="font-size:0.85rem;">punti</span></div>
+              <div style="display:flex; align-items:center; gap:6px; font-weight:800;">
+                ${r.pos}° posto
+                ${r.pos === 1 ? '<svg class="ico" role="img" aria-label="Primo in classifica" viewBox="0 0 24 24" style="width:20px; height:20px; color:var(--blue);"><path d="M8 21h8M12 15v6M7 4h10v6a5 5 0 0 1-10 0V4zM7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3"/></svg>' : ""}
+              </div>
+              ${won.length ? `<div style="display:flex; flex-wrap:wrap; gap:4px; margin-top:4px; align-items:center;"><span class="muted">Mesi vinti:</span>${won.map(wn => `<span class="pill-val pos">${esc(wn)}</span>`).join("")}</div>` : ""}
+            </div>
+          </div>
+          <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+            <span class="course-tag course-badge-inline">${pCourse(p) ? `${courseLogoSvg(pCourse(p))}<span>${esc(courseDisplayName(pCourse(p)))}</span>` : "Nessun corso"}</span>
+            ${isOtherViewerSheet ? "" : `<button type="button" class="btn btn-s btn-xs own" id="btnEditCourse" onclick="toggleCourseEdit()">Modifica corso</button>`}
+          </div>
         </div>
+        ${courseEditBlock}
         <div class="stats">
           <div class="stat"><div class="l">Bonus</div><div class="v" style="color:var(--blue);">+${r.bonus}</div></div>
           <div class="stat"><div class="l">Malus</div><div class="v" style="color:var(--red);">-${r.malus}</div></div>
@@ -3201,21 +3226,83 @@
           <div class="stat"><div class="l">Min/Max pos</div><div class="v">${best}°/${worst}°</div></div>
         </div>
         ${extraStats(p.id)}
-        <div class="panel" style="margin-top:10px;">
-          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px; flex-wrap:wrap;">
-            <span style="font-size:0.74rem; font-weight:800; color:var(--txt-2);">Distacco dal 1° posto</span>
-            <span id="gapBadge" class="pill-val"></span>
-          </div>
-          <div id="gapChartWrap" style="width:100%;"></div>
-        </div>
         ${renderPrBetsGrid(p.id)}
-        <div class="own" style="margin-top:10px; display:flex; flex-wrap:wrap; gap:6px; justify-content:flex-end;">
-          <button type="button" class="btn btn-b btn-xs" onclick="pickPhoto('${esc(p.id)}')">${hasPhoto(p) ? "Cambia foto" : "Carica foto"}</button>
-          ${hasPhoto(p) ? `<button type="button" class="btn btn-s btn-xs" onclick="rmPhoto('${esc(p.id)}')">Togli foto</button>` : ""}
-          <button type="button" class="btn btn-r btn-xs" onclick="rmPlayer('${esc(p.id)}', this)">Elimina profilo</button>
-        </div>
+        ${ownActions}
       `;
-      renderGapChart(p.id);
+    }
+
+    function renderPr() {
+      const sel = document.getElementById("prSel");
+      const vBox = document.getElementById("viewerWhoBox");
+      const vPick = document.getElementById("viewerMePick");
+      const vHint = document.getElementById("viewerMeHint");
+      const inspBox = document.getElementById("inspectedPrBox");
+
+      const isViewer = !canPts();
+      if (vBox) vBox.classList.toggle("hidden", !isViewer);
+
+      if (isViewer && vPick) {
+        const chosenMe = local(KEY + "_viewer_me") || (getP(st.me) ? st.me : "");
+        if (chosenMe && getP(chosenMe)) st.me = chosenMe;
+        vPick.innerHTML =
+          `<option value="">— Seleziona che giocatore sei —</option>` +
+          st.players.map(pl => `<option value="${pl.id}">${esc(pl.name)}</option>`).join("");
+        vPick.value = (chosenMe && getP(chosenMe)) ? chosenMe : "";
+        if (vHint) {
+          vHint.textContent = vPick.value
+            ? "Puoi cambiare giocatore in qualsiasi momento"
+            : "Scegli chi sei per vedere la tua scheda";
+        }
+      }
+
+      const cur = isViewer
+        ? ((local(KEY + "_viewer_me") && getP(local(KEY + "_viewer_me"))) ? local(KEY + "_viewer_me") : "")
+        : (sel.value || st.me || st.players[0]?.id);
+
+      sel.innerHTML = st.players.map(p => `<option value="${p.id}">${esc(p.name)}</option>`).join("");
+      if (!isViewer && cur && getP(cur)) sel.value = cur;
+
+      const p = cur ? getP(cur) : null;
+      const otherP = (isViewer && inspectedPid && inspectedPid !== cur) ? getP(inspectedPid) : null;
+
+      if (inspBox) {
+        if (otherP) {
+          inspBox.className = "panel b";
+          inspBox.innerHTML = buildPlayerSheetHtml(otherP, true);
+        } else {
+          inspBox.className = "hidden";
+          inspBox.innerHTML = "";
+        }
+      }
+
+      if (!p) {
+        const prCard = document.getElementById("prAccentCard");
+        if (prCard) { prCard.style.borderTop = ""; prCard.style.background = ""; }
+        document.getElementById("prBody").innerHTML = isViewer
+          ? '<div class="muted">Seleziona qui sopra chi sei tra i giocatori per visualizzare la tua scheda profilo.</div>'
+          : '<div class="muted">Nessun profilo</div>';
+        return;
+      }
+      const r = tRank().find(x => x.p.id === p.id) || { pts: 0, bonus: 0, malus: 0, pos: "-" };
+      const list = cache.filter(l => l.pid === p.id);
+      let avg = "0.0";
+      if (list.length) {
+        const ts = list.map(x => x.ts);
+        const d = Math.max(1, (Math.max(...ts, Date.now()) - Math.min(...ts)) / 86400000);
+        avg = (r.pts / d).toFixed(1);
+      }
+      const mPos = months().map(m => mRank(m).find(x => x.p.id === p.id)?.pos).filter(Boolean);
+      const best = mPos.length ? Math.min(...mPos) : r.pos;
+      const worst = mPos.length ? Math.max(...mPos) : r.pos;
+      const won = st.winners.filter(w => w.pid === p.id).map(w => mLabel(w.month));
+
+      const accent = hex(p.c1, "#2563eb");
+      const prCard = document.getElementById("prAccentCard");
+      if (prCard) {
+        prCard.style.borderTop = `3px solid ${accent}`;
+        prCard.style.background = `linear-gradient(160deg, ${accent}14, var(--glass) 42%)`;
+      }
+      document.getElementById("prBody").innerHTML = buildPlayerSheetHtml(p, false);
     }
 
     function setChartTip(elId, txt) {
@@ -3630,7 +3717,15 @@
     });
 
     document.getElementById("wCourse").addEventListener("change", renderWin);
-    document.getElementById("prSel").addEventListener("change", renderPr);
+    document.getElementById("prSel").addEventListener("change", () => { inspectedPid = null; renderPr(); });
+    document.getElementById("viewerMePick").addEventListener("change", (e) => {
+      const val = e.target.value;
+      local(KEY + "_viewer_me", val || "");
+      if (val) st.me = val;
+      inspectedPid = null;
+      renderPr();
+      if (val) pop("Profilo impostato");
+    });
     document.getElementById("hFilter").addEventListener("change", renderHist);
     document.getElementById("setTheme").addEventListener("change", (e) => { st.theme = e.target.value; save(); setTheme(); });
     document.getElementById("themeBtn").addEventListener("click", () => { st.theme = st.theme === "dark" ? "light" : "dark"; save(); setTheme(); });
@@ -3673,6 +3768,10 @@
     });
 
     renderAll();
+    if (!canPts() && !local(KEY + "_viewer_me")) {
+      go("v-profilo");
+      renderPr();
+    }
     connect();
   </script>
 </body>
