@@ -1,1420 +1,3022 @@
 <!DOCTYPE html>
-<html lang="it">
+<html lang="it" data-theme="light">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Fantalezioni</title>
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Fantalezioni" />
+  <meta name="theme-color" content="#2563eb" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" href="icona.png" />
+  <link rel="apple-touch-icon" href="icona.png" />
   <style>
+    /* ==========================================================================
+       VARIABILI DI TEMA — PALETTE BLU & ROSSO LIQUID GLASS (CHIARO / SCURO)
+       ========================================================================== */
     :root {
-      --bg: #f4f6f9;
-      --surface: #ffffff;
-      --surface-alt: #f8fafc;
-      --border: #e2e8f0;
-      --text: #0f172a;
-      --text-muted: #64748b;
-      --primary: #2563eb;
-      --primary-hover: #1d4ed8;
-      --primary-light: #eff6ff;
-      --bonus: #2563eb;
-      --bonus-bg: #eff6ff;
-      --bonus-border: #bfdbfe;
-      --malus: #dc2626;
-      --malus-bg: #fef2f2;
-      --malus-border: #fecaca;
-      --amber: #d97706;
-      --amber-bg: #fffbeb;
-      --amber-border: #fde68a;
-      --green: #059669;
-      --green-bg: #ecfdf5;
-      --radius: 14px;
-      --shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+      --bg-1: #eef4ff;
+      --bg-2: #f9fbff;
+      --bg-3: #fff1f4;
+      --orb-b: rgba(37, 99, 235, 0.16);
+      --orb-r: rgba(225, 29, 72, 0.14);
+
+      --glass: rgba(255, 255, 255, 0.72);
+      --glass-hi: rgba(255, 255, 255, 0.88);
+      --border: rgba(15, 23, 42, 0.08);
+      --glass-line: rgba(255, 255, 255, 0.85);
+      --shadow: 0 8px 24px rgba(15, 23, 42, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+
+      --txt: #0f172a;
+      --txt-2: #475569;
+      --txt-3: #64748b;
+
+      --blue: #2563eb;
+      --blue-bg: rgba(37, 99, 235, 0.10);
+      --red: #e11d48;
+      --red-bg: rgba(225, 29, 72, 0.10);
+
+      --inp: rgba(255, 255, 255, 0.82);
+      --dock: rgba(255, 255, 255, 0.84);
+
+      --ring-1: 0 0 0 1.5px var(--blue), 0 10px 24px rgba(37, 99, 235, 0.16);
+      --ring-last: 0 0 0 1.5px rgba(225, 29, 72, 0.45);
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html[data-theme="dark"] {
+      --bg-1: #09111e;
+      --bg-2: #0d1729;
+      --bg-3: #1b0b13;
+      --orb-b: rgba(59, 130, 246, 0.22);
+      --orb-r: rgba(244, 63, 94, 0.18);
+
+      --glass: rgba(15, 23, 42, 0.68);
+      --glass-hi: rgba(15, 23, 42, 0.86);
+      --border: rgba(255, 255, 255, 0.09);
+      --glass-line: rgba(255, 255, 255, 0.14);
+      --shadow: 0 10px 28px rgba(0, 0, 0, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.10);
+
+      --txt: #f8fafc;
+      --txt-2: #cbd5e1;
+      --txt-3: #94a3b8;
+
+      --blue: #60a5fa;
+      --blue-bg: rgba(96, 165, 250, 0.14);
+      --red: #fb7185;
+      --red-bg: rgba(251, 113, 133, 0.14);
+
+      --inp: rgba(30, 41, 59, 0.78);
+      --dock: rgba(15, 23, 42, 0.88);
+
+      --ring-1: 0 0 0 1.5px var(--blue), 0 12px 26px rgba(59, 130, 246, 0.20);
+      --ring-last: 0 0 0 1.5px rgba(251, 113, 133, 0.45);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.45;
+      margin: 0;
       min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+      color: var(--txt);
+      background: linear-gradient(150deg, var(--bg-1), var(--bg-2) 52%, var(--bg-3));
+      background-attachment: fixed;
+      padding-bottom: 86px;
+      overflow-x: hidden;
+      transition: background 0.3s ease, color 0.2s ease;
     }
 
-    /* Header & Navigation */
-    header {
-      background: var(--surface);
-      border-bottom: 1px solid var(--border);
-      position: sticky;
-      top: 0;
-      z-index: 50;
-      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
+    /* Sfondo con orbe blu e rosso */
+    .bg-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
     }
-    .header-inner {
-      max-width: 1120px;
+
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(18px);
+    }
+
+    .orb.b {
+      width: 260px;
+      height: 260px;
+      top: -70px;
+      left: -60px;
+      background: var(--orb-b);
+    }
+
+    .orb.r {
+      width: 280px;
+      height: 280px;
+      bottom: 18%;
+      right: -80px;
+      background: var(--orb-r);
+    }
+
+    .container {
+      position: relative;
+      z-index: 1;
+      max-width: 740px;
       margin: 0 auto;
-      padding: 12px 18px;
+      padding: 14px 14px 24px;
+    }
+
+    /* Header Liquid Glass */
+    header.top {
+      position: sticky;
+      top: 10px;
+      z-index: 20;
       display: flex;
-      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 10px;
+      padding: 10px 14px;
+      border-radius: 22px;
+      background: var(--glass-hi);
+      backdrop-filter: blur(20px) saturate(160%);
+      -webkit-backdrop-filter: blur(20px) saturate(160%);
+      border: 1px solid var(--glass-line);
+      box-shadow: var(--shadow);
+      margin-bottom: 12px;
     }
+
     .brand {
       display: flex;
       align-items: center;
       gap: 10px;
-      font-weight: 800;
-      font-size: 1.25rem;
-      letter-spacing: -0.02em;
-      color: var(--text);
     }
-    .brand-badge {
-      background: var(--primary);
+
+    .mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 11px;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(135deg, var(--blue), var(--red));
       color: #fff;
-      font-size: 0.7rem;
-      font-weight: 700;
-      padding: 3px 8px;
-      border-radius: 999px;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
     }
-    .role-toggle {
+
+    .brand-name {
+      font-size: 1.04rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-m {
+      font-size: 0.72rem;
+      color: var(--txt-3);
+      font-weight: 600;
+    }
+
+    .top-r {
       display: flex;
       align-items: center;
       gap: 8px;
-      background: var(--surface-alt);
+    }
+
+    .role-pill {
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      font-weight: 700;
       border: 1px solid var(--border);
-      border-radius: 999px;
-      padding: 4px;
-    }
-    .role-btn {
-      border: none;
-      background: transparent;
-      padding: 6px 12px;
-      border-radius: 999px;
-      font-size: 0.82rem;
-      font-weight: 600;
-      color: var(--text-muted);
-      cursor: pointer;
-      transition: all 0.2s;
-    }
-    .role-btn.active {
-      background: var(--surface);
-      color: var(--text);
-      box-shadow: 0 1px 3px rgba(0,0,0,0.08);
-    }
-    .role-btn.active.admin {
-      color: var(--primary);
+      background: var(--inp);
+      color: var(--txt-2);
     }
 
-    nav {
-      max-width: 1120px;
-      margin: 0 auto;
-      padding: 0 18px 10px;
-      display: flex;
-      gap: 6px;
-      overflow-x: auto;
-      scrollbar-width: none;
-    }
-    nav::-webkit-scrollbar { display: none; }
-    .nav-btn {
-      border: none;
-      background: transparent;
-      padding: 8px 14px;
-      border-radius: 10px;
-      font-size: 0.9rem;
-      font-weight: 600;
-      color: var(--text-muted);
-      cursor: pointer;
-      white-space: nowrap;
-      transition: all 0.15s;
-    }
-    .nav-btn:hover { background: var(--surface-alt); color: var(--text); }
-    .nav-btn.active {
-      background: var(--primary-light);
-      color: var(--primary);
+    .role-pill.admin {
+      background: var(--blue-bg);
+      color: var(--blue);
+      border-color: transparent;
     }
 
-    /* Main Container */
-    main {
-      max-width: 1120px;
-      margin: 22px auto 60px;
-      padding: 0 18px;
+    .role-pill.editor {
+      background: var(--red-bg);
+      color: var(--red);
+      border-color: transparent;
     }
-    .section { display: none; animation: fadeIn 0.2s ease; }
-    .section.active { display: block; }
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(4px); }
-      to { opacity: 1; transform: translateY(0); }
+
+    .icon-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--inp);
+      color: var(--txt);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
     }
 
     .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 20px;
+      background: var(--glass);
+      backdrop-filter: blur(18px) saturate(160%);
+      -webkit-backdrop-filter: blur(18px) saturate(160%);
+      border: 1px solid var(--glass-line);
       box-shadow: var(--shadow);
-      margin-bottom: 18px;
+      border-radius: 22px;
+      padding: 14px;
+      margin-bottom: 12px;
     }
-    .card-header {
+
+    .head-row {
       display: flex;
-      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      margin-bottom: 16px;
-    }
-    .card-title {
-      font-size: 1.15rem;
-      font-weight: 700;
-      color: var(--text);
-    }
-    .card-subtitle {
-      font-size: 0.85rem;
-      color: var(--text-muted);
+      margin-bottom: 10px;
+      flex-wrap: wrap;
     }
 
-    /* Buttons & Inputs */
+    h2 {
+      margin: 0;
+      font-size: 0.98rem;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+    }
+
+    h3 {
+      margin: 0;
+      font-size: 0.88rem;
+      font-weight: 800;
+    }
+
+    .muted {
+      color: var(--txt-3);
+      font-size: 0.75rem;
+    }
+
+    .strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 9px 14px;
+      border-radius: 18px;
+      background: var(--glass);
+      border: 1px solid var(--glass-line);
+      margin-bottom: 12px;
+      font-size: 0.76rem;
+      color: var(--txt-2);
+    }
+
+    .strip b {
+      color: var(--txt);
+    }
+
+    /* Segmented control */
+    .seg {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+      padding: 4px;
+      border-radius: 16px;
+      background: var(--inp);
+      border: 1px solid var(--border);
+      margin-bottom: 12px;
+    }
+
+    .seg button {
+      border: none;
+      background: transparent;
+      color: var(--txt-2);
+      padding: 8px 10px;
+      border-radius: 12px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .seg button.active.b {
+      background: var(--blue);
+      color: #fff;
+    }
+
+    .seg button.active.r {
+      background: var(--red);
+      color: #fff;
+    }
+
+    .list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .row-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 20px;
+      background: var(--glass-hi);
+      border: 1px solid var(--glass-line);
+      cursor: pointer;
+      transition: transform 0.14s ease;
+    }
+
+    .row-card:active {
+      transform: scale(0.99);
+    }
+
+    .row-card.first {
+      box-shadow: var(--ring-1);
+      border-color: var(--blue);
+    }
+
+    .row-card.last {
+      box-shadow: var(--ring-last);
+      border-color: var(--red);
+    }
+
+    .row-l {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .rank-num {
+      width: 24px;
+      text-align: center;
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--txt-3);
+      flex-shrink: 0;
+    }
+
+    .row-card.first .rank-num {
+      color: var(--blue);
+    }
+
+    .row-card.last .rank-num {
+      color: var(--red);
+    }
+
+    .av {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-size: 16px;
+      font-weight: 800;
+      flex-shrink: 0;
+      border: 1.5px solid rgba(255, 255, 255, 0.75);
+      box-shadow: inset 0 2px 5px rgba(255, 255, 255, 0.4), 0 4px 10px rgba(0, 0, 0, 0.12);
+    }
+
+    .name-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .p-name {
+      font-size: 0.9rem;
+      font-weight: 800;
+    }
+
+    .tag {
+      font-size: 0.64rem;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+
+    .tag.first {
+      background: var(--blue-bg);
+      color: var(--blue);
+    }
+
+    .tag.last {
+      background: var(--red-bg);
+      color: var(--red);
+    }
+
+    .tag.ed {
+      background: var(--inp);
+      color: var(--txt-3);
+      border: 1px solid var(--border);
+    }
+
+    .pts-r {
+      text-align: right;
+      flex-shrink: 0;
+    }
+
+    .pts-n {
+      font-size: 1.02rem;
+      font-weight: 900;
+      color: var(--blue);
+    }
+
+    .row-card.last .pts-n {
+      color: var(--red);
+    }
+
+    /* Form e pannelli */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 10px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--txt-2);
+    }
+
+    input[type="text"],
+    input[type="number"],
+    input[type="month"],
+    input[type="password"],
+    select {
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: 13px;
+      border: 1px solid var(--border);
+      background: var(--inp);
+      color: var(--txt);
+      font-size: 0.85rem;
+      font-family: inherit;
+      outline: none;
+    }
+
+    input[type="color"] {
+      width: 100%;
+      height: 36px;
+      padding: 2px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--inp);
+      cursor: pointer;
+    }
+
     .btn {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
+      gap: 5px;
+      padding: 8px 13px;
+      border-radius: 13px;
       border: 1px solid transparent;
-      border-radius: 10px;
-      padding: 9px 16px;
-      font-size: 0.88rem;
-      font-weight: 600;
+      font-size: 0.8rem;
+      font-weight: 700;
       cursor: pointer;
-      transition: all 0.15s;
     }
-    .btn-primary { background: var(--primary); color: #fff; }
-    .btn-primary:hover { background: var(--primary-hover); }
-    .btn-primary:disabled { background: #94a3b8; cursor: not-allowed; }
-    .btn-secondary {
-      background: var(--surface-alt);
-      color: var(--text);
+
+    .btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .btn-b {
+      background: var(--blue);
+      color: #fff;
+    }
+
+    .btn-r {
+      background: var(--red);
+      color: #fff;
+    }
+
+    .btn-s {
+      background: var(--inp);
+      color: var(--txt);
       border-color: var(--border);
     }
-    .btn-secondary:hover { background: #e2e8f0; }
-    .btn-danger {
-      background: var(--malus-bg);
-      color: var(--malus);
-      border-color: var(--malus-border);
-    }
-    .btn-danger:hover { background: #fee2e2; }
-    .btn-sm { padding: 6px 11px; font-size: 0.8rem; border-radius: 8px; }
 
-    input, select, textarea {
-      width: 100%;
-      padding: 9px 12px;
-      border: 1px solid var(--border);
+    .btn-xs {
+      padding: 5px 9px;
+      font-size: 0.72rem;
       border-radius: 10px;
-      font-size: 0.9rem;
-      font-family: inherit;
-      background: #fff;
-      color: var(--text);
-      transition: border-color 0.15s;
     }
-    input:focus, select:focus, textarea:focus {
-      outline: none;
-      border-color: var(--primary);
-      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
-    }
-    label {
-      display: block;
-      font-size: 0.82rem;
-      font-weight: 600;
-      color: var(--text-muted);
-      margin-bottom: 5px;
-    }
-    .form-grid {
+
+    .two-col {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
-      gap: 12px;
-      align-items: end;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 10px;
     }
 
-    /* Tables */
-    .table-wrap { overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
-    th, td {
-      padding: 11px 12px;
-      text-align: left;
-      border-bottom: 1px solid var(--border);
+    .panel {
+      padding: 11px;
+      border-radius: 16px;
+      background: var(--inp);
+      border: 1px solid var(--border);
     }
-    th {
-      font-size: 0.78rem;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      color: var(--text-muted);
-      font-weight: 700;
-      background: var(--surface-alt);
-    }
-    tr:last-child td { border-bottom: none; }
-    .rank-badge {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      width: 28px;
-      height: 28px;
-      border-radius: 8px;
-      font-weight: 800;
-      font-size: 0.85rem;
-      background: var(--surface-alt);
-      color: var(--text-muted);
-    }
-    .rank-1 { background: #fef3c7; color: #b45309; }
-    .rank-2 { background: #e2e8f0; color: #334155; }
-    .rank-3 { background: #ffedd5; color: #c2410c; }
-    .pts-pos { color: var(--bonus); font-weight: 700; }
-    .pts-neg { color: var(--malus); font-weight: 700; }
-    .pill {
-      display: inline-block;
-      padding: 3px 9px;
-      border-radius: 999px;
-      font-size: 0.76rem;
-      font-weight: 700;
-    }
-    .pill-bonus { background: var(--bonus-bg); color: var(--bonus); border: 1px solid var(--bonus-border); }
-    .pill-malus { background: var(--malus-bg); color: var(--malus); border: 1px solid var(--malus-border); }
-    .pill-amber { background: var(--amber-bg); color: var(--amber); border: 1px solid var(--amber-border); }
-    .pill-green { background: var(--green-bg); color: var(--green); border: 1px solid #a7f3d0; }
 
-    /* Alerts & Notices */
-    .notice {
+    .panel.b {
+      border-top: 2.5px solid var(--blue);
+    }
+
+    .panel.r {
+      border-top: 2.5px solid var(--red);
+    }
+
+    .mini-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
-      padding: 12px 15px;
+      gap: 8px;
+      padding: 8px 10px;
       border-radius: 12px;
-      font-size: 0.88rem;
-      font-weight: 500;
-      margin-bottom: 16px;
-    }
-    .notice-amber {
-      background: var(--amber-bg);
-      border: 1px solid var(--amber-border);
-      color: #92400e;
-    }
-    .notice-blue {
-      background: var(--bonus-bg);
-      border: 1px solid var(--bonus-border);
-      color: #1e40af;
+      background: var(--glass-hi);
+      border: 1px solid var(--border);
+      margin-top: 7px;
+      font-size: 0.78rem;
     }
 
-    /* Wheel of Fortune */
-    .wheel-meta-bar {
+    .pill-val {
+      font-weight: 800;
+      font-size: 0.72rem;
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+
+    .pill-val.pos {
+      background: var(--blue-bg);
+      color: var(--blue);
+    }
+
+    .pill-val.neg {
+      background: var(--red-bg);
+      color: var(--red);
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .stat {
+      padding: 10px;
+      border-radius: 14px;
+      background: var(--inp);
+      border: 1px solid var(--border);
+    }
+
+    .stat .l {
+      font-size: 0.68rem;
+      color: var(--txt-3);
+      font-weight: 700;
+    }
+
+    .stat .v {
+      font-size: 1.04rem;
+      font-weight: 900;
+      margin-top: 2px;
+    }
+
+    /* Podio 2° / 3° e barra distacco/avanzamento in classifica */
+    .row-card {
+      position: relative;
+      overflow: hidden;
+    }
+
+    .row-card.second {
+      border-color: rgba(37, 99, 235, 0.28);
+    }
+
+    .row-card.third {
+      border-color: rgba(99, 102, 241, 0.26);
+    }
+
+    html[data-theme="dark"] .row-card.second {
+      border-color: rgba(96, 165, 250, 0.28);
+    }
+
+    html[data-theme="dark"] .row-card.third {
+      border-color: rgba(129, 140, 248, 0.26);
+    }
+
+    .tag.second {
+      background: rgba(37, 99, 235, 0.08);
+      color: var(--blue);
+      border: 1px solid rgba(37, 99, 235, 0.18);
+    }
+
+    .tag.third {
+      background: rgba(99, 102, 241, 0.10);
+      color: var(--txt-2);
+      border: 1px solid var(--border);
+    }
+
+    .rank-prog-track {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 3px;
+      background: rgba(15, 23, 42, 0.05);
+      pointer-events: none;
+    }
+
+    html[data-theme="dark"] .rank-prog-track {
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .rank-prog-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--blue), rgba(37, 99, 235, 0.45));
+      transition: width 0.35s ease;
+    }
+
+    .row-card.last .rank-prog-fill {
+      background: linear-gradient(90deg, var(--red), rgba(225, 29, 72, 0.45));
+    }
+
+    /* Trend badge accanto ai punti in classifica */
+    .pts-wrap-r {
       display: flex;
-      flex-wrap: wrap;
+      align-items: center;
+      gap: 7px;
+      flex-shrink: 0;
+    }
+
+    .trend-chip {
+      font-size: 0.66rem;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 999px;
+      line-height: 1.2;
+      white-space: nowrap;
+    }
+
+    .trend-chip.up {
+      background: var(--blue-bg);
+      color: var(--blue);
+    }
+
+    .trend-chip.dn {
+      background: var(--red-bg);
+      color: var(--red);
+    }
+
+    .trend-chip.eq {
+      background: var(--inp);
+      color: var(--txt-3);
+      border: 1px solid var(--border);
+    }
+
+    /* Dettaglio punti mancanti al posto sopra al tocco */
+    .gap-detail-box {
+      margin-top: 6px;
+      padding: 6px 9px;
+      border-radius: 11px;
+      background: var(--inp);
+      border: 1px solid var(--border);
+      font-size: 0.71rem;
+      font-weight: 700;
+      color: var(--txt-2);
+    }
+
+    .gap-detail-box b {
+      color: var(--blue);
+    }
+
+    /* Feedback visivo all'assegnazione punti */
+    @keyframes pulseBonus {
+      0% { box-shadow: 0 0 0 0 rgba(37, 99, 235, 0.55); transform: scale(1); }
+      50% { box-shadow: 0 0 0 8px rgba(37, 99, 235, 0.14); transform: scale(1.012); }
+      100% { box-shadow: var(--shadow); transform: scale(1); }
+    }
+
+    @keyframes pulseMalus {
+      0% { box-shadow: 0 0 0 0 rgba(225, 29, 72, 0.55); transform: scale(1); }
+      50% { box-shadow: 0 0 0 8px rgba(225, 29, 72, 0.14); transform: scale(0.992); }
+      100% { box-shadow: var(--shadow); transform: scale(1); }
+    }
+
+    .fx-bonus {
+      animation: pulseBonus 0.85s ease;
+      border-color: var(--blue) !important;
+    }
+
+    .fx-malus {
+      animation: pulseMalus 0.85s ease;
+      border-color: var(--red) !important;
+    }
+
+    /* Stato "Spento per malus oggi" più espressivo */
+    .fire-slot.malus-off {
+      background: var(--red-bg);
+      border-color: rgba(225, 29, 72, 0.36);
+    }
+
+    .fire-slot.malus-off .fire-day-lbl {
+      color: var(--red);
+    }
+
+    .fire-slot.malus-off .fire-core path {
+      stroke: var(--red) !important;
+      opacity: 0.72;
+    }
+
+    /* Anteprima live nella scheda Punti */
+    .live-preview {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 15px;
+      background: var(--inp);
+      border: 1px solid var(--border);
+      display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      margin-bottom: 18px;
+      flex-wrap: wrap;
+      font-size: 0.78rem;
     }
-    .countdown-pill {
-      display: inline-flex;
+
+    .live-preview.is-pos {
+      border-color: rgba(37, 99, 235, 0.35);
+      background: linear-gradient(135deg, var(--inp), var(--blue-bg));
+    }
+
+    .live-preview.is-neg {
+      border-color: rgba(225, 29, 72, 0.35);
+      background: linear-gradient(135deg, var(--inp), var(--red-bg));
+    }
+
+    /* Tooltip interattivo sui grafici */
+    .chart-tip {
+      margin-top: 6px;
+      min-height: 22px;
+      padding: 5px 9px;
+      border-radius: 10px;
+      background: var(--glass-hi);
+      border: 1px solid var(--border);
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--txt-2);
+      display: flex;
       align-items: center;
-      gap: 6px;
-      padding: 6px 12px;
-      border-radius: 999px;
-      background: var(--surface-alt);
-      border: 1px solid var(--border);
-      font-size: 0.82rem;
-      font-weight: 600;
-      color: var(--text-muted);
+      justify-content: space-between;
+      gap: 8px;
     }
-    .wheels-grid {
+
+    .interactive-pt {
+      cursor: pointer;
+    }
+
+    /* Gerarchia visiva più chiara nelle carte statistiche del Profilo */
+    .stats {
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .stat {
+      padding: 12px;
+      border-radius: 16px;
+      background: var(--glass-hi);
+      border: 1px solid var(--glass-line);
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .stat .l {
+      font-size: 0.66rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--txt-3);
+      font-weight: 800;
+    }
+
+    .stat .v {
+      font-size: 1.12rem;
+      font-weight: 900;
+      line-height: 1.2;
+      margin-top: 1px;
+    }
+
+    .stat .muted {
+      font-size: 0.71rem;
+      line-height: 1.3;
+      color: var(--txt-2);
+      padding-top: 4px;
+      margin-top: 2px;
+      border-top: 1px solid var(--border);
+    }
+
+    /* Striscia 7 giorni con fuocherelli stilizzati */
+    .streak-fires {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
-      gap: 20px;
-      margin-top: 8px;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+      margin-top: 10px;
     }
-    .wheel-panel {
-      background: var(--surface-alt);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 20px 16px 22px;
+
+    .fire-slot {
       display: flex;
       flex-direction: column;
       align-items: center;
-      text-align: center;
+      gap: 3px;
+      padding: 6px 2px;
+      border-radius: 12px;
+      background: var(--glass-hi);
+      border: 1px solid var(--border);
+      transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease;
     }
-    .wheel-panel.bonus-panel { border-color: var(--bonus-border); background: #f8fbff; }
-    .wheel-panel.malus-panel { border-color: var(--malus-border); background: #fff9f9; }
-    .wheel-panel-title {
-      font-size: 0.92rem;
-      font-weight: 800;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
-      margin-bottom: 14px;
-    }
-    .bonus-panel .wheel-panel-title { color: var(--bonus); }
-    .malus-panel .wheel-panel-title { color: var(--malus); }
 
+    .fire-slot.lit {
+      background: var(--blue-bg);
+      border-color: rgba(37, 99, 235, 0.35);
+    }
+
+    html[data-theme="dark"] .fire-slot.lit {
+      border-color: rgba(96, 165, 250, 0.40);
+    }
+
+    .fire-svg {
+      width: 24px;
+      height: 28px;
+      display: block;
+      overflow: visible;
+    }
+
+    .fire-slot.off .fire-core {
+      opacity: 0.34;
+    }
+
+    .fire-slot.lit .fire-outer {
+      transform-origin: 12px 21px;
+      animation: fireBurnOuter 1.35s ease-in-out infinite alternate;
+    }
+
+    .fire-slot.lit .fire-inner {
+      transform-origin: 12px 21px;
+      animation: fireBurnInner 0.9s ease-in-out infinite alternate-reverse;
+    }
+
+    .fire-slot.lit .fire-spark {
+      animation: fireSparkRise 1.5s ease-out infinite;
+    }
+
+    .fire-slot.lit .fire-slot-inner-glow {
+      filter: drop-shadow(0 0 5px rgba(37, 99, 235, 0.45));
+    }
+
+    html[data-theme="dark"] .fire-slot.lit .fire-slot-inner-glow {
+      filter: drop-shadow(0 0 6px rgba(96, 165, 250, 0.55));
+    }
+
+    .fire-day-lbl {
+      font-size: 0.62rem;
+      font-weight: 800;
+      color: var(--txt-3);
+      line-height: 1;
+    }
+
+    .fire-slot.lit .fire-day-lbl {
+      color: var(--blue);
+    }
+
+    @keyframes fireBurnOuter {
+      0% {
+        transform: scale(0.95, 0.96) rotate(-2deg);
+      }
+      50% {
+        transform: scale(1.04, 1.06) rotate(1.5deg);
+      }
+      100% {
+        transform: scale(0.98, 1.03) rotate(-1deg);
+      }
+    }
+
+    @keyframes fireBurnInner {
+      0% {
+        transform: scale(1.03, 0.94) translateY(0.5px);
+      }
+      100% {
+        transform: scale(0.93, 1.08) translateY(-1px);
+      }
+    }
+
+    @keyframes fireSparkRise {
+      0% {
+        opacity: 0;
+        transform: translateY(2px) scale(0.7);
+      }
+      35% {
+        opacity: 0.95;
+      }
+      100% {
+        opacity: 0;
+        transform: translateY(-7px) translateX(1.5px) scale(1.1);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .fire-slot.lit .fire-outer,
+      .fire-slot.lit .fire-inner,
+      .fire-slot.lit .fire-spark {
+        animation: none !important;
+      }
+    }
+
+    .notice {
+      padding: 8px 11px;
+      border-radius: 12px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    .notice.err {
+      background: var(--red-bg);
+      color: var(--red);
+    }
+
+    .notice.inf {
+      background: var(--blue-bg);
+      color: var(--blue);
+    }
+
+    /* Navigazione inferiore */
+    nav.bar {
+      position: fixed;
+      bottom: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 30;
+      width: calc(100% - 20px);
+      max-width: 716px;
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 3px;
+      padding: 5px;
+      border-radius: 22px;
+      background: var(--dock);
+      backdrop-filter: blur(22px) saturate(180%);
+      -webkit-backdrop-filter: blur(22px) saturate(180%);
+      border: 1px solid var(--glass-line);
+      box-shadow: var(--shadow);
+    }
+
+    nav.bar button {
+      border: none;
+      background: transparent;
+      color: var(--txt-2);
+      border-radius: 16px;
+      padding: 6px 2px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      cursor: pointer;
+      font-size: 0.62rem;
+      font-weight: 700;
+    }
+
+    nav.bar button.active {
+      background: var(--blue);
+      color: #fff;
+    }
+
+    nav.bar button { justify-content: center; min-height: 44px; }
+    nav.bar svg.ico { width: 21px; height: 21px; }
+
+    .toast {
+      position: fixed;
+      top: 68px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-8px);
+      z-index: 50;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: var(--glass-hi);
+      border: 1px solid var(--glass-line);
+      box-shadow: var(--shadow);
+      font-size: 0.76rem;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.18s ease, transform 0.18s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    body.ro .own { display: none !important; }
+
+    .hidden {
+      display: none !important;
+    }
+
+    svg.ico {
+      width: 15px;
+      height: 15px;
+      stroke: currentColor;
+      stroke-width: 2;
+      fill: none;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      display: block;
+    }
+
+
+    /* Ruota della Fortuna animata */
     .wheel-stage {
       position: relative;
-      width: 240px;
-      height: 240px;
-      margin: 4px auto 18px;
+      width: 156px;
+      height: 156px;
+      margin: 12px auto 10px;
+      display: grid;
+      place-items: center;
     }
+
     .wheel-pointer {
       position: absolute;
-      top: -12px;
+      top: -6px;
       left: 50%;
       transform: translateX(-50%);
       width: 0;
       height: 0;
-      border-left: 11px solid transparent;
-      border-right: 11px solid transparent;
-      border-top: 18px solid var(--text);
-      z-index: 10;
-      filter: drop-shadow(0 2px 2px rgba(0,0,0,0.2));
+      border-left: 8px solid transparent;
+      border-right: 8px solid transparent;
+      border-top: 13px solid var(--txt);
+      z-index: 4;
+      filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.2));
     }
-    .wheel-canvas-wrap {
-      width: 240px;
-      height: 240px;
+
+    .wheel-disc {
+      width: 146px;
+      height: 146px;
       border-radius: 50%;
-      overflow: hidden;
-      border: 5px solid #fff;
-      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.14);
+      border: 4px solid var(--glass-line);
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.14), inset 0 0 0 2px rgba(255, 255, 255, 0.35);
       position: relative;
+      overflow: hidden;
+      transition: transform 2.6s cubic-bezier(0.16, 0.88, 0.24, 1);
+      will-change: transform;
     }
-    .wheel-canvas {
-      width: 100%;
-      height: 100%;
-      display: block;
-      transition: transform 3.8s cubic-bezier(0.16, 0.88, 0.18, 1);
+
+    .wheel-disc.bonus {
+      background: conic-gradient(
+        from 0deg,
+        #2563eb 0deg 60deg,
+        #60a5fa 60deg 120deg,
+        #1d4ed8 120deg 180deg,
+        #3b82f6 180deg 240deg,
+        #2563eb 240deg 300deg,
+        #93c5fd 300deg 360deg
+      );
     }
+
+    .wheel-disc.malus {
+      background: conic-gradient(
+        from 0deg,
+        #e11d48 0deg 60deg,
+        #fb7185 60deg 120deg,
+        #be123c 120deg 180deg,
+        #f43f5e 180deg 240deg,
+        #e11d48 240deg 300deg,
+        #fda4af 300deg 360deg
+      );
+    }
+
     .wheel-hub {
       position: absolute;
-      top: 50%;
-      left: 50%;
-      transform: translate(-50%, -50%);
-      width: 34px;
-      height: 34px;
+      width: 44px;
+      height: 44px;
       border-radius: 50%;
-      background: #fff;
-      border: 4px solid var(--text);
-      box-shadow: 0 2px 6px rgba(0,0,0,0.2);
-      z-index: 5;
+      background: var(--glass-hi);
+      border: 2px solid var(--glass-line);
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+      display: grid;
+      place-items: center;
+      font-size: 0.72rem;
+      font-weight: 900;
+      z-index: 3;
+      color: var(--txt);
     }
-    .wheel-result-box {
-      width: 100%;
-      background: #fff;
+
+    .wheel-disc.spinning {
+      animation: wheelBlurSpin 0.45s linear infinite;
+    }
+
+    @keyframes wheelBlurSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .wheel-result {
+      margin: 6px 0 2px;
+      padding: 10px 10px;
+      border-radius: 14px;
+      background: var(--glass-hi);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px 14px;
-      min-height: 66px;
+      min-height: 62px;
       display: flex;
       flex-direction: column;
+      align-items: center;
       justify-content: center;
       gap: 4px;
     }
-    .wheel-result-label {
-      font-size: 0.72rem;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: var(--text-muted);
-      font-weight: 700;
-    }
-    .wheel-result-value {
-      font-size: 1rem;
-      font-weight: 800;
-      color: var(--text);
-    }
-    .wheel-result-value.bonus { color: var(--bonus); }
-    .wheel-result-value.malus { color: var(--malus); }
 
-    /* Profile Bet Summary Grid (4 small boxes) */
-    .profile-bets-section {
-      margin-top: 22px;
-      padding-top: 18px;
-      border-top: 1px solid var(--border);
+    @media (prefers-reduced-motion: reduce) {
+      .wheel-disc {
+        transition: none !important;
+        animation: none !important;
+      }
     }
-    .profile-bets-title {
-      font-size: 0.88rem;
-      font-weight: 700;
-      color: var(--text-muted);
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      margin-bottom: 12px;
-    }
-    .profile-bets-grid {
+
+    /* Griglia 2x2 Scommesse nel Profilo */
+    .pr-bets-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
-      gap: 10px;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-top: 8px;
     }
-    .bet-mini-card {
-      background: var(--surface-alt);
-      border: 1px solid var(--border);
-      border-radius: 11px;
-      padding: 11px 13px;
+
+    .pr-bet-box {
+      padding: 9px 10px;
+      border-radius: 13px;
+      background: var(--inp);
+      border: 1.5px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
     }
-    .bet-mini-card.locked {
-      border-color: var(--bonus-border);
-      background: var(--bonus-bg);
+
+    .pr-bet-box.hit {
+      border-color: var(--blue);
+      background: linear-gradient(145deg, var(--inp), var(--blue-bg));
     }
-    .bet-mini-label {
-      font-size: 0.74rem;
-      font-weight: 700;
-      color: var(--text-muted);
+
+    .pr-bet-box.miss {
+      border-color: var(--red);
+      background: linear-gradient(145deg, var(--inp), var(--red-bg));
+    }
+
+    .pr-bet-lbl {
+      font-size: 0.64rem;
+      font-weight: 800;
       text-transform: uppercase;
       letter-spacing: 0.03em;
-      margin-bottom: 4px;
+      color: var(--txt-3);
     }
-    .bet-mini-target {
-      font-size: 0.95rem;
+
+    .pr-bet-box.hit .pr-bet-lbl {
+      color: var(--blue);
+    }
+
+    .pr-bet-box.miss .pr-bet-lbl {
+      color: var(--red);
+    }
+
+    .pr-bet-val {
+      font-size: 0.84rem;
       font-weight: 800;
-      color: var(--text);
-    }
-    .bet-mini-meta {
-      font-size: 0.72rem;
-      color: var(--text-muted);
-      margin-top: 3px;
+      color: var(--txt);
+      overflow-wrap: anywhere;
     }
 
-    /* Profile Stats */
-    .stats-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-      gap: 12px;
-      margin-bottom: 18px;
-    }
-    .stat-box {
-      background: var(--surface-alt);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 14px;
-      text-align: center;
-    }
-    .stat-value { font-size: 1.5rem; font-weight: 800; color: var(--text); }
-    .stat-label { font-size: 0.76rem; font-weight: 600; color: var(--text-muted); margin-top: 2px; }
-
-    /* Bets Cards */
-    .bets-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-      gap: 14px;
-    }
-    .bet-box {
-      background: var(--surface-alt);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 14px;
-    }
-    .bet-box h4 {
-      font-size: 0.88rem;
-      font-weight: 700;
-      margin-bottom: 10px;
-      color: var(--text);
-    }
-
-    /* Winners */
-    .winners-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-      gap: 16px;
-    }
-    .winner-card {
-      background: linear-gradient(135deg, #fffbeb 0%, #ffffff 100%);
-      border: 1px solid #fde68a;
-      border-radius: 12px;
-      padding: 16px;
-    }
-
-    .readonly-only { display: none; }
-    .admin-only { display: none; }
-    body.is-admin .admin-only { display: block; }
-    body.is-admin button.admin-only, body.is-admin span.admin-only { display: inline-flex; }
-    body:not(.is-admin) .readonly-only { display: block; }
-
-    .empty-state {
-      text-align: center;
-      padding: 28px 16px;
-      color: var(--text-muted);
-      font-size: 0.9rem;
+    .mark svg.ico {
+      width: 17px;
+      height: 17px;
     }
   </style>
 </head>
 <body>
-
-<header>
-  <div class="header-inner">
-    <div class="brand">
-      Fantalezioni <span class="brand-badge">Stagione 2026/27</span>
-    </div>
-    <div class="role-toggle" title="Cambia modalità di accesso">
-      <button class="role-btn active" id="btnViewMode" onclick="setMode(false)">Sola lettura</button>
-      <button class="role-btn" id="btnAdminMode" onclick="setMode(true)">Admin</button>
-    </div>
+  <!-- Sfondo animabile con orbe blu e rosso -->
+  <div class="bg-layer" aria-hidden="true">
+    <div class="orb b"></div>
+    <div class="orb r"></div>
   </div>
-  <nav id="mainNav">
-    <button class="nav-btn active" data-tab="classifica">Classifica</button>
-    <button class="nav-btn" data-tab="punti">Punti</button>
-    <button class="nav-btn" data-tab="ruota">Ruota</button>
-    <button class="nav-btn" data-tab="scommesse">Scommesse</button>
-    <button class="nav-btn" data-tab="vincitori">Vincitori</button>
-    <button class="nav-btn" data-tab="regolamento">Regolamento</button>
-    <button class="nav-btn" data-tab="profilo">Profilo</button>
-  </nav>
-</header>
 
-<main>
-  <!-- 1. CLASSIFICA -->
-  <section id="tab-classifica" class="section active">
-    <div class="card">
-      <div class="card-header">
+  <!-- Toast notifiche -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <div class="container">
+    <!-- Header principale -->
+    <header class="top">
+      <div class="brand">
+        <div class="mark" id="hdrIco"><svg class="ico" viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4z"/></svg>
+        </div>
         <div>
-          <h2 class="card-title">Classifica Generale</h2>
-          <p class="card-subtitle">Aggiornata in tempo reale con bonus, malus e moltiplicatori settimanali</p>
-        </div>
-        <div class="admin-only">
-          <button class="btn btn-secondary btn-sm" onclick="addPlayerPrompt()">+ Giocatore</button>
+          <div class="brand-name" id="hdrTitle">Classifica</div>
+          <div class="brand-m" id="hdrMonth"></div>
         </div>
       </div>
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Pos</th>
-              <th>Giocatore</th>
-              <th>Punti Totali</th>
-              <th>Mese Corrente</th>
-              <th>Azioni</th>
-            </tr>
-          </thead>
-          <tbody id="standingsBody"></tbody>
-        </table>
+      <div class="top-r">
+        <span id="roleChip" class="role-pill">…</span>
+        <button type="button" class="icon-btn" id="lockBtn" aria-label="Accesso proprietario">
+          <svg class="ico" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+        </button>
+        <button type="button" class="icon-btn" id="themeBtn" aria-label="Cambia tema">
+          <svg id="themeIco" class="ico" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+        </button>
       </div>
-    </div>
+    </header>
 
-    <div class="card">
-      <div class="card-header">
-        <h3 class="card-title">Storico Punti Recenti</h3>
-        <div style="width: 200px;">
-          <select id="historyFilterPlayer" onchange="renderHistory()">
-            <option value="">Tutti i giocatori</option>
-          </select>
+    <!-- Banner riassuntivo 1° posto -->
+    <div id="status" class="notice inf">Carico i dati…</div>
+    <form id="loginForm" class="card hidden">
+      <div class="grid">
+        <div class="field"><label for="lEmail">Email</label><input type="text" id="lEmail" inputmode="email" autocapitalize="off" autocomplete="username" required /></div>
+        <div class="field"><label for="lPass">Password</label><input type="password" id="lPass" autocomplete="current-password" required /></div>
+      </div>
+      <div style="margin-top:10px; display:flex; justify-content:flex-end;"><button type="submit" class="btn btn-b btn-xs">Accedi</button></div>
+    </form>
+    <div class="strip" id="banner"></div>
+
+    <!-- 1. CLASSIFICA -->
+    <section id="v-classifica" class="sec">
+      <div class="card">
+        <div class="head-row">
+          <h2>Classifica</h2>
+          <button type="button" class="btn btn-b btn-xs own" id="btnOpenCreate">+ Profilo</button>
         </div>
-      </div>
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Data</th>
-              <th>Giocatore</th>
-              <th>Regola</th>
-              <th>Punti</th>
-              <th class="admin-only">Rimuovi</th>
-            </tr>
-          </thead>
-          <tbody id="historyBody"></tbody>
-        </table>
-      </div>
-    </div>
-  </section>
-
-  <!-- 2. PUNTI -->
-  <section id="tab-punti" class="section">
-    <div class="card admin-only">
-      <div class="card-header">
-        <div>
-          <h2 class="card-title">Assegna Bonus / Malus</h2>
-          <p class="card-subtitle">Le regole estratte dalla Ruota della settimana valgono automaticamente <strong>x2</strong></p>
+        <div class="seg">
+          <button type="button" class="active b" id="tabTot">Totale</button>
+          <button type="button" class="r" id="tabMes">Mensile</button>
         </div>
-      </div>
-      <form onsubmit="handleAddPoints(event)">
-        <div class="form-grid">
-          <div>
-            <label for="ptPlayer">Giocatore</label>
-            <select id="ptPlayer" required></select>
-          </div>
-          <div>
-            <label for="ptRule">Regola</label>
-            <select id="ptRule" required></select>
-          </div>
-          <div>
-            <label for="ptDate">Data</label>
-            <input type="date" id="ptDate" required />
-          </div>
-          <div>
-            <button type="submit" class="btn btn-primary" style="width:100%;">Assegna punti</button>
-          </div>
+        <div id="mPickWrap" class="field hidden" style="margin-bottom:10px;">
+          <label for="mPick">Mese</label>
+          <select id="mPick"></select>
         </div>
-      </form>
-    </div>
-
-    <div class="card readonly-only">
-      <div class="empty-state">
-        Sei in modalità <strong>Sola lettura</strong>. Passa in modalità <strong>Admin</strong> in alto a destra per assegnare nuovi punti.
-      </div>
-    </div>
-  </section>
-
-  <!-- 3. RUOTA DELLA FORTUNA -->
-  <section id="tab-ruota" class="section">
-    <div class="card">
-      <div class="card-header">
-        <div>
-          <h2 class="card-title">Ruota della Fortuna</h2>
-          <p class="card-subtitle">Ogni settimana vengono estratti un <strong>bonus</strong> e un <strong>malus</strong> che valgono <strong>x2</strong></p>
-        </div>
-        <div class="countdown-pill" id="wheelCountdown">Valido per altri -- giorni</div>
+        <div id="rankList" class="list"></div>
       </div>
 
-      <div id="wheelNotSpunNotice" class="notice notice-amber" style="display:none;">
-        <span>⚠️ La ruota non è ancora stata girata questa settimana.</span>
-      </div>
-
-      <div class="wheel-meta-bar">
-        <div class="card-subtitle" id="wheelWeekLabel">Settimana corrente</div>
-        <div class="admin-only">
-          <button class="btn btn-primary" id="btnSpinWheels" onclick="spinWeeklyWheels()">
-            Gira le ruote della settimana
-          </button>
+      <!-- Form creazione nuovo profilo -->
+      <div id="createCard" class="card hidden own">
+        <div class="head-row">
+          <h3>Nuovo profilo</h3>
+          <button type="button" class="btn btn-s btn-xs" id="btnCloseCreate">✕</button>
         </div>
-      </div>
-
-      <div class="wheels-grid">
-        <!-- Bonus Wheel -->
-        <div class="wheel-panel bonus-panel">
-          <div class="wheel-panel-title">Ruota Bonus (x2)</div>
-          <div class="wheel-stage">
-            <div class="wheel-pointer"></div>
-            <div class="wheel-canvas-wrap">
-              <canvas id="bonusWheelCanvas" class="wheel-canvas" width="280" height="280"></canvas>
-              <div class="wheel-hub"></div>
-            </div>
-          </div>
-          <div class="wheel-result-box">
-            <div class="wheel-result-label">Bonus estratto</div>
-            <div class="wheel-result-value bonus" id="bonusResultText">In attesa di estrazione</div>
-          </div>
-        </div>
-
-        <!-- Malus Wheel -->
-        <div class="wheel-panel malus-panel">
-          <div class="wheel-panel-title">Ruota Malus (x2)</div>
-          <div class="wheel-stage">
-            <div class="wheel-pointer"></div>
-            <div class="wheel-canvas-wrap">
-              <canvas id="malusWheelCanvas" class="wheel-canvas" width="280" height="280"></canvas>
-              <div class="wheel-hub"></div>
-            </div>
-          </div>
-          <div class="wheel-result-box">
-            <div class="wheel-result-label">Malus estratto</div>
-            <div class="wheel-result-value malus" id="malusResultText">In attesa di estrazione</div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- 4. SCOMMESSE -->
-  <section id="tab-scommesse" class="section">
-    <div class="card">
-      <div class="card-header">
-        <div>
-          <h2 class="card-title">Scommesse della Stagione &amp; del Mese</h2>
-          <p class="card-subtitle">Seleziona un giocatore per gestire o bloccare i suoi pronostici. I pronostici bloccati compaiono anche in fondo al suo profilo.</p>
-        </div>
-        <div style="width: 220px;">
-          <select id="betPlayerSelect" onchange="renderBets()"></select>
-        </div>
-      </div>
-
-      <div class="bets-grid" id="betsGrid"></div>
-    </div>
-  </section>
-
-  <!-- 5. VINCITORI -->
-  <section id="tab-vincitori" class="section">
-    <div class="card">
-      <div class="card-header">
-        <h2 class="card-title">Albo d'Oro &amp; Vincitori</h2>
-        <p class="card-subtitle">Riepilogo del leader attuale e della classifica del mese corrente</p>
-      </div>
-      <div class="winners-grid" id="winnersGrid"></div>
-    </div>
-  </section>
-
-  <!-- 6. REGOLAMENTO -->
-  <section id="tab-regolamento" class="section">
-    <div class="card">
-      <div class="card-header">
-        <div>
-          <h2 class="card-title">Regolamento</h2>
-          <p class="card-subtitle">Elenco completo dei bonus e dei malus validi in partita</p>
-        </div>
-        <div style="width: 220px;">
-          <input type="text" id="ruleSearch" placeholder="Cerca regola..." oninput="renderRules()" />
-        </div>
-      </div>
-
-      <div class="admin-only" style="margin-bottom: 18px; padding: 14px; background: var(--surface-alt); border: 1px solid var(--border); border-radius: 12px;">
-        <form onsubmit="handleAddRule(event)">
-          <div class="form-grid">
-            <div>
-              <label for="newRuleName">Nome regola</label>
-              <input type="text" id="newRuleName" placeholder="Es. Risponde esattamente" required />
-            </div>
-            <div>
-              <label for="newRuleType">Tipo</label>
-              <select id="newRuleType">
-                <option value="bonus">Bonus (+)</option>
-                <option value="malus">Malus (-)</option>
-              </select>
-            </div>
-            <div>
-              <label for="newRulePts">Punti (valore assoluto)</label>
-              <input type="number" id="newRulePts" min="1" value="5" required />
-            </div>
-            <div>
-              <button type="submit" class="btn btn-primary" style="width:100%;">Aggiungi regola</button>
-            </div>
+        <form id="createForm" class="grid">
+          <div class="field">
+            <label for="cName">Nome</label>
+            <input type="text" id="cName" required maxlength="24" />
           </div>
         </form>
-      </div>
-
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Regola</th>
-              <th>Tipo</th>
-              <th>Valore</th>
-              <th class="admin-only">Azioni</th>
-            </tr>
-          </thead>
-          <tbody id="rulesBody"></tbody>
-        </table>
-      </div>
-    </div>
-  </section>
-
-  <!-- 7. PROFILO -->
-  <section id="tab-profilo" class="section">
-    <div class="card">
-      <div class="card-header">
-        <div>
-          <h2 class="card-title">Profilo Giocatore</h2>
-          <p class="card-subtitle">Statistiche individuali, storico e pronostici bloccati</p>
-        </div>
-        <div style="width: 220px;">
-          <select id="profilePlayerSelect" onchange="renderProfile()"></select>
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:12px;">
+          <span class="muted">La foto si aggiunge dalla scheda Profilo</span>
+          <button type="submit" form="createForm" class="btn btn-b btn-xs">Salva</button>
         </div>
       </div>
+    </section>
 
-      <div class="stats-grid" id="profileStats"></div>
+    <!-- 2. PUNTI -->
+    <section id="v-punti" class="sec hidden">
+      <div class="card">
+        <div class="head-row"><h2>Punti</h2></div>
+        <div id="permErr" class="notice err hidden">Solo il proprietario può assegnare punti. Lo storico è nella scheda Profilo.</div>
+        <form id="ptsForm" class="grid own">
+          <div class="field">
+            <label for="pPlayer">Giocatore</label>
+            <select id="pPlayer"></select>
+          </div>
+          <div class="field">
+            <label for="pMonth">Mese</label>
+            <input type="month" id="pMonth" />
+          </div>
+          <div class="field">
+            <label for="pRule">Regola</label>
+            <select id="pRule"></select>
+          </div>
+          <div class="field hidden" id="pVarWrap">
+            <label id="pVarLbl" for="pVarVal">Valore</label>
+            <input type="number" id="pVarVal" step="1" />
+          </div>
+          <div class="field" style="grid-column:1 / -1;">
+            <label for="pNote">Nota</label>
+            <input type="text" id="pNote" maxlength="70" />
+          </div>
+        </form>
+        <div id="ptsLivePreview" class="live-preview own"></div>
+        <div class="own" style="margin-top:10px;">
+          <button type="submit" form="ptsForm" id="pSubmit" class="btn btn-b">Applica</button>
+        </div>
+        <hr class="own" style="border:none; border-top:1px solid var(--border); margin:14px 0;" />
+        <div id="fastRow" class="own" style="display:flex; flex-wrap:wrap; gap:6px;"></div>
+      </div>
+    </section>
 
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Data</th>
-              <th>Regola</th>
-              <th>Punti</th>
-            </tr>
-          </thead>
-          <tbody id="profileHistoryBody"></tbody>
-        </table>
+    <!-- 4. RUOTA DELLA FORTUNA -->
+    <section id="v-ruota" class="sec hidden">
+      <div class="card">
+        <div class="head-row">
+          <h2>Ruota della Fortuna</h2>
+          <span id="wheelWeekBadge" class="pill-val pos">Settimana</span>
+        </div>
+        <div class="notice inf">A inizio settimana si fanno girare le due ruote: il bonus e il malus estratti valgono doppio (x2) per tutta la settimana.</div>
+        <div class="two-col">
+          <div class="panel b" style="text-align:center;">
+            <span style="font-size:0.76rem; font-weight:800; color:var(--blue);">RUOTA BONUS (x2)</span>
+            <div class="wheel-stage" aria-hidden="true">
+              <div class="wheel-pointer"></div>
+              <div id="wheelBonusDisc" class="wheel-disc bonus"></div>
+              <div class="wheel-hub" style="color:var(--blue);">x2</div>
+            </div>
+            <div id="wheelBonusBox" class="wheel-result"></div>
+          </div>
+          <div class="panel r" style="text-align:center;">
+            <span style="font-size:0.76rem; font-weight:800; color:var(--red);">RUOTA MALUS (x2)</span>
+            <div class="wheel-stage" aria-hidden="true">
+              <div class="wheel-pointer"></div>
+              <div id="wheelMalusDisc" class="wheel-disc malus"></div>
+              <div class="wheel-hub" style="color:var(--red);">x2</div>
+            </div>
+            <div id="wheelMalusBox" class="wheel-result"></div>
+          </div>
+        </div>
+        <div class="own" style="margin-top:12px; display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;">
+          <span class="muted" id="wheelSpinInfo">Estrazione casuale valida per la settimana corrente</span>
+          <button type="button" id="btnSpinWheel" class="btn btn-b">Gira le due ruote</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. SCOMMESSE -->
+    <section id="v-scommesse" class="sec hidden">
+      <div class="card">
+        <div class="head-row"><h2>Scommesse</h2></div>
+        <div class="notice inf">1° posto Totale: +5 pt · Mensile: +1 pt · Ultimo posto Totale: +5 pt · Mensile: +1 pt · Non modificabili</div>
+        <div class="grid" style="margin-bottom:10px;">
+          <div class="field own">
+            <label for="bActor">Giocatore</label>
+            <select id="bActor"></select>
+          </div>
+          <div class="field">
+            <label for="bMonth">Mese</label>
+            <select id="bMonth"></select>
+          </div>
+        </div>
+        <div class="two-col">
+          <div class="panel b">
+            <span style="font-size:0.76rem; font-weight:800; color:var(--blue);">1° Totale (+5)</span>
+            <div id="sInfo" style="margin:7px 0; font-size:0.78rem;"></div>
+            <div id="sBox" class="own" style="display:flex; gap:6px;">
+              <select id="sTarget"></select>
+              <button type="button" id="sLock" class="btn btn-b btn-xs">Conferma</button>
+            </div>
+          </div>
+          <div class="panel r">
+            <span style="font-size:0.76rem; font-weight:800; color:var(--red);">1° Mensile (+1)</span>
+            <div id="mInfo" style="margin:7px 0; font-size:0.78rem;"></div>
+            <div id="mBox" class="own" style="display:flex; gap:6px;">
+              <select id="mTarget"></select>
+              <button type="button" id="mLock" class="btn btn-r btn-xs">Conferma</button>
+            </div>
+          </div>
+        </div>
+        <div class="two-col" style="margin-top:10px;">
+          <div class="panel b">
+            <span style="font-size:0.76rem; font-weight:800; color:var(--blue);">Ultimo posto Totale (+5)</span>
+            <div id="sLastInfo" style="margin:7px 0; font-size:0.78rem;"></div>
+            <div id="sLastBox" class="own" style="display:flex; gap:6px;">
+              <select id="sLastTarget"></select>
+              <button type="button" id="sLastLock" class="btn btn-b btn-xs">Conferma</button>
+            </div>
+          </div>
+          <div class="panel r">
+            <span style="font-size:0.76rem; font-weight:800; color:var(--red);">Ultimo posto Mensile (+1)</span>
+            <div id="mLastInfo" style="margin:7px 0; font-size:0.78rem;"></div>
+            <div id="mLastBox" class="own" style="display:flex; gap:6px;">
+              <select id="mLastTarget"></select>
+              <button type="button" id="mLastLock" class="btn btn-r btn-xs">Conferma</button>
+            </div>
+          </div>
+        </div>
+        <div id="betsRecap" style="margin-top:10px;"></div>
+      </div>
+    </section>
+
+    <!-- 6. VINCITORI -->
+    <section id="v-vincitori" class="sec hidden">
+      <div class="card">
+        <div class="head-row"><h2>Vincitori</h2></div>
+        <div id="overallLead" class="panel b" style="margin-bottom:10px;"></div>
+        <div class="panel b" style="margin-bottom:10px;">
+          <div class="head-row" style="margin-bottom:6px;">
+            <span style="font-size:0.76rem; font-weight:800; color:var(--blue);">CRONOLOGIA 1° POSTO & SORPASSI</span>
+          </div>
+          <div id="leadTimeline"></div>
+        </div>
+        <div class="panel r own" style="margin-bottom:10px;">
+          <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:flex-end;">
+            <div class="field" style="min-width:145px;">
+              <label for="closeM">Mese</label>
+              <input type="month" id="closeM" />
+            </div>
+            <button type="button" id="btnCloseM" class="btn btn-b btn-xs">Chiudi mese (+1)</button>
+            <button type="button" id="btnCloseS" class="btn btn-r btn-xs">Chiudi stagione (+5)</button>
+          </div>
+        </div>
+        <div id="winList"></div>
+      </div>
+    </section>
+
+    <!-- 3. REGOLE -->
+    <section id="v-regole" class="sec hidden">
+      <div class="card">
+        <div class="head-row">
+          <h2>Regolamento</h2>
+          <button type="button" class="btn btn-b btn-xs own" id="btnOpenRule">+ Regola</button>
+        </div>
+        <div class="field" style="margin-bottom:10px;">
+          <label for="ruleSearch">Cerca regola</label>
+          <div style="display:flex; gap:6px;">
+            <input type="text" id="ruleSearch" placeholder="Parola chiave (es. ritardo, voto, +10...)" />
+            <button type="button" class="btn btn-s btn-xs" id="btnClearRuleSearch">✕</button>
+          </div>
+        </div>
+        <form id="ruleForm" class="panel hidden" style="margin-bottom:10px;">
+          <div class="grid">
+            <div class="field">
+              <label for="rType">Tipo</label>
+              <select id="rType">
+                <option value="bonus">Bonus</option>
+                <option value="malus">Malus</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="rTitle">Titolo</label>
+              <input type="text" id="rTitle" required maxlength="32" />
+            </div>
+            <div class="field">
+              <label for="rMode">Modalità</label>
+              <select id="rMode">
+                <option value="fixed">Fisso</option>
+                <option value="variable">Variabile</option>
+              </select>
+            </div>
+            <div class="field" id="rFixWrap">
+              <label for="rFix">Punti</label>
+              <input type="number" id="rFix" value="10" step="1" />
+            </div>
+            <div class="field hidden" id="rMinWrap">
+              <label for="rMin">Min</label>
+              <input type="number" id="rMin" value="-5" step="1" />
+            </div>
+            <div class="field hidden" id="rMaxWrap">
+              <label for="rMax">Max</label>
+              <input type="number" id="rMax" value="15" step="1" />
+            </div>
+          </div>
+          <div style="margin-top:10px; display:flex; gap:6px; justify-content:flex-end;">
+            <button type="button" class="btn btn-s btn-xs" id="btnCancelRule">Annulla</button>
+            <button type="submit" class="btn btn-b btn-xs">Salva</button>
+          </div>
+        </form>
+        <div class="two-col">
+          <div class="panel b">
+            <span style="font-size:0.76rem; font-weight:800; color:var(--blue);">BONUS</span>
+            <div id="bonusCol"></div>
+          </div>
+          <div class="panel r">
+            <span style="font-size:0.76rem; font-weight:800; color:var(--red);">MALUS</span>
+            <div id="malusCol"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- 6. PROFILO, STORICO & IMPOSTAZIONI -->
+    <section id="v-profilo" class="sec hidden">
+      <div class="card" id="prAccentCard">
+        <div class="head-row">
+          <h2>Profilo</h2>
+          <select id="prSel" style="max-width:170px;"></select>
+        </div>
+        <div id="prBody"></div>
       </div>
 
-      <!-- 4 small boxes with locked bets at the bottom of each player's profile -->
-      <div class="profile-bets-section">
-        <div class="profile-bets-title">Scommesse Bloccate</div>
-        <div class="profile-bets-grid" id="profileBetsGrid"></div>
+      <div class="card">
+        <div class="head-row">
+          <h2>Storico</h2>
+          <select id="hFilter" style="max-width:160px;"></select>
+        </div>
+        <div id="hList"></div>
+      </div>
+
+      <div class="card">
+        <h2 style="margin-bottom:10px;">Impostazioni</h2>
+        <div class="grid" style="margin-bottom:10px;">
+          <div class="field">
+            <label for="setTheme">Tema</label>
+            <select id="setTheme">
+              <option value="light">Chiaro</option>
+              <option value="dark">Scuro</option>
+            </select>
+          </div>
+        </div>
+        <div class="own" style="display:flex; flex-wrap:wrap; gap:6px; justify-content:space-between; align-items:center; margin-top:8px;">
+          <div style="display:flex; flex-wrap:wrap; gap:6px;">
+            <button type="button" id="btnExportJson" class="btn btn-s btn-xs">Copia backup</button>
+            <button type="button" id="btnImportJson" class="btn btn-s btn-xs">Importa JSON</button>
+            <input type="file" id="fileImportJson" accept="application/json,.json" class="hidden" />
+          </div>
+          <button type="button" id="btnReset" class="btn btn-s btn-xs">Reset</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Barra di navigazione inferiore -->
+  <input type="file" id="filePhoto" accept="image/*" class="hidden" />
+
+  <div id="crop" class="hidden" role="dialog" aria-modal="true" aria-label="Ritaglia foto" style="position:fixed; inset:0; z-index:40; display:flex; align-items:center; justify-content:center; padding:16px; background:rgba(2,6,23,0.75);">
+    <div class="card" style="width:100%; max-width:340px; margin:0; background:var(--glass-hi);">
+      <h3>Ritaglia foto</h3>
+      <div class="muted" style="margin-bottom:10px;">Trascina per spostare, usa il cursore per ingrandire</div>
+      <div style="position:relative; overflow:hidden; border-radius:16px;">
+        <canvas id="cropCanvas" width="480" height="480" style="width:100%; display:block; touch-action:none; cursor:move; background:#000;"></canvas>
+        <div style="position:absolute; inset:0; border-radius:50%; box-shadow:0 0 0 999px rgba(0,0,0,0.5); border:2px solid #fff; pointer-events:none;"></div>
+      </div>
+      <input type="range" id="cropZoom" min="1" max="4" step="0.01" value="1" aria-label="Zoom" style="width:100%; margin:12px 0;" />
+      <div style="display:flex; justify-content:flex-end; gap:8px;">
+        <button type="button" class="btn btn-s" id="cropCancel">Annulla</button>
+        <button type="button" class="btn btn-b" id="cropSave">Salva foto</button>
       </div>
     </div>
-  </section>
-</main>
+  </div>
 
-<script>
-  const STORAGE_KEY = "fantalezioni_state_v4";
+  <nav class="bar" aria-label="Navigazione" style="grid-template-columns: repeat(7, 1fr);">
+    <button type="button" class="active" data-s="v-classifica" aria-label="Classifica">
+      <svg class="ico" viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4z"/></svg>
+    </button>
+    <button type="button" data-s="v-punti" aria-label="Punti">
+      <svg class="ico" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+    </button>
+    <button type="button" data-s="v-ruota" aria-label="Ruota della Fortuna">
+      <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/><path d="M12 3v6.5M12 14.5V21M3 12h6.5M14.5 12H21M5.6 5.6l4.6 4.6M13.8 13.8l4.6 4.6M18.4 5.6l-4.6 4.6M10.2 13.8l-4.6 4.6"/></svg>
+    </button>
+    <button type="button" data-s="v-scommesse" aria-label="Scommesse">
+      <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/></svg>
+    </button>
+    <button type="button" data-s="v-vincitori" aria-label="Vincitori">
+      <svg class="ico" viewBox="0 0 24 24"><path d="M4 18l2-10 6 5 6-5 2 10H4z"/></svg>
+    </button>
+    <button type="button" data-s="v-regole" aria-label="Regole">
+      <svg class="ico" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>
+    </button>
+    <button type="button" data-s="v-profilo" aria-label="Profilo">
+      <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-3.3 3.6-6 8-6s8 2.7 8 6"/></svg>
+    </button>
+  </nav>
 
-  const defaultState = {
-    players: [
-      { id: "p1", name: "Marco" },
-      { id: "p2", name: "Giulia" },
-      { id: "p3", name: "Luca" },
-      { id: "p4", name: "Sara" }
-    ],
-    rules: [
-      { id: "r1", name: "Intervento brillante", type: "bonus", pts: 10 },
-      { id: "r2", name: "Appunti perfetti", type: "bonus", pts: 5 },
-      { id: "r3", name: "Risponde per primo", type: "bonus", pts: 8 },
-      { id: "r4", name: "Ritardo a lezione", type: "malus", pts: -5 },
-      { id: "r5", name: "Telefono che suona", type: "malus", pts: -10 },
-      { id: "r6", name: "Sbadiglio sonoro", type: "malus", pts: -3 }
-    ],
-    entries: [
-      { id: "e1", playerId: "p1", ruleId: "r1", pts: 10, date: "2026-12-21", doubled: false },
-      { id: "e2", playerId: "p2", ruleId: "r3", pts: 8, date: "2026-12-22", doubled: false },
-      { id: "e3", playerId: "p3", ruleId: "r4", pts: -5, date: "2026-12-23", doubled: false }
-    ],
-    wheel: {
-      weekKey: "",
-      bonusRuleId: null,
-      malusRuleId: null,
-      bonusAngle: 0,
-      malusAngle: 0
-    },
-    bets: {
-      p1: {
-        seasonFirst: { targetId: "p2", locked: true },
-        seasonLast: { targetId: "p3", locked: true },
-        monthFirst: { targetId: "", locked: false },
-        monthLast: { targetId: "", locked: false }
+  <script>
+    const KEY = "fantalezioni_min_v1";
+
+    function curM() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+    }
+
+    function mLabel(ym) {
+      if (!ym || !ym.includes("-")) return ym || "";
+      const [y, m] = ym.split("-");
+      return new Date(Number(y), Number(m) - 1, 1).toLocaleDateString("it-IT", { month: "long", year: "numeric" });
+    }
+
+    function dtLabel(ts) {
+      return new Date(ts).toLocaleString("it-IT", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+    }
+
+    const esc = (v) => String(v ?? "").replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+    const hex = (v, d) => /^#[0-9a-f]{6}$/i.test(v) ? v : d;
+
+    const hasPhoto = (p) => /^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(p.photo || "");
+    const face = (p) => hasPhoto(p) ? "" : esc(Array.from(p.name || "?")[0].toUpperCase());
+
+    function avBg(p) {
+      if (hasPhoto(p)) return `background:url(${p.photo}) center/cover;`;
+      const c1 = hex(p.c1, "#2563eb"), c2 = hex(p.c2, "#e11d48");
+      if (p.mode === "gradient") {
+        const a = /^\d{1,3}deg$/.test(p.angle) ? p.angle : "135deg";
+        return `background:linear-gradient(${a},${c1},${c2});`;
       }
-    }
-  };
-
-  let state = loadState();
-  let isAdmin = false;
-  let isSpinning = false;
-
-  function loadState() {
-    try {
-      const saved = localStorage.getItem(STORAGE_KEY);
-      if (saved) return JSON.parse(saved);
-    } catch (e) {}
-    return JSON.parse(JSON.stringify(defaultState));
-  }
-
-  function saveState() {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-  }
-
-  function getCurrentWeekKey(d = new Date()) {
-    const tmp = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
-    const dayNum = tmp.getUTCDay() || 7;
-    tmp.setUTCDate(tmp.getUTCDate() + 4 - dayNum);
-    const yearStart = new Date(Date.UTC(tmp.getUTCFullYear(), 0, 1));
-    const weekNo = Math.ceil((((tmp - yearStart) / 86400000) + 1) / 7);
-    return `${tmp.getUTCFullYear()}-W${String(weekNo).padStart(2, "0")}`;
-  }
-
-  function getDaysRemainingInWeek() {
-    const now = new Date();
-    const day = now.getDay(); // 0=Dom, 1=Lun, ..., 6=Sab
-    const daysLeft = day === 0 ? 0 : 7 - day;
-    return daysLeft;
-  }
-
-  function getCurrentMonthKey() {
-    const d = new Date();
-    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
-  }
-
-  function getPlayerName(id) {
-    const p = state.players.find(x => x.id === id);
-    return p ? p.name : "—";
-  }
-
-  function getRule(id) {
-    return state.rules.find(x => x.id === id) || null;
-  }
-
-  function setMode(admin) {
-    isAdmin = admin;
-    document.body.classList.toggle("is-admin", admin);
-    document.getElementById("btnViewMode").classList.toggle("active", !admin);
-    document.getElementById("btnAdminMode").classList.toggle("active", admin);
-    document.getElementById("btnAdminMode").classList.toggle("admin", admin);
-    renderAll();
-  }
-
-  // Navigation
-  document.querySelectorAll(".nav-btn").forEach(btn => {
-    btn.addEventListener("click", () => {
-      document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
-      document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
-      btn.classList.add("active");
-      const tab = btn.dataset.tab;
-      document.getElementById(`tab-${tab}`).classList.add("active");
-      if (tab === "ruota") {
-        drawBothWheels();
-      }
-    });
-  });
-
-  function populateSelects() {
-    const players = state.players;
-    const selects = ["ptPlayer", "historyFilterPlayer", "betPlayerSelect", "profilePlayerSelect"];
-    selects.forEach(selId => {
-      const el = document.getElementById(selId);
-      if (!el) return;
-      const prev = el.value;
-      el.innerHTML = selId === "historyFilterPlayer" ? '<option value="">Tutti i giocatori</option>' : "";
-      players.forEach(p => {
-        const opt = document.createElement("option");
-        opt.value = p.id;
-        opt.textContent = p.name;
-        el.appendChild(opt);
-      });
-      if (prev && [...el.options].some(o => o.value === prev)) el.value = prev;
-    });
-
-    const ruleSel = document.getElementById("ptRule");
-    if (ruleSel) {
-      const prev = ruleSel.value;
-      ruleSel.innerHTML = "";
-      const currentWeek = getCurrentWeekKey();
-      const activeBonus = state.wheel.weekKey === currentWeek ? state.wheel.bonusRuleId : null;
-      const activeMalus = state.wheel.weekKey === currentWeek ? state.wheel.malusRuleId : null;
-
-      state.rules.forEach(r => {
-        const isDoubled = (r.id === activeBonus || r.id === activeMalus);
-        const mult = isDoubled ? " [x2 Ruota]" : "";
-        const opt = document.createElement("option");
-        opt.value = r.id;
-        opt.textContent = `${r.name} (${r.pts > 0 ? "+" : ""}${r.pts * (isDoubled ? 2 : 1)} pt)${mult}`;
-        ruleSel.appendChild(opt);
-      });
-      if (prev && [...ruleSel.options].some(o => o.value === prev)) ruleSel.value = prev;
+      return `background:${c1};`;
     }
 
-    const ptDate = document.getElementById("ptDate");
-    if (ptDate && !ptDate.value) {
-      ptDate.value = new Date().toISOString().slice(0, 10);
-    }
-  }
-
-  function calcTotals() {
-    const monthKey = getCurrentMonthKey();
-    const map = {};
-    state.players.forEach(p => {
-      map[p.id] = { total: 0, month: 0, bonusCount: 0, malusCount: 0 };
-    });
-    state.entries.forEach(e => {
-      if (!map[e.playerId]) return;
-      map[e.playerId].total += e.pts;
-      if (e.date && e.date.startsWith(monthKey)) map[e.playerId].month += e.pts;
-      if (e.pts >= 0) map[e.playerId].bonusCount++;
-      else map[e.playerId].malusCount++;
-    });
-    return map;
-  }
-
-  function renderStandings() {
-    const totals = calcTotals();
-    const sorted = [...state.players].sort((a, b) => totals[b.id].total - totals[a.id].total);
-    const tbody = document.getElementById("standingsBody");
-    tbody.innerHTML = sorted.map((p, idx) => {
-      const rank = idx + 1;
-      const t = totals[p.id];
-      const rankCls = rank <= 3 ? `rank-${rank}` : "";
-      return `
-        <tr>
-          <td><span class="rank-badge ${rankCls}">${rank}</span></td>
-          <td><strong>${p.name}</strong></td>
-          <td class="${t.total >= 0 ? "pts-pos" : "pts-neg"}">${t.total > 0 ? "+" : ""}${t.total}</td>
-          <td>${t.month > 0 ? "+" : ""}${t.month}</td>
-          <td>
-            <button class="btn btn-secondary btn-sm" onclick="openProfile('${p.id}')">Profilo</button>
-          </td>
-        </tr>
-      `;
-    }).join("");
-  }
-
-  function openProfile(playerId) {
-    document.getElementById("profilePlayerSelect").value = playerId;
-    document.querySelector('[data-tab="profilo"]').click();
-    renderProfile();
-  }
-
-  function renderHistory() {
-    const filterId = document.getElementById("historyFilterPlayer").value;
-    const rows = [...state.entries]
-      .filter(e => !filterId || e.playerId === filterId)
-      .sort((a, b) => b.date.localeCompare(a.date));
-
-    const tbody = document.getElementById("historyBody");
-    if (!rows.length) {
-      tbody.innerHTML = `<tr><td colspan="5" class="empty-state">Nessun punto registrato.</td></tr>`;
-      return;
-    }
-    tbody.innerHTML = rows.map(e => {
-      const r = getRule(e.ruleId);
-      const rName = r ? r.name : "Regola rimossa";
-      return `
-        <tr>
-          <td>${e.date}</td>
-          <td><strong>${getPlayerName(e.playerId)}</strong></td>
-          <td>${rName} ${e.doubled ? '<span class="pill pill-amber">x2</span>' : ""}</td>
-          <td class="${e.pts >= 0 ? "pts-pos" : "pts-neg"}">${e.pts > 0 ? "+" : ""}${e.pts}</td>
-          <td class="admin-only">
-            <button class="btn btn-danger btn-sm" onclick="deleteEntry('${e.id}')">Elimina</button>
-          </td>
-        </tr>
-      `;
-    }).join("");
-  }
-
-  function addPlayerPrompt() {
-    const name = prompt("Nome del nuovo giocatore:");
-    if (!name || !name.trim()) return;
-    state.players.push({ id: "p" + Date.now(), name: name.trim() });
-    saveState();
-    renderAll();
-  }
-
-  function handleAddPoints(e) {
-    e.preventDefault();
-    const playerId = document.getElementById("ptPlayer").value;
-    const ruleId = document.getElementById("ptRule").value;
-    const date = document.getElementById("ptDate").value;
-    const rule = getRule(ruleId);
-    if (!playerId || !rule) return;
-
-    const currentWeek = getCurrentWeekKey();
-    const doubled = state.wheel.weekKey === currentWeek &&
-      (state.wheel.bonusRuleId === ruleId || state.wheel.malusRuleId === ruleId);
-
-    state.entries.push({
-      id: "e" + Date.now(),
-      playerId,
-      ruleId,
-      pts: doubled ? rule.pts * 2 : rule.pts,
-      date,
-      doubled
-    });
-    saveState();
-    renderAll();
-  }
-
-  function deleteEntry(id) {
-    state.entries = state.entries.filter(e => e.id !== id);
-    saveState();
-    renderAll();
-  }
-
-  // RULES
-  function renderRules() {
-    const q = (document.getElementById("ruleSearch").value || "").toLowerCase().trim();
-    const filtered = state.rules.filter(r => r.name.toLowerCase().includes(q));
-    const tbody = document.getElementById("rulesBody");
-    if (!filtered.length) {
-      tbody.innerHTML = `<tr><td colspan="4" class="empty-state">Nessuna regola trovata.</td></tr>`;
-      return;
-    }
-    tbody.innerHTML = filtered.map(r => `
-      <tr>
-        <td><strong>${r.name}</strong></td>
-        <td><span class="pill ${r.type === "bonus" ? "pill-bonus" : "pill-malus"}">${r.type === "bonus" ? "Bonus" : "Malus"}</span></td>
-        <td class="${r.pts >= 0 ? "pts-pos" : "pts-neg"}">${r.pts > 0 ? "+" : ""}${r.pts}</td>
-        <td class="admin-only">
-          <button class="btn btn-danger btn-sm" onclick="deleteRule('${r.id}')">Elimina</button>
-        </td>
-      </tr>
-    `).join("");
-  }
-
-  function handleAddRule(e) {
-    e.preventDefault();
-    const name = document.getElementById("newRuleName").value.trim();
-    const type = document.getElementById("newRuleType").value;
-    const rawPts = Math.abs(parseInt(document.getElementById("newRulePts").value, 10) || 1);
-    if (!name) return;
-    state.rules.push({
-      id: "r" + Date.now(),
-      name,
-      type,
-      pts: type === "bonus" ? rawPts : -rawPts
-    });
-    document.getElementById("newRuleName").value = "";
-    saveState();
-    renderAll();
-  }
-
-  function deleteRule(id) {
-    state.rules = state.rules.filter(r => r.id !== id);
-    saveState();
-    renderAll();
-  }
-
-  // WHEEL OF FORTUNE
-  function drawWheelCanvas(canvasId, items, palette, currentAngleDeg) {
-    const canvas = document.getElementById(canvasId);
-    if (!canvas) return;
-    const ctx = canvas.getContext("2d");
-    const size = canvas.width;
-    const cx = size / 2;
-    const cy = size / 2;
-    const radius = size / 2 - 2;
-
-    ctx.clearRect(0, 0, size, size);
-
-    if (!items.length) {
-      ctx.fillStyle = "#e2e8f0";
-      ctx.beginPath();
-      ctx.arc(cx, cy, radius, 0, Math.PI * 2);
-      ctx.fill();
-      return;
-    }
-
-    const sliceAngle = (Math.PI * 2) / items.length;
-    items.forEach((item, i) => {
-      const start = i * sliceAngle - Math.PI / 2;
-      const end = start + sliceAngle;
-      ctx.beginPath();
-      ctx.moveTo(cx, cy);
-      ctx.arc(cx, cy, radius, start, end);
-      ctx.closePath();
-      ctx.fillStyle = palette[i % palette.length];
-      ctx.fill();
-      ctx.strokeStyle = "#ffffff";
-      ctx.lineWidth = 2.5;
-      ctx.stroke();
-
-      // Label inside slice (compact)
-      ctx.save();
-      ctx.translate(cx, cy);
-      ctx.rotate(start + sliceAngle / 2);
-      ctx.textAlign = "right";
-      ctx.fillStyle = "#ffffff";
-      ctx.font = "bold 12px -apple-system, BlinkMacSystemFont, sans-serif";
-      const label = `${item.pts > 0 ? "+" : ""}${item.pts}`;
-      ctx.fillText(label, radius - 16, 4);
-      ctx.restore();
-    });
-
-    canvas.style.transform = `rotate(${currentAngleDeg}deg)`;
-  }
-
-  function drawBothWheels() {
-    const bonusRules = state.rules.filter(r => r.type === "bonus");
-    const malusRules = state.rules.filter(r => r.type === "malus");
-    const bonusPalette = ["#2563eb", "#3b82f6", "#1d4ed8", "#60a5fa", "#1e40af"];
-    const malusPalette = ["#dc2626", "#ef4444", "#b91c1c", "#f87171", "#991b1b"];
-
-    drawWheelCanvas("bonusWheelCanvas", bonusRules, bonusPalette, state.wheel.bonusAngle || 0);
-    drawWheelCanvas("malusWheelCanvas", malusRules, malusPalette, state.wheel.malusAngle || 0);
-  }
-
-  function renderWheelSection() {
-    const daysLeft = getDaysRemainingInWeek();
-    const countdownText = daysLeft === 0
-      ? "Valido ancora per oggi"
-      : daysLeft === 1
-        ? "Valido per ancora 1 giorno"
-        : `Valido per altri ${daysLeft} giorni`;
-    document.getElementById("wheelCountdown").textContent = countdownText;
-
-    const currentWeek = getCurrentWeekKey();
-    const spunThisWeek = state.wheel.weekKey === currentWeek &&
-      state.wheel.bonusRuleId && state.wheel.malusRuleId;
-
-    document.getElementById("wheelWeekLabel").textContent = `Settimana ${currentWeek}`;
-    document.getElementById("wheelNotSpunNotice").style.display = spunThisWeek ? "none" : "flex";
-
-    const bonusRule = spunThisWeek ? getRule(state.wheel.bonusRuleId) : null;
-    const malusRule = spunThisWeek ? getRule(state.wheel.malusRuleId) : null;
-
-    document.getElementById("bonusResultText").textContent = bonusRule
-      ? `${bonusRule.name} (+${bonusRule.pts * 2} pt)`
-      : "In attesa di estrazione";
-    document.getElementById("malusResultText").textContent = malusRule
-      ? `${malusRule.name} (${malusRule.pts * 2} pt)`
-      : "In attesa di estrazione";
-
-    drawBothWheels();
-  }
-
-  function spinWeeklyWheels() {
-    if (isSpinning) return;
-    const bonusRules = state.rules.filter(r => r.type === "bonus");
-    const malusRules = state.rules.filter(r => r.type === "malus");
-    if (!bonusRules.length || !malusRules.length) {
-      alert("Assicurati di avere almeno un bonus e un malus nel Regolamento prima di girare le ruote.");
-      return;
-    }
-
-    isSpinning = true;
-    const btn = document.getElementById("btnSpinWheels");
-    btn.disabled = true;
-
-    const bIdx = Math.floor(Math.random() * bonusRules.length);
-    const mIdx = Math.floor(Math.random() * malusRules.length);
-
-    const bSlice = 360 / bonusRules.length;
-    const mSlice = 360 / malusRules.length;
-
-    const bTargetMod = (360 - (bIdx * bSlice + bSlice / 2)) % 360;
-    const mTargetMod = (360 - (mIdx * mSlice + mSlice / 2)) % 360;
-
-    const bPrev = state.wheel.bonusAngle || 0;
-    const mPrev = state.wheel.malusAngle || 0;
-
-    const bNew = bPrev + 1440 + ((bTargetMod - (bPrev % 360) + 360) % 360);
-    const mNew = mPrev + 1800 + ((mTargetMod - (mPrev % 360) + 360) % 360);
-
-    state.wheel.weekKey = getCurrentWeekKey();
-    state.wheel.bonusRuleId = bonusRules[bIdx].id;
-    state.wheel.malusRuleId = malusRules[mIdx].id;
-    state.wheel.bonusAngle = bNew;
-    state.wheel.malusAngle = mNew;
-    saveState();
-
-    document.getElementById("bonusWheelCanvas").style.transform = `rotate(${bNew}deg)`;
-    document.getElementById("malusWheelCanvas").style.transform = `rotate(${mNew}deg)`;
-    document.getElementById("bonusResultText").textContent = "Estrazione in corso...";
-    document.getElementById("malusResultText").textContent = "Estrazione in corso...";
-
-    setTimeout(() => {
-      isSpinning = false;
-      btn.disabled = false;
-      renderWheelSection();
-      populateSelects();
-    }, 3900);
-  }
-
-  // BETS
-  const BET_SLOTS = [
-    { key: "seasonFirst", label: "1° posto totale" },
-    { key: "seasonLast", label: "Ultimo posto totale" },
-    { key: "monthFirst", label: "1° posto del mese" },
-    { key: "monthLast", label: "Ultimo posto del mese" }
-  ];
-
-  function ensurePlayerBets(playerId) {
-    if (!state.bets[playerId]) {
-      state.bets[playerId] = {
-        seasonFirst: { targetId: "", locked: false },
-        seasonLast: { targetId: "", locked: false },
-        monthFirst: { targetId: "", locked: false },
-        monthLast: { targetId: "", locked: false }
+    function seed() {
+      const m = curM();
+      return {
+        theme: "light",
+        role: "viewer",
+        month: m,
+        me: "p1",
+        players: [
+          { id: "p1", name: "Giulia", emoji: "A", mode: "gradient", c1: "#2563eb", c2: "#60a5fa", angle: "135deg" },
+          { id: "p2", name: "Marco", emoji: "B", mode: "gradient", c1: "#e11d48", c2: "#fb7185", angle: "135deg" },
+          { id: "p3", name: "Sofia", emoji: "C", mode: "solid", c1: "#1d4ed8", c2: "#e11d48", angle: "135deg" },
+          { id: "p4", name: "Luca", emoji: "D", mode: "solid", c1: "#be123c", c2: "#2563eb", angle: "135deg" }
+        ],
+        rules: [
+          { id: "r1", type: "bonus", title: "Puntualità", mode: "fixed", fixed: 10, min: 0, max: 0 },
+          { id: "r2", type: "bonus", title: "Intervento", mode: "fixed", fixed: 5, min: 0, max: 0 },
+          { id: "r3", type: "bonus", title: "Voto", mode: "variable", fixed: 0, min: -5, max: 15 },
+          { id: "r4", type: "malus", title: "Ritardo", mode: "fixed", fixed: -8, min: 0, max: 0 },
+          { id: "r5", type: "malus", title: "Penalità", mode: "variable", fixed: 0, min: -15, max: -1 }
+        ],
+        logs: [
+          { id: "l1", pid: "p1", title: "Puntualità", delta: 10, month: m, note: "", ts: Date.now() - 86400000 * 3 },
+          { id: "l2", pid: "p2", title: "Voto", delta: 8, month: m, note: "", ts: Date.now() - 86400000 * 2 },
+          { id: "l3", pid: "p3", title: "Intervento", delta: 5, month: m, note: "", ts: Date.now() - 86400000 },
+          { id: "l4", pid: "p4", title: "Ritardo", delta: -8, month: m, note: "", ts: Date.now() - 7200000 }
+        ],
+        sBets: {},
+        mBets: {},
+        sLastBets: {},
+        mLastBets: {},
+        winners: [],
+        closedM: [],
+        closedS: false,
+        champ: null,
+        wheel: { weekKey: "", bonusRuleId: "", malusRuleId: "", spunAt: 0 },
+        leadHistory: []
       };
     }
-    return state.bets[playerId];
-  }
 
-  function renderBets() {
-    const playerId = document.getElementById("betPlayerSelect").value;
-    if (!playerId) return;
-    const pBets = ensurePlayerBets(playerId);
-    const grid = document.getElementById("betsGrid");
+    const local = (k, v) => {
+      try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) {}
+      return null;
+    };
+    let st = seed();
+    st.theme = local(KEY + "_theme") || "light";
 
-    grid.innerHTML = BET_SLOTS.map(slot => {
-      const b = pBets[slot.key];
-      const options = state.players.map(p =>
-        `<option value="${p.id}" ${b.targetId === p.id ? "selected" : ""}>${p.name}</option>`
-      ).join("");
-      return `
-        <div class="bet-box">
-          <h4>${slot.label}</h4>
-          <select id="bet_${slot.key}" ${b.locked || !isAdmin ? "disabled" : ""} style="margin-bottom:10px;">
-            <option value="">-- Seleziona --</option>
-            ${options}
-          </select>
-          ${b.locked
-            ? `<span class="pill pill-green">Bloccata</span>`
-            : isAdmin
-              ? `<button class="btn btn-primary btn-sm" onclick="lockBet('${playerId}','${slot.key}')">Blocca scommessa</button>`
-              : `<span class="card-subtitle">Non ancora bloccata</span>`
-          }
-        </div>
-      `;
-    }).join("");
-  }
+    // Archivio condiviso: app/main (profili, regole, scommesse) + un documento di punti per mese
+    const SHARED = ["players", "rules", "sBets", "mBets", "sLastBets", "mLastBets", "winners", "closedM", "closedS", "champ", "wheel", "leadHistory"];
+    let db = null, owner = false, ready = false, pending = 0, latest = null;
+    let stored = {};
+    let queue = Promise.resolve();
 
-  function lockBet(playerId, slotKey) {
-    const sel = document.getElementById(`bet_${slotKey}`);
-    const targetId = sel ? sel.value : "";
-    if (!targetId) {
-      alert("Seleziona prima un giocatore.");
-      return;
+    const stable = (v) => JSON.stringify(v, (k, x) => x && typeof x === "object" && !Array.isArray(x)
+      ? Object.fromEntries(Object.keys(x).sort().map(n => [n, x[n]])) : x);
+
+    function toDocs() {
+      const docs = { main: Object.fromEntries(SHARED.map(k => [k, st[k]])) };
+      st.logs.forEach(l => {
+        const id = "punti-" + (/^\d{4}-\d{2}$/.test(l.month) ? l.month : curM());
+        (docs[id] = docs[id] || { logs: [] }).logs.push(l);
+      });
+      return docs;
     }
-    const pBets = ensurePlayerBets(playerId);
-    pBets[slotKey] = { targetId, locked: true };
-    saveState();
-    renderBets();
-    renderProfile();
-  }
 
-  // WINNERS
-  function renderWinners() {
-    const totals = calcTotals();
-    const byTotal = [...state.players].sort((a, b) => totals[b.id].total - totals[a.id].total);
-    const byMonth = [...state.players].sort((a, b) => totals[b.id].month - totals[a.id].month);
-    const grid = document.getElementById("winnersGrid");
-    grid.innerHTML = `
-      <div class="winner-card">
-        <div class="card-subtitle" style="margin-bottom:6px;">Leader Classifica Generale</div>
-        <div style="font-size:1.35rem;font-weight:800;">${byTotal[0] ? byTotal[0].name : "—"}</div>
-        <div class="pts-pos" style="margin-top:4px;">${byTotal[0] ? totals[byTotal[0].id].total : 0} pt</div>
-      </div>
-      <div class="winner-card">
-        <div class="card-subtitle" style="margin-bottom:6px;">Leader del Mese</div>
-        <div style="font-size:1.35rem;font-weight:800;">${byMonth[0] ? byMonth[0].name : "—"}</div>
-        <div class="pts-pos" style="margin-top:4px;">${byMonth[0] ? totals[byMonth[0].id].month : 0} pt</div>
-      </div>
-    `;
-  }
+    function apply(docs) {
+      stored = Object.fromEntries(Object.entries(docs).map(([k, v]) => [k, stable(v)]));
+      const keep = { theme: st.theme, role: st.role, month: st.month, me: st.me };
+      const base = seed();
+      if (docs.main) {
+        st = { ...base, ...JSON.parse(JSON.stringify(docs.main)), ...keep };
+        st.logs = Object.keys(docs).filter(k => k.startsWith("punti-"))
+          .flatMap(k => JSON.parse(JSON.stringify(docs[k].logs || []))).sort((a, b) => b.ts - a.ts);
+      } else {
+        st = { ...base, ...keep };
+      }
+      status(docs.main ? "" : "Dati di esempio: nessuna modifica salvata finora.");
+      renderAll();
+    }
 
-  // PROFILE
-  function renderProfile() {
-    const playerId = document.getElementById("profilePlayerSelect").value || (state.players[0] && state.players[0].id);
-    if (!playerId) return;
-    const totals = calcTotals();
-    const t = totals[playerId] || { total: 0, month: 0, bonusCount: 0, malusCount: 0 };
+    function status(msg, err) {
+      const el = document.getElementById("status");
+      el.textContent = msg;
+      el.className = "notice " + (err ? "err" : "inf") + (msg ? "" : " hidden");
+    }
 
-    document.getElementById("profileStats").innerHTML = `
-      <div class="stat-box"><div class="stat-value ${t.total >= 0 ? "pts-pos" : "pts-neg"}">${t.total > 0 ? "+" : ""}${t.total}</div><div class="stat-label">Punti Totali</div></div>
-      <div class="stat-box"><div class="stat-value">${t.month > 0 ? "+" : ""}${t.month}</div><div class="stat-label">Mese Corrente</div></div>
-      <div class="stat-box"><div class="stat-value pts-pos">${t.bonusCount}</div><div class="stat-label">Bonus Presi</div></div>
-      <div class="stat-box"><div class="stat-value pts-neg">${t.malusCount}</div><div class="stat-label">Malus Presi</div></div>
-    `;
+    function save() {
+      local(KEY + "_theme", st.theme);
+      if (!owner || !ready) return;
+      const docs = toDocs();
+      const ops = [];
+      // prima i punti, main per ultimo
+      Object.keys(docs).sort((a, b) => (a === "main") - (b === "main")).forEach(id => {
+        const json = stable(docs[id]);
+        if (stored[id] !== json) { stored[id] = json; ops.push(() => db.doc("app/" + id).set(JSON.parse(json))); }
+      });
+      Object.keys(stored).filter(id => !docs[id]).forEach(id => {
+        delete stored[id]; ops.push(() => db.doc("app/" + id).delete());
+      });
+      if (!ops.length) return;
+      pending++;
+      queue = queue.then(async () => { for (const op of ops) await op(); })
+        .then(() => { pending--; if (!pending && latest) apply(latest); })
+        .catch(() => { pending--; stored = {}; status("Salvataggio non riuscito: controlla la connessione, l'account e le regole di Firebase. Ricarica la pagina.", true); });
+    }
 
-    const entries = state.entries
-      .filter(e => e.playerId === playerId)
-      .sort((a, b) => b.date.localeCompare(a.date));
+    const firebaseConfig = {
+      apiKey: "AIzaSyCKUkywkrJG3rh8lGr_qO-Izw8Ijzop-oc",
+      authDomain: "fantalezioni.firebaseapp.com",
+      projectId: "fantalezioni",
+      storageBucket: "fantalezioni.firebasestorage.app",
+      messagingSenderId: "349349069815",
+      appId: "1:349349069815:web:38bbad25ecac7e9e1324f2"
+    };
 
-    const tbody = document.getElementById("profileHistoryBody");
-    tbody.innerHTML = entries.length
-      ? entries.map(e => {
-          const r = getRule(e.ruleId);
-          return `
-            <tr>
-              <td>${e.date}</td>
-              <td>${r ? r.name : "Regola rimossa"} ${e.doubled ? '<span class="pill pill-amber">x2</span>' : ""}</td>
-              <td class="${e.pts >= 0 ? "pts-pos" : "pts-neg"}">${e.pts > 0 ? "+" : ""}${e.pts}</td>
-            </tr>
-          `;
-        }).join("")
-      : `<tr><td colspan="3" class="empty-state">Nessuna voce nello storico.</td></tr>`;
+    async function connect() {
+      const base = "https://www.gstatic.com/firebasejs/13.5.1/";
+      const slow = setTimeout(() => status("I dati non sono ancora raggiungibili. Controlla la connessione.", true), 10000);
+      let A, F, auth, fs, user = null, shown = "";
+      try {
+        const [App, a, f] = await Promise.all(["firebase-app.js", "firebase-auth.js", "firebase-firestore.js"].map(n => import(base + n)));
+        A = a; F = f;
+        const app = App.initializeApp(firebaseConfig);
+        auth = A.getAuth(app); fs = F.getFirestore(app);
+      } catch (e) {
+        clearTimeout(slow); status("Collegamento non riuscito. Ricarica la pagina.", true); setRole(false); return;
+      }
+      db = { doc: (p) => ({ set: (d) => F.setDoc(F.doc(fs, p), d), delete: () => F.deleteDoc(F.doc(fs, p)) }) };
 
-    // 4 small locked bet cards at the bottom of the player's profile
-    const pBets = ensurePlayerBets(playerId);
-    const betsGrid = document.getElementById("profileBetsGrid");
-    betsGrid.innerHTML = BET_SLOTS.map(slot => {
-      const b = pBets[slot.key];
-      const hasBet = b && b.locked && b.targetId;
+      A.onAuthStateChanged(auth, (u) => {
+        user = u;
+        document.getElementById("loginForm").classList.add("hidden");
+        setRole(Boolean(user) && ready);
+      });
+      F.onSnapshot(F.collection(fs, "app"), { includeMetadataChanges: true }, (snap) => {
+        if (snap.metadata.fromCache) return;
+        clearTimeout(slow);
+        latest = Object.fromEntries(snap.docs.map(d => [d.id, d.data()]));
+        const first = !ready;
+        ready = true;
+        if (first) setRole(Boolean(user));
+        if (!pending && (first || stable(latest) !== shown)) { shown = stable(latest); apply(latest); }
+      }, () => { clearTimeout(slow); ready = false; setRole(false); status("Non riesco a leggere i dati: controlla le regole di Firestore.", true); });
+
+      document.getElementById("lockBtn").addEventListener("click", () => {
+        if (user) { A.signOut(auth).then(() => pop("Uscito")); return; }
+        document.getElementById("loginForm").classList.toggle("hidden");
+      });
+      document.getElementById("loginForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        A.signInWithEmailAndPassword(auth, document.getElementById("lEmail").value.trim(), document.getElementById("lPass").value)
+          .then(() => { e.target.reset(); pop("Accesso eseguito"); }, () => pop("Email o password errate"));
+      });
+    }
+
+    function setRole(isOwner) {
+      owner = isOwner;
+      st.role = owner ? "admin" : "viewer";
+      renderAll();
+    }
+
+    function pop(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(pop._t);
+      pop._t = setTimeout(() => el.classList.remove("show"), 2000);
+    }
+
+    const canPts = () => owner && ready;
+    const isAdm = () => owner && ready;
+    const getP = (id) => st.players.find(p => p.id === id);
+
+    // ---- giorni, striscia senza malus e bonus automatico ----
+    const STREAK_START = "2026-12-25"; // da questa data si contano i giorni puliti
+    const STREAK_DAYS = 7, STREAK_PTS = 5;
+
+    const dayKey = (ts) => { const d = new Date(ts); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+    const dayNum = (ts) => { const d = new Date(ts); return Math.round(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000); };
+    const numDate = (n) => { const d = new Date(n * 86400000); return new Date(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate(), 23, 59); };
+    const shortDay = (ts) => new Date(ts).toLocaleDateString("it-IT", { day: "2-digit", month: "2-digit" });
+
+    // giorni senza malus (oggi resta acceso finché non arriva un malus; se arriva un malus oggi si azzera) e bonus maturati
+    function streakInfo(pid) {
+      const mine = st.logs.filter(l => l.pid === pid);
+      const created = /^p_(\d+)$/.exec(pid);
+      const [y, m, d] = STREAK_START.split("-").map(Number);
+      // il conteggio parte dall'inizio della funzione, o dalla nascita del profilo se successiva
+      const born = created ? dayNum(Number(created[1])) : 0;
+      const startDay = Math.max(dayNum(new Date(y, m - 1, d).getTime()), born);
+      let anchor = startDay - 1;
+      const today = dayNum(Date.now());
+      const malusDays = new Set(mine.filter(l => Number(l.delta) < 0).map(l => dayNum(l.ts)));
+      const malus = [...malusDays].sort((a, b) => a - b);
+      const awards = [];
+      const award = (until) => {
+        for (let day = anchor + STREAK_DAYS; day < until; day += STREAK_DAYS) {
+          const when = numDate(day);
+          awards.push({ id: `auto_${pid}_${day}`, pid, title: "7 giorni senza malus", delta: STREAK_PTS, month: dayKey(when).slice(0, 7), note: "", ts: when.getTime(), auto: true });
+        }
+      };
+      malus.filter(n => n > anchor && n <= today).forEach(n => { award(n); anchor = n; });
+      award(today);
+      const malusToday = malusDays.has(today);
+      const days = malusToday ? 0 : Math.max(0, today - anchor);
+      return { days, malusToday, startDay, today, awards };
+    }
+
+    function fireSvg(lit, idx) {
+      const uid = `f${idx}_${Math.random().toString(36).slice(2, 6)}`;
+      if (!lit) {
+        return `
+          <svg class="fire-svg" viewBox="0 0 24 28" aria-hidden="true">
+            <g class="fire-core">
+              <path d="M12 6.5c-2.3 3.1-5.5 5.9-5.5 10.1a5.5 5.5 0 0 0 11 0c0-2.6-1.4-4.7-2.9-6.6-0.5 1.1-1.3 1.8-2.1 1.8-0.6-1.9-0.5-4.4-0.5-7.1z"
+                    fill="none" stroke="var(--txt-3)" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="2.2 1.6"/>
+              <path d="M9.5 17.5a2.5 2.5 0 0 0 5 0c0-1.3-0.8-2.4-1.5-3.3-0.3 0.6-0.7 1-1.1 1-0.3-0.9-0.2-1.8 0.6-2.7-1.1 1.1-2.4 2.7-2.4 5z"
+                    fill="var(--txt-3)" opacity="0.45"/>
+            </g>
+          </svg>
+        `;
+      }
       return `
-        <div class="bet-mini-card ${hasBet ? "locked" : ""}">
-          <div class="bet-mini-label">${slot.label}</div>
-          <div class="bet-mini-target">${hasBet ? getPlayerName(b.targetId) : "—"}</div>
-          <div class="bet-mini-meta">${hasBet ? "Scommessa bloccata" : "Non impostata"}</div>
+        <svg class="fire-svg fire-slot-inner-glow" viewBox="0 0 24 28" aria-hidden="true">
+          <defs>
+            <linearGradient id="fg_${uid}" x1="12" y1="5" x2="12" y2="23" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#93c5fd"/>
+              <stop offset="55%" stop-color="var(--blue)"/>
+              <stop offset="100%" stop-color="#1d4ed8"/>
+            </linearGradient>
+            <linearGradient id="fi_${uid}" x1="12" y1="11" x2="12" y2="22" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#ffffff"/>
+              <stop offset="65%" stop-color="#dbeafe"/>
+              <stop offset="100%" stop-color="#60a5fa"/>
+            </linearGradient>
+          </defs>
+          <circle class="fire-spark" cx="8.5" cy="5" r="1.25" fill="#60a5fa" style="animation-delay:${(idx * 0.22).toFixed(2)}s"/>
+          <circle class="fire-spark" cx="15.8" cy="6.2" r="1.05" fill="#93c5fd" style="animation-delay:${(idx * 0.22 + 0.55).toFixed(2)}s"/>
+          <g class="fire-outer" style="animation-delay:${(idx * 0.14).toFixed(2)}s">
+            <path d="M12 5.2c-2.6 3.5-6.2 6.5-6.2 11.2a6.2 6.2 0 0 0 12.4 0c0-2.9-1.6-5.2-3.2-7.3-0.5 1.3-1.4 2.1-2.3 2.1-0.7-2.1-0.7-4.8-0.7-6z"
+                  fill="url(#fg_${uid})" stroke="rgba(255,255,255,0.65)" stroke-width="0.9" stroke-linejoin="round"/>
+          </g>
+          <g class="fire-inner" style="animation-delay:${(idx * 0.11).toFixed(2)}s">
+            <path d="M9.6 17.6a2.4 2.4 0 0 0 4.8 0c0-1.4-0.9-2.5-1.6-3.5-0.3 0.7-0.8 1.1-1.2 1.1-0.3-1-0.2-1.9 0.5-2.9-1.2 1.2-2.5 2.9-2.5 5.3z"
+                  fill="url(#fi_${uid})"/>
+          </g>
+        </svg>
+      `;
+    }
+
+    function renderStreakFires(info) {
+      const streak = typeof info === "number" ? info : info.days;
+      const malusToday = typeof info === "object" && Boolean(info.malusToday);
+      const startDay = typeof info === "object" ? info.startDay : 0;
+      const today = typeof info === "object" ? info.today : dayNum(Date.now());
+
+      // Se oggi ha preso un malus, si azzera tutto (0 fuocherelli accesi).
+      // Altrimenti la fiamma del giorno attuale è accesa finché non arriva un malus oggi.
+      const cycleStep = streak % STREAK_DAYS;
+      const litCount = malusToday ? 0 : (streak > 0 && cycleStep === 0 ? STREAK_DAYS : cycleStep);
+
+      // Mostra fino a STREAK_DAYS giorni (includendo i giorni attivi a partire da startDay)
+      const totalDaysSinceStart = Math.max(1, today - startDay + 1);
+      const slotsCount = Math.min(STREAK_DAYS, Math.max(litCount, totalDaysSinceStart));
+
+      const slots = Array.from({ length: slotsCount }, (_, i) => {
+        const lit = !malusToday && i < litCount;
+        const isTodaySlot = !malusToday && lit && (i === litCount - 1);
+        const isMalusResetSlot = malusToday && i === 0;
+        const slotCls = isMalusResetSlot ? "fire-slot off malus-off" : `fire-slot ${lit ? "lit" : "off"}`;
+        const statusTxt = isMalusResetSlot
+          ? "spento per malus oggi (serie azzerata)"
+          : (malusToday
+            ? "spento (serie azzerata)"
+            : (lit ? (isTodaySlot ? "acceso (giorno attuale senza malus)" : "acceso (senza malus)") : "spento"));
+        const extraMark = isMalusResetSlot
+          ? `<span style="font-size:0.58rem; font-weight:900; color:var(--red); line-height:1;">✕ oggi</span>`
+          : "";
+        return `
+          <div class="${slotCls}" title="Giorno ${i + 1}: ${statusTxt}">
+            ${fireSvg(lit, i)}
+            <span class="fire-day-lbl">${i + 1}°</span>
+            ${extraMark}
+          </div>
+        `;
+      }).join("");
+      return `<div class="streak-fires" style="grid-template-columns: repeat(${slotsCount}, 1fr);" aria-label="${litCount} fuocherelli accesi su ${slotsCount}">${slots}</div>`;
+    }
+
+    function currentWeekKey(ts = Date.now()) {
+      const d = new Date(Date.UTC(new Date(ts).getFullYear(), new Date(ts).getMonth(), new Date(ts).getDate()));
+      const day = d.getUTCDay() || 7;
+      d.setUTCDate(d.getUTCDate() + 4 - day);
+      const yearStart = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
+      const weekNo = Math.ceil((((d - yearStart) / 86400000) + 1) / 7);
+      return `${d.getUTCFullYear()}-W${String(weekNo).padStart(2, "0")}`;
+    }
+
+    function activeWheel() {
+      const wk = currentWeekKey();
+      const w = st.wheel || {};
+      const active = w.weekKey === wk;
+      const bRule = active ? st.rules.find(r => r.id === w.bonusRuleId && r.type === "bonus") : null;
+      const mRule = active ? st.rules.find(r => r.id === w.malusRuleId && r.type === "malus") : null;
+      return { weekKey: wk, active, bRule, mRule, spunAt: active ? w.spunAt : 0 };
+    }
+
+    function wheelMultiplier(ruleTitle) {
+      const aw = activeWheel();
+      if (!aw.active) return 1;
+      if (aw.bRule && aw.bRule.title === ruleTitle) return 2;
+      if (aw.mRule && aw.mRule.title === ruleTitle) return 2;
+      return 1;
+    }
+
+    function syncLeadHistory() {
+      if (!st.players.length) return;
+      const ordered = [...cache].sort((a, b) => a.ts - b.ts);
+      const scores = {};
+      st.players.forEach(p => { scores[p.id] = 0; });
+      const hist = [];
+      let curLeaderId = null;
+      let startTs = null;
+
+      const pushSeg = (endTs) => {
+        if (!curLeaderId) return;
+        const pl = getP(curLeaderId);
+        if (!pl) return;
+        hist.push({
+          pid: curLeaderId,
+          name: pl.name,
+          fromTs: startTs,
+          toTs: endTs,
+          fromLabel: shortDay(startTs),
+          toLabel: endTs ? shortDay(endTs) : "Ora"
+        });
+      };
+
+      const computeLeader = () => {
+        const ranked = [...st.players].sort((a, b) => (scores[b.id] || 0) - (scores[a.id] || 0) || a.name.localeCompare(b.name));
+        return ranked[0]?.id || null;
+      };
+
+      if (!ordered.length) {
+        const lid = computeLeader();
+        if (lid) pushSeg(null);
+      } else {
+        ordered.forEach((l, idx) => {
+          scores[l.pid] = (scores[l.pid] || 0) + Number(l.delta || 0);
+          const lid = computeLeader();
+          if (idx === 0) {
+            curLeaderId = lid;
+            startTs = l.ts;
+          } else if (lid !== curLeaderId) {
+            pushSeg(l.ts);
+            curLeaderId = lid;
+            startTs = l.ts;
+          }
+        });
+        pushSeg(null);
+      }
+      st.leadHistory = hist.reverse();
+    }
+
+    let cache = [];
+    function refreshLogs() {
+      cache = st.logs.concat(st.players.flatMap(p => streakInfo(p.id).awards)).sort((a, b) => b.ts - a.ts);
+      syncLeadHistory();
+    }
+
+    function months() {
+      const s = new Set([st.month, curM()]);
+      cache.forEach(l => l.month && s.add(l.month));
+      Object.keys(st.mBets || {}).forEach(m => s.add(m));
+      st.winners.forEach(w => w.month && s.add(w.month));
+      return Array.from(s).sort().reverse();
+    }
+
+    function mRank(m) {
+      const arr = st.players.map(p => {
+        const list = cache.filter(l => l.pid === p.id && l.month === m);
+        const pts = list.reduce((a, b) => a + Number(b.delta || 0), 0);
+        const bonus = list.filter(x => x.delta > 0).reduce((a, b) => a + Number(b.delta), 0);
+        const malus = list.filter(x => x.delta < 0).reduce((a, b) => a + Math.abs(Number(b.delta)), 0);
+        return { p, pts, bonus, malus };
+      });
+      arr.sort((a, b) => b.pts - a.pts || a.malus - b.malus || a.p.name.localeCompare(b.p.name));
+      return arr.map((x, i) => ({ ...x, pos: i + 1 }));
+    }
+
+    function podioScore(pid) {
+      let sc = 0;
+      months().forEach(m => {
+        const r = mRank(m).find(x => x.p.id === pid);
+        if (!r) return;
+        if (r.pos === 1) sc += 3;
+        else if (r.pos === 2) sc += 2;
+        else if (r.pos === 3) sc += 1;
+      });
+      return sc;
+    }
+
+    function tRank() {
+      const arr = st.players.map(p => {
+        const list = cache.filter(l => l.pid === p.id);
+        const pts = list.reduce((a, b) => a + Number(b.delta || 0), 0);
+        const bonus = list.filter(x => x.delta > 0).reduce((a, b) => a + Number(b.delta), 0);
+        const malus = list.filter(x => x.delta < 0).reduce((a, b) => a + Math.abs(Number(b.delta)), 0);
+        const close = podioScore(p.id);
+        return { p, pts, bonus, malus, close };
+      });
+      arr.sort((a, b) => b.pts - a.pts || b.close - a.close || a.malus - b.malus || a.p.name.localeCompare(b.p.name));
+      return arr.map((x, i) => ({ ...x, pos: i + 1 }));
+    }
+
+    function setTheme() {
+      document.documentElement.setAttribute("data-theme", st.theme);
+      document.getElementById("setTheme").value = st.theme;
+      document.getElementById("themeIco").innerHTML = st.theme === "dark"
+        ? '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>'
+        : '<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>';
+    }
+
+    function delta24h(pid, monthFilter) {
+      const cutoff = Date.now() - 86400000;
+      return cache
+        .filter(l => l.pid === pid && l.ts >= cutoff && (!monthFilter || l.month === monthFilter))
+        .reduce((a, b) => a + Number(b.delta || 0), 0);
+    }
+
+    function renderRank() {
+      const monthly = document.getElementById("tabMes").classList.contains("active");
+      document.getElementById("mPickWrap").classList.toggle("hidden", !monthly);
+      const sel = document.getElementById("mPick");
+      const ms = months();
+      const prev = sel.value || st.month;
+      sel.innerHTML = ms.map(m => `<option value="${m}">${mLabel(m)}</option>`).join("");
+      sel.value = ms.includes(prev) ? prev : st.month;
+
+      const rows = monthly ? mRank(sel.value) : tRank();
+      const miniCup = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true" style="width:13px; height:13px; color:var(--blue); flex-shrink:0;"><path d="M8 21h8M12 16v5M7 4h10v5a5 5 0 0 1-10 0V4z"/></svg>';
+
+      document.getElementById("rankList").innerHTML = rows.map((r, i) => {
+        const first = i === 0;
+        const last = rows.length > 1 && i === rows.length - 1;
+        const cls = [
+          "row-card",
+          first ? "first" : "",
+          last ? "last" : ""
+        ].filter(Boolean).join(" ");
+
+        const lastTag = last ? '<span class="tag last">Ultimo</span>' : "";
+        const d24 = delta24h(r.p.id, monthly ? sel.value : null);
+        const arrowHtml = d24 > 0
+          ? `<span style="color:var(--blue); font-weight:900; font-size:0.88rem; line-height:1;" aria-label="Punti guadagnati nelle ultime 24 ore">↑</span>`
+          : (d24 < 0
+            ? `<span style="color:var(--red); font-weight:900; font-size:0.88rem; line-height:1;" aria-label="Punti persi nelle ultime 24 ore">↓</span>`
+            : "");
+
+        return `
+          <div class="${cls}" data-pid="${r.p.id}" onclick="openPr('${r.p.id}')">
+            <div class="row-l">
+              <div class="rank-num" style="display:flex; align-items:center; justify-content:center; gap:2px;">${r.pos}${first ? miniCup : ""}</div>
+              <div class="av" style="${avBg(r.p)} color:#fff;">${face(r.p)}</div>
+              <div style="min-width:0;">
+                <div class="name-wrap"><span class="p-name">${esc(r.p.name)}</span>${lastTag}</div>
+              </div>
+            </div>
+            <div class="pts-wrap-r">
+              ${arrowHtml}
+              <div class="pts-r"><div class="pts-n">${r.pts}</div></div>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      const f1 = tRank()[0];
+      const f2 = mRank(sel.value)[0];
+      document.getElementById("hdrMonth").textContent = mLabel(st.month);
+      document.getElementById("banner").innerHTML = `
+        <div><b>Totale:</b> ${f1 ? `${esc(f1.p.name)} (${f1.pts})` : "-"}</div>
+        <div><b>${mLabel(sel.value)}:</b> ${f2 ? `${esc(f2.p.name)} (${f2.pts})` : "-"}</div>
+      `;
+    }
+
+    function openPr(pid) {
+      document.getElementById("prSel").value = pid;
+      go("v-profilo");
+      renderPr();
+    }
+
+    function renderPts() {
+      const pSel = document.getElementById("pPlayer");
+      const keepP = pSel.value, keepR = document.getElementById("pRule").value, keepV = document.getElementById("pVarVal").value;
+      pSel.innerHTML = st.players.map(p => `<option value="${p.id}">${esc(p.name)}</option>`).join("");
+      if (!document.getElementById("pMonth").value) document.getElementById("pMonth").value = st.month;
+
+      const rSel = document.getElementById("pRule");
+      rSel.innerHTML = st.rules.map(r => {
+        const mult = wheelMultiplier(r.title);
+        const xTag = mult > 1 ? " · x2 RUOTA" : "";
+        const d = r.mode === "fixed" ? `${r.fixed > 0 ? "+" : ""}${r.fixed}` : `${r.min}..${r.max}`;
+        return `<option value="${r.id}">${esc(r.title)} (${d}${xTag})</option>`;
+      }).join("");
+      if (getP(keepP)) pSel.value = keepP;
+      const same = st.rules.some(r => r.id === keepR);
+      if (same) rSel.value = keepR;
+      syncVar();
+      if (same && keepV !== "") document.getElementById("pVarVal").value = keepV;
+
+      document.getElementById("permErr").classList.toggle("hidden", canPts());
+      document.getElementById("pSubmit").disabled = !canPts();
+
+      document.getElementById("fastRow").innerHTML = st.rules.filter(r => r.mode === "fixed").map(r => {
+        const cls = r.type === "bonus" ? "btn-b" : "btn-r";
+        return `<button type="button" class="btn ${cls} btn-xs" ${!canPts() ? "disabled" : ""} onclick="fastAdd('${r.id}')">${esc(r.title)} ${r.fixed > 0 ? "+" : ""}${r.fixed}</button>`;
+      }).join("");
+      updatePtsPreview();
+    }
+
+    function updatePtsPreview() {
+      const box = document.getElementById("ptsLivePreview");
+      if (!box) return;
+      const p = getP(document.getElementById("pPlayer").value);
+      const r = st.rules.find(x => x.id === document.getElementById("pRule").value);
+      const m = document.getElementById("pMonth").value || st.month;
+      if (!p || !r) {
+        box.className = "live-preview own";
+        box.innerHTML = `<span class="muted">Seleziona giocatore e regola per l'anteprima</span>`;
+        return;
+      }
+      const baseDelta = r.mode === "fixed" ? Number(r.fixed) : Number(document.getElementById("pVarVal").value || 0);
+      const mult = wheelMultiplier(r.title);
+      const delta = baseDelta * mult;
+      const sign = delta > 0 ? `+${delta}` : `${delta}`;
+      const wheelTag = mult > 1 ? ` <span class="pill-val pos">x2 Ruota</span>` : "";
+      box.className = "live-preview own " + (delta >= 0 ? "is-pos" : "is-neg");
+      box.innerHTML = `
+        <div><b>Anteprima:</b> ${sign} pt a <b>${esc(p.name)}</b> (${esc(r.title)})${wheelTag}</div>
+        <span class="pill-val ${delta >= 0 ? "pos" : "neg"}">${mLabel(m)}</span>
+      `;
+    }
+
+    function syncVar() {
+      const r = st.rules.find(x => x.id === document.getElementById("pRule").value);
+      const wrap = document.getElementById("pVarWrap");
+      if (!r || r.mode === "fixed") { wrap.classList.add("hidden"); return; }
+      wrap.classList.remove("hidden");
+      document.getElementById("pVarLbl").textContent = `${r.min} .. ${r.max}`;
+      const inp = document.getElementById("pVarVal");
+      inp.min = r.min; inp.max = r.max;
+      inp.value = Math.round((Number(r.min) + Number(r.max)) / 2);
+    }
+
+    function triggerPulse(pid, delta) {
+      const fxCls = Number(delta) >= 0 ? "fx-bonus" : "fx-malus";
+      const row = document.querySelector(`.row-card[data-pid="${pid}"]`);
+      if (row) {
+        row.classList.remove("fx-bonus", "fx-malus");
+        void row.offsetWidth;
+        row.classList.add(fxCls);
+        setTimeout(() => row.classList.remove(fxCls), 900);
+      }
+      const prCard = document.getElementById("prAccentCard");
+      if (prCard && document.getElementById("prSel").value === pid) {
+        prCard.classList.remove("fx-bonus", "fx-malus");
+        void prCard.offsetWidth;
+        prCard.classList.add(fxCls);
+        setTimeout(() => prCard.classList.remove(fxCls), 900);
+      }
+    }
+
+    function addLog(pid, title, delta, m, note) {
+      if (!getP(pid)) return;
+      const mult = wheelMultiplier(title);
+      const finalDelta = Number(delta) * mult;
+      const finalTitle = mult > 1 ? `${title} (x2 Ruota)` : title;
+      st.logs.unshift({
+        id: "l_" + Date.now() + "_" + Math.random().toString(36).slice(2, 5),
+        pid, title: finalTitle, delta: finalDelta, month: m || st.month, note: note || "", ts: Date.now()
+      });
+      save(); renderAll(); triggerPulse(pid, finalDelta); pop(`${finalDelta >= 0 ? "+" : ""}${finalDelta}`);
+    }
+
+    function fastAdd(rid) {
+      if (!canPts()) return;
+      const r = st.rules.find(x => x.id === rid);
+      const pid = document.getElementById("pPlayer").value || st.players[0]?.id;
+      const m = document.getElementById("pMonth").value || st.month;
+      if (r && pid) addLog(pid, r.title, r.fixed, m, "");
+    }
+
+    function renderRules() {
+      const q = (document.getElementById("ruleSearch")?.value || "").trim().toLowerCase();
+      const size = (r) => r.mode === "fixed" ? Math.abs(r.fixed) : Math.max(Math.abs(r.min), Math.abs(r.max));
+      const col = (t) => {
+        const items = st.rules.filter(r => {
+          if (r.type !== t) return false;
+          if (!q) return true;
+          const vStr = r.mode === "fixed" ? `${r.fixed > 0 ? "+" : ""}${r.fixed}` : `${r.min}..${r.max}`;
+          return r.title.toLowerCase().includes(q) || vStr.toLowerCase().includes(q) || r.mode.toLowerCase().includes(q);
+        }).sort((a, b) => size(a) - size(b));
+        if (!items.length) return `<div class="muted" style="margin-top:8px;">Nessuna regola trovata</div>`;
+        return items.map(r => {
+          const v = r.mode === "fixed" ? `${r.fixed > 0 ? "+" : ""}${r.fixed}` : `${r.min}..${r.max}`;
+          const mult = wheelMultiplier(r.title);
+          return `
+            <div class="mini-row">
+              <span><b>${esc(r.title)}</b>${mult > 1 ? ' <span class="pill-val pos">x2</span>' : ""}</span>
+              <div style="display:flex; align-items:center; gap:5px;">
+                <span class="pill-val ${t === "bonus" ? "pos" : "neg"}">${v}</span>
+                <button type="button" class="btn btn-s btn-xs own" onclick="rmRule('${r.id}')">✕</button>
+              </div>
+            </div>
+          `;
+        }).join("");
+      };
+      document.getElementById("bonusCol").innerHTML = col("bonus");
+      document.getElementById("malusCol").innerHTML = col("malus");
+    }
+
+    let wheelAnimDone = false;
+    function wheelAngleFor(id) {
+      if (!id) return 0;
+      let h = 0;
+      for (let i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) % 360;
+      return h;
+    }
+
+    function playWheelAnimation(bId, mId, onEnd) {
+      const bDisc = document.getElementById("wheelBonusDisc");
+      const mDisc = document.getElementById("wheelMalusDisc");
+      const bBox = document.getElementById("wheelBonusBox");
+      const mBox = document.getElementById("wheelMalusBox");
+      if (!bDisc || !mDisc) { if (onEnd) onEnd(); return; }
+
+      const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const bDeg = 1440 + wheelAngleFor(bId);
+      const mDeg = 1800 + wheelAngleFor(mId);
+
+      if (reduced) {
+        bDisc.style.transform = `rotate(${bDeg % 360}deg)`;
+        mDisc.style.transform = `rotate(${mDeg % 360}deg)`;
+        if (onEnd) onEnd();
+        return;
+      }
+
+      bBox.innerHTML = `<div class="muted" style="font-weight:800;">Estrazione in corso…</div>`;
+      mBox.innerHTML = `<div class="muted" style="font-weight:800;">Estrazione in corso…</div>`;
+      bDisc.style.transition = "none";
+      mDisc.style.transition = "none";
+      bDisc.style.transform = "rotate(0deg)";
+      mDisc.style.transform = "rotate(0deg)";
+      void bDisc.offsetWidth;
+      bDisc.style.transition = "transform 2.4s cubic-bezier(0.16, 0.88, 0.24, 1)";
+      mDisc.style.transition = "transform 2.7s cubic-bezier(0.16, 0.88, 0.24, 1)";
+      bDisc.style.transform = `rotate(${bDeg}deg)`;
+      mDisc.style.transform = `rotate(${mDeg}deg)`;
+      setTimeout(() => { if (onEnd) onEnd(); }, 2720);
+    }
+
+    function fillWheelResult(aw) {
+      const bBox = document.getElementById("wheelBonusBox");
+      const mBox = document.getElementById("wheelMalusBox");
+      if (!bBox || !mBox) return;
+      if (aw.bRule) {
+        const val = aw.bRule.mode === "fixed" ? `${aw.bRule.fixed > 0 ? "+" : ""}${aw.bRule.fixed}` : `${aw.bRule.min}..${aw.bRule.max}`;
+        bBox.innerHTML = `<div style="font-weight:900; font-size:0.98rem; color:var(--blue);">${esc(aw.bRule.title)}</div><span class="pill-val pos">${val} · Vale doppio (x2)</span>`;
+      } else {
+        bBox.innerHTML = `<div class="muted">Non ancora estratto per ${aw.weekKey}</div>`;
+      }
+      if (aw.mRule) {
+        const val = aw.mRule.mode === "fixed" ? `${aw.mRule.fixed > 0 ? "+" : ""}${aw.mRule.fixed}` : `${aw.mRule.min}..${aw.mRule.max}`;
+        mBox.innerHTML = `<div style="font-weight:900; font-size:0.98rem; color:var(--red);">${esc(aw.mRule.title)}</div><span class="pill-val neg">${val} · Vale doppio (x2)</span>`;
+      } else {
+        mBox.innerHTML = `<div class="muted">Non ancora estratto per ${aw.weekKey}</div>`;
+      }
+    }
+
+    function renderWheel() {
+      const badge = document.getElementById("wheelWeekBadge");
+      const bDisc = document.getElementById("wheelBonusDisc");
+      const mDisc = document.getElementById("wheelMalusDisc");
+      const info = document.getElementById("wheelSpinInfo");
+      if (!badge || !bDisc || !mDisc) return;
+
+      const aw = activeWheel();
+      badge.textContent = aw.weekKey;
+      bDisc.style.transform = `rotate(${wheelAngleFor(aw.bRule?.id)}deg)`;
+      mDisc.style.transform = `rotate(${wheelAngleFor(aw.mRule?.id)}deg)`;
+      fillWheelResult(aw);
+
+      info.textContent = aw.spunAt
+        ? `Estratto il ${dtLabel(aw.spunAt)} per la settimana ${aw.weekKey}`
+        : `Estrazione casuale valida per la settimana ${aw.weekKey}`;
+    }
+
+    function rmRule(id) {
+      if (!canPts()) return;
+      st.rules = st.rules.filter(r => r.id !== id);
+      save(); renderAll();
+    }
+
+    function renderBets() {
+      st.sLastBets = st.sLastBets || {};
+      st.mLastBets = st.mLastBets || {};
+
+      const who = document.getElementById("bActor");
+      const cur = who.value || st.me || st.players[0]?.id;
+      who.innerHTML = st.players.map(p => `<option value="${p.id}">${esc(p.name)}</option>`).join("");
+      if (cur && getP(cur)) who.value = cur;
+
+      const mSel = document.getElementById("bMonth");
+      const ms = months();
+      const curMVal = mSel.value || st.month;
+      mSel.innerHTML = ms.map(m => `<option value="${m}">${mLabel(m)}</option>`).join("");
+      mSel.value = ms.includes(curMVal) ? curMVal : st.month;
+
+      const opts = st.players.map(p => `<option value="${p.id}">${esc(p.name)}</option>`).join("");
+      document.getElementById("sTarget").innerHTML = opts;
+      document.getElementById("mTarget").innerHTML = opts;
+      document.getElementById("sLastTarget").innerHTML = opts;
+      document.getElementById("mLastTarget").innerHTML = opts;
+
+      const wid = who.value, mVal = mSel.value;
+      const sb = st.sBets[wid];
+      document.getElementById("sInfo").textContent = sb ? `→ ${getP(sb)?.name || ""}` : "";
+      document.getElementById("sBox").classList.toggle("hidden", Boolean(sb));
+
+      const mb = (st.mBets[mVal] || {})[wid];
+      document.getElementById("mInfo").textContent = mb ? `→ ${getP(mb)?.name || ""}` : "";
+      document.getElementById("mBox").classList.toggle("hidden", Boolean(mb));
+
+      const slb = st.sLastBets[wid];
+      document.getElementById("sLastInfo").textContent = slb ? `→ ${getP(slb)?.name || ""}` : "";
+      document.getElementById("sLastBox").classList.toggle("hidden", Boolean(slb));
+
+      const mlb = (st.mLastBets[mVal] || {})[wid];
+      document.getElementById("mLastInfo").textContent = mlb ? `→ ${getP(mlb)?.name || ""}` : "";
+      document.getElementById("mLastBox").classList.toggle("hidden", Boolean(mlb));
+
+      document.getElementById("betsRecap").innerHTML = st.players.map(p => {
+        const a = getP(st.sBets[p.id])?.name || "-";
+        const b = getP((st.mBets[mVal] || {})[p.id])?.name || "-";
+        const al = getP(st.sLastBets[p.id])?.name || "-";
+        const bl = getP((st.mLastBets[mVal] || {})[p.id])?.name || "-";
+        return `<div class="mini-row"><b>${esc(p.name)}</b><span class="muted" style="text-align:right;">1° Tot: ${esc(a)} · 1° Mese: ${esc(b)}<br/>Ultimo Tot: ${esc(al)} · Ultimo Mese: ${esc(bl)}</span></div>`;
+      }).join("");
+    }
+
+    function renderWin() {
+      const l = tRank()[0];
+      document.getElementById("overallLead").innerHTML = l
+        ? `<div style="display:flex; align-items:center; justify-content:space-between; gap:8px;"><b>${esc(l.p.name)}</b><span class="pill-val pos">${l.pts} pt</span></div>`
+        : "";
+
+      const hist = st.leadHistory || [];
+      document.getElementById("leadTimeline").innerHTML = hist.length
+        ? hist.map((h, idx) => {
+          const isOverTake = idx < hist.length - 1;
+          return `<div class="mini-row">
+            <div>
+              <b>${esc(h.name)}</b>
+              <span class="muted"> · ${h.fromLabel} → ${h.toLabel}</span>
+            </div>
+            <span class="pill-val ${idx === 0 ? "pos" : "neg"}">${idx === 0 ? "In vetta" : (isOverTake ? "Sorpassato" : "Tappa")}</span>
+          </div>`;
+        }).join("")
+        : `<div class="muted">Nessun movimento registrato per la vetta</div>`;
+
+      if (!document.getElementById("closeM").value) document.getElementById("closeM").value = st.month;
+      document.getElementById("winList").innerHTML = st.winners.map(w =>
+        `<div class="mini-row"><span><b>${mLabel(w.month)}</b> · ${esc(w.name)}</span><span class="pill-val pos">${w.pts}</span></div>`
+      ).join("");
+    }
+
+    function extraStats(pid) {
+      const list = cache.filter(l => l.pid === pid);
+      const sInfo = streakInfo(pid);
+      const streak = sInfo.days;
+      const sign = (n) => `${n > 0 ? "+" : ""}${n}`;
+      const color = (n) => n > 0 ? "var(--blue)" : (n < 0 ? "var(--red)" : "var(--txt-3)");
+
+      const groups = (items) => Object.values(items.reduce((acc, l) => {
+        const g = acc[l.title] = acc[l.title] || { title: l.title, n: 0, tot: 0 };
+        g.n++; g.tot += Number(l.delta); return acc;
+      }, Object.create(null)));
+      const extra = ["Bonus mese", "Bonus stagione"];
+      // Preferito in base al numero di volte ricevuto (a parità di conteggio, vince il totale punti maggiore/minore)
+      const favB = groups(list.filter(l => l.delta > 0 && !l.auto && !extra.includes(l.title))).sort((a, b) => b.n - a.n || b.tot - a.tot)[0];
+      const favM = groups(list.filter(l => l.delta < 0)).sort((a, b) => b.n - a.n || a.tot - b.tot)[0];
+
+      const perDay = list.reduce((acc, l) => { const k = dayNum(l.ts); acc[k] = (acc[k] || 0) + Number(l.delta); return acc; }, {});
+      const days = Object.entries(perDay).map(([k, v]) => ({ k: Number(k), v }));
+      const best = [...days].sort((a, b) => b.v - a.v || b.k - a.k)[0];
+      const worst = [...days].sort((a, b) => a.v - b.v || b.k - a.k)[0];
+
+      const today = dayNum(Date.now());
+      const week = Array.from({ length: 7 }, (_, i) => ({ k: today - 6 + i, v: perDay[today - 6 + i] || 0 }));
+      const net = week.reduce((a, d) => a + d.v, 0);
+      const trend = net > 0 ? ["↗", "In salita"] : (net < 0 ? ["↘", "In discesa"] : ["→", "Stabile"]);
+      const max = Math.max(1, ...week.map(d => Math.abs(d.v)));
+      const bars = week.map((d, i) => {
+        const h = d.v ? Math.max(3, Math.abs(d.v) / max * 30) : 1;
+        const x = 8 + i * 44;
+        const dayLbl = shortDay(numDate(d.k));
+        const wkLbl = numDate(d.k).toLocaleDateString("it-IT", { weekday: "short" });
+        const tipTxt = `${wkLbl} ${dayLbl}: ${sign(d.v)} pt`;
+        return `<g class="interactive-pt" tabindex="0" onpointerenter="setChartTip('weekChartTip', '${esc(tipTxt)}')" onclick="setChartTip('weekChartTip', '${esc(tipTxt)}')">
+          <rect x="${x}" y="8" width="28" height="74" rx="5" fill="transparent"/>
+          <rect x="${x}" y="${d.v >= 0 ? 40 - h : 40}" width="28" height="${h}" rx="3" fill="${color(d.v)}"/>
+          <text x="${x + 14}" y="${d.v >= 0 ? 37 - h : 49 + h}" text-anchor="middle" font-size="9" fill="var(--txt-2)">${d.v ? sign(d.v) : ""}</text>
+          <text x="${x + 14}" y="94" text-anchor="middle" font-size="9" fill="var(--txt-3)">${wkLbl}</text>
+        </g>`;
+      }).join("");
+
+      const card = (label, value, sub, col) => `<div class="stat"><div class="l">${label}</div><div class="v" style="color:${col || "var(--txt)"}; overflow-wrap:anywhere;">${value}</div><div class="muted">${sub}</div></div>`;
+      const head = (t) => `<span style="font-size:0.74rem; font-weight:800; color:var(--txt-2);">${t}</span>`;
+
+      return `
+        <div class="panel b" style="margin-top:10px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+            ${head("Striscia attuale senza malus")}
+            <span class="pill-val pos">+${STREAK_PTS} ogni ${STREAK_DAYS} giorni</span>
+          </div>
+          <div style="font-size:1.4rem; font-weight:900; color:var(--blue); margin-top:4px;">${streak} ${streak === 1 ? "giorno" : "giorni"}</div>
+          <div class="muted">${sInfo.malusToday ? "Malus ricevuto oggi: serie azzerata · Prossimo bonus tra " + STREAK_DAYS + " giorni puliti" : "Fiamma di oggi accesa · Prossimo bonus tra " + (STREAK_DAYS - (streak % STREAK_DAYS)) + " giorni puliti"}</div>
+          ${renderStreakFires(sInfo)}
+        </div>
+        <div class="stats">
+          ${card("Bonus preferito", favB ? esc(favB.title) : "-", favB ? `${favB.n} ${favB.n === 1 ? "volta" : "volte"} · +${favB.tot} pt` : "-", "var(--blue)")}
+          ${card("Malus preferito", favM ? esc(favM.title) : "-", favM ? `${favM.n} ${favM.n === 1 ? "volta" : "volte"} · ${favM.tot} pt` : "-", "var(--red)")}
+          ${card("Giornata migliore", best ? sign(best.v) : "-", best ? shortDay(numDate(best.k)) : "-", best && color(best.v))}
+          ${card("Giornata peggiore", worst ? sign(worst.v) : "-", worst ? shortDay(numDate(worst.k)) : "-", worst && color(worst.v))}
+        </div>
+        <div class="panel" style="margin-top:10px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+            ${head("Trend ultimi 7 giorni")}
+            <b style="color:${color(net)};">${trend[0]} ${trend[1]} (${sign(net)})</b>
+          </div>
+          <svg viewBox="0 0 312 98" style="width:100%; height:auto; display:block; overflow:visible; margin-top:6px;">
+            <line x1="0" y1="40" x2="312" y2="40" stroke="var(--border)"/>${bars}
+          </svg>
+          <div id="weekChartTip" class="chart-tip"><span>Tocca o passa su una colonna per i dettagli</span><span>7 gg</span></div>
+        </div>
+        <div class="panel" style="margin-top:10px;">
+          ${head("Ultime 5 mosse")}
+          ${list.slice(0, 5).map(l => `<div class="mini-row"><div><b>${esc(l.title)}</b><div class="muted">${l.auto ? shortDay(l.ts) + " · automatico" : dtLabel(l.ts)}</div></div><b style="color:${color(l.delta)};">${sign(Number(l.delta))}</b></div>`).join("") || '<div class="muted" style="margin-top:6px;">-</div>'}
+        </div>`;
+    }
+
+
+    function renderPrBetsGrid(pid) {
+      const mVal = st.month || curM();
+      const totRows = tRank();
+      const monRows = mRank(mVal);
+      const totFirst = totRows[0]?.p.id || null;
+      const totLast = totRows.length > 1 ? totRows[totRows.length - 1].p.id : null;
+      const monFirst = monRows[0]?.p.id || null;
+      const monLast = monRows.length > 1 ? monRows[monRows.length - 1].p.id : null;
+
+      const items = [
+        { lbl: "1° Totale", target: (st.sBets || {})[pid], actual: totFirst },
+        { lbl: "Ultimo Totale", target: (st.sLastBets || {})[pid], actual: totLast },
+        { lbl: "1° del Mese", target: ((st.mBets || {})[mVal] || {})[pid], actual: monFirst },
+        { lbl: "Ultimo del Mese", target: ((st.mLastBets || {})[mVal] || {})[pid], actual: monLast }
+      ];
+
+      const cards = items.map(it => {
+        const pl = it.target ? getP(it.target) : null;
+        const cls = !pl ? "" : (it.actual && it.target === it.actual ? "hit" : "miss");
+        return `<div class="pr-bet-box ${cls}">
+          <span class="pr-bet-lbl">${it.lbl}</span>
+          <span class="pr-bet-val">${pl ? esc(pl.name) : "—"}</span>
+        </div>`;
+      }).join("");
+
+      return `
+        <div class="panel" style="margin-top:10px;">
+          <span style="font-size:0.74rem; font-weight:800; color:var(--txt-2);">Scommesse attuali</span>
+          <div class="pr-bets-grid">${cards}</div>
         </div>
       `;
-    }).join("");
-  }
+    }
 
-  function renderAll() {
-    populateSelects();
-    renderStandings();
-    renderHistory();
-    renderRules();
-    renderWheelSection();
-    renderBets();
-    renderWinners();
-    renderProfile();
-  }
+    function renderPr() {
+      const sel = document.getElementById("prSel");
+      const cur = sel.value || st.me || st.players[0]?.id;
+      sel.innerHTML = st.players.map(p => `<option value="${p.id}">${esc(p.name)}</option>`).join("");
+      if (cur && getP(cur)) sel.value = cur;
 
-  renderAll();
-</script>
+      const p = getP(sel.value);
+      if (!p) { document.getElementById("prBody").innerHTML = '<div class="muted">Nessun profilo</div>'; return; }
+      const r = tRank().find(x => x.p.id === p.id) || { pts: 0, bonus: 0, malus: 0, pos: "-" };
+      const list = cache.filter(l => l.pid === p.id);
+      let avg = "0.0";
+      if (list.length) {
+        const ts = list.map(x => x.ts);
+        const d = Math.max(1, (Math.max(...ts, Date.now()) - Math.min(...ts)) / 86400000);
+        avg = (r.pts / d).toFixed(1);
+      }
+      const mPos = months().map(m => mRank(m).find(x => x.p.id === p.id)?.pos).filter(Boolean);
+      const best = mPos.length ? Math.min(...mPos) : r.pos;
+      const worst = mPos.length ? Math.max(...mPos) : r.pos;
+      const won = st.winners.filter(w => w.pid === p.id).map(w => mLabel(w.month));
+
+      const accent = hex(p.c1, "#2563eb");
+      const prCard = document.getElementById("prAccentCard");
+      if (prCard) {
+        prCard.style.borderTop = `3px solid ${accent}`;
+        prCard.style.background = `linear-gradient(160deg, ${accent}14, var(--glass) 42%)`;
+      }
+      document.getElementById("prBody").innerHTML = `
+        <div style="display:flex; align-items:flex-start; justify-content:space-between; gap:10px; flex-wrap:wrap;">
+          <div style="display:flex; align-items:center; gap:14px; min-width:0; flex:1;">
+            <div class="av" style="width:104px; height:104px; font-size:40px; ${avBg(p)} color:#fff;">${face(p)}</div>
+            <div style="min-width:0;">
+              <div style="font-weight:900; font-size:1.15rem; overflow-wrap:anywhere;">${esc(p.name)}</div>
+              <div style="font-weight:900; font-size:1.7rem; color:var(--blue); line-height:1.2;">${r.pts} <span style="font-size:0.85rem;">punti</span></div>
+              <div style="display:flex; align-items:center; gap:6px; font-weight:800;">
+                ${r.pos}° posto
+                ${r.pos === 1 ? '<svg class="ico" role="img" aria-label="Primo in classifica" viewBox="0 0 24 24" style="width:20px; height:20px; color:var(--blue);"><path d="M8 21h8M12 15v6M7 4h10v6a5 5 0 0 1-10 0V4zM7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3"/></svg>' : ""}
+              </div>
+              ${won.length ? `<div style="display:flex; flex-wrap:wrap; gap:4px; margin-top:4px; align-items:center;"><span class="muted">Mesi vinti:</span>${won.map(wn => `<span class="pill-val pos">${esc(wn)}</span>`).join("")}</div>` : ""}
+            </div>
+          </div>
+          <button type="button" class="btn btn-s btn-xs own" onclick="st.me='${p.id}'; save(); pop('Attivo');">Profilo attivo</button>
+        </div>
+        <div class="stats">
+          <div class="stat"><div class="l">Bonus</div><div class="v" style="color:var(--blue);">+${r.bonus}</div></div>
+          <div class="stat"><div class="l">Malus</div><div class="v" style="color:var(--red);">-${r.malus}</div></div>
+          <div class="stat"><div class="l">Media/giorno</div><div class="v">${avg}</div></div>
+          <div class="stat"><div class="l">Min/Max pos</div><div class="v">${best}°/${worst}°</div></div>
+        </div>
+        ${extraStats(p.id)}
+        <div class="panel" style="margin-top:10px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px; flex-wrap:wrap;">
+            <span style="font-size:0.74rem; font-weight:800; color:var(--txt-2);">Distacco dal 1° posto</span>
+            <span id="gapBadge" class="pill-val"></span>
+          </div>
+          <div id="gapChartWrap" style="width:100%;"></div>
+        </div>
+        ${renderPrBetsGrid(p.id)}
+        <div class="own" style="margin-top:10px; display:flex; flex-wrap:wrap; gap:6px; justify-content:flex-end;">
+          <button type="button" class="btn btn-b btn-xs" onclick="pickPhoto('${esc(p.id)}')">${hasPhoto(p) ? "Cambia foto" : "Carica foto"}</button>
+          ${hasPhoto(p) ? `<button type="button" class="btn btn-s btn-xs" onclick="rmPhoto('${esc(p.id)}')">Togli foto</button>` : ""}
+          <button type="button" class="btn btn-r btn-xs" onclick="rmPlayer('${esc(p.id)}', this)">Elimina profilo</button>
+        </div>
+      `;
+      renderGapChart(p.id);
+    }
+
+    function setChartTip(elId, txt) {
+      const el = document.getElementById(elId);
+      if (!el) return;
+      el.innerHTML = `<span>${txt}</span><span>Dettaglio</span>`;
+    }
+
+    function renderGapChart(pid) {
+      const badge = document.getElementById("gapBadge");
+      const wrap = document.getElementById("gapChartWrap");
+      if (!badge || !wrap) return;
+
+      const sortedLogs = [...cache].sort((a, b) => a.ts - b.ts);
+      const totals = {};
+      st.players.forEach(pl => { totals[pl.id] = 0; });
+
+      const points = [{ label: "Inizio", gap: 0, leader: 0, me: 0 }];
+      sortedLogs.forEach(l => {
+        totals[l.pid] = (totals[l.pid] || 0) + Number(l.delta || 0);
+        const leader = Math.max(...Object.values(totals));
+        const me = totals[pid] || 0;
+        const gap = Math.max(0, leader - me);
+        points.push({ label: dtLabel(l.ts), gap, leader, me });
+      });
+
+      const last = points[points.length - 1];
+      const pct = last.leader > 0 ? Math.max(0, Math.round((last.me / last.leader) * 100)) : (last.gap === 0 ? 100 : 0);
+      if (last.gap === 0) {
+        badge.className = "pill-val pos";
+        badge.textContent = "0 pt · 1° posto";
+      } else {
+        badge.className = "pill-val neg";
+        badge.textContent = `-${last.gap} pt dal 1° · ${pct}%`;
+      }
+
+      const W = 320, H = 96, padL = 24, padR = 10, padT = 10, padB = 18;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+      const maxGap = Math.max(1, ...points.map(pt => pt.gap));
+      const xStep = points.length > 1 ? plotW / (points.length - 1) : plotW;
+
+      const coords = points.map((pt, i) => {
+        const x = padL + i * xStep;
+        const y = padT + (pt.gap / maxGap) * plotH;
+        return { x, y, gap: pt.gap, label: pt.label };
+      });
+
+      const linePath = coords.map((c, i) => `${i === 0 ? "M" : "L"}${c.x.toFixed(1)},${c.y.toFixed(1)}`).join(" ");
+      const areaPath = `${linePath} L${coords[coords.length - 1].x.toFixed(1)},${padT} L${coords[0].x.toFixed(1)},${padT} Z`;
+      const strokeCol = last.gap === 0 ? "var(--blue)" : "var(--red)";
+      const fillCol = last.gap === 0 ? "var(--blue-bg)" : "var(--red-bg)";
+      const lastC = coords[coords.length - 1];
+
+      const dots = coords.map((c, idx) => {
+        const tip = `${esc(c.label)}: distacco ${c.gap === 0 ? "0 pt (in testa)" : "-" + c.gap + " pt"}`;
+        return `<g class="interactive-pt" tabindex="0" onpointerenter="setChartTip('gapChartTip', '${tip}')" onclick="setChartTip('gapChartTip', '${tip}')">
+          <circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="8" fill="transparent" />
+          <circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="${idx === coords.length - 1 ? 3.8 : 2.4}" fill="${idx === coords.length - 1 ? strokeCol : "var(--glass-hi)"}" stroke="${strokeCol}" stroke-width="1.5" />
+        </g>`;
+      }).join("");
+
+      wrap.innerHTML = `
+        <svg viewBox="0 0 ${W} ${H}" style="width:100%; height:auto; display:block; overflow:visible;">
+          <line x1="${padL}" y1="${padT}" x2="${W - padR}" y2="${padT}" stroke="var(--border)" stroke-width="1" stroke-dasharray="3,3" />
+          <line x1="${padL}" y1="${padT + plotH}" x2="${W - padR}" y2="${padT + plotH}" stroke="var(--border)" stroke-width="1" />
+          <text x="${padL - 4}" y="${padT + 3}" text-anchor="end" font-size="8" fill="var(--txt-3)">0</text>
+          <text x="${padL - 4}" y="${padT + plotH + 3}" text-anchor="end" font-size="8" fill="var(--txt-3)">-${maxGap}</text>
+          <path d="${areaPath}" fill="${fillCol}" />
+          <path d="${linePath}" fill="none" stroke="${strokeCol}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+          ${dots}
+          <text x="${padL}" y="${H - 3}" font-size="8" fill="var(--txt-3)">Inizio</text>
+          <text x="${W - padR}" y="${H - 3}" text-anchor="end" font-size="8" fill="var(--txt-3)">Oggi</text>
+        </svg>
+        <div id="gapChartTip" class="chart-tip"><span>Tocca o passa su un punto del grafico</span><span>Distacco</span></div>
+      `;
+    }
+
+    function renderHist() {
+      const f = document.getElementById("hFilter");
+      const prev = f.value || "all";
+      f.innerHTML = '<option value="all">Tutti</option>' + st.players.map(p => `<option value="${p.id}">${esc(p.name)}</option>`).join("");
+      f.value = prev;
+
+      document.getElementById("hList").innerHTML = cache.filter(l => prev === "all" || l.pid === prev).map(l => {
+        const p = getP(l.pid);
+        const pos = Number(l.delta) >= 0;
+        return `
+          <div class="mini-row">
+            <div><b>${p ? esc(p.name) : ""}</b> · ${esc(l.title)}<div class="muted">${dtLabel(l.ts)}</div></div>
+            <div style="display:flex; align-items:center; gap:8px;">
+              <b style="color:${pos ? "var(--blue)" : "var(--red)"};">${pos ? "+" : ""}${l.delta}</b>
+              ${l.auto ? '<span class="muted">auto</span>' : `<button type="button" class="btn btn-s btn-xs own" aria-label="Togli questi punti" onclick="rmLog('${esc(l.id)}', this)">✕</button>`}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    // primo tocco: chiede conferma; secondo tocco: esegue
+    function sure(btn) {
+      if (btn.dataset.sure === "1") return true;
+      const label = btn.textContent;
+      btn.dataset.sure = "1"; btn.textContent = "Conferma?";
+      setTimeout(() => { btn.dataset.sure = ""; btn.textContent = label; }, 4000);
+      return false;
+    }
+
+    function rmLog(id, btn) {
+      if (!canPts() || !sure(btn)) return;
+      st.logs = st.logs.filter(l => l.id !== id);
+      save(); renderAll(); pop("Punti tolti");
+    }
+
+    function rmPlayer(pid, btn) {
+      if (!canPts() || !sure(btn)) return;
+      st.players = st.players.filter(p => p.id !== pid);
+      st.logs = st.logs.filter(l => l.pid !== pid);
+      const clean = (bets) => Object.fromEntries(Object.entries(bets || {}).filter(([who, t]) => who !== pid && t !== pid));
+      st.sBets = clean(st.sBets);
+      st.mBets = Object.fromEntries(Object.entries(st.mBets || {}).map(([m, b]) => [m, clean(b)]));
+      if (st.me === pid) st.me = st.players[0]?.id || "";
+      document.getElementById("hFilter").value = "all";
+      save(); renderAll(); pop("Profilo eliminato");
+    }
+
+    let photoFor = "";
+
+    function pickPhoto(pid) {
+      if (!canPts()) return;
+      photoFor = pid;
+      document.getElementById("filePhoto").click();
+    }
+
+    function rmPhoto(pid) {
+      const p = getP(pid);
+      if (!p || !canPts()) return;
+      delete p.photo;
+      save(); renderAll(); pop("Foto tolta");
+    }
+
+    // ritaglio: img spostata di (x, y) dal centro e ingrandita di zoom
+    const crop = { img: null, x: 0, y: 0, zoom: 1 };
+    const cv = document.getElementById("cropCanvas");
+
+    function drawCrop(target) {
+      const size = target.width;
+      const scale = size / Math.min(crop.img.width, crop.img.height) * crop.zoom;
+      const w = crop.img.width * scale, h = crop.img.height * scale;
+      // la foto copre sempre tutto il riquadro
+      const mx = (w / size - 1) / 2, my = (h / size - 1) / 2;
+      crop.x = Math.max(-mx, Math.min(mx, crop.x));
+      crop.y = Math.max(-my, Math.min(my, crop.y));
+      target.getContext("2d").drawImage(crop.img, (size - w) / 2 + crop.x * size, (size - h) / 2 + crop.y * size, w, h);
+    }
+
+    function closeCrop() { document.getElementById("crop").classList.add("hidden"); crop.img = null; }
+
+    document.getElementById("filePhoto").addEventListener("change", (e) => {
+      const file = e.target.files && e.target.files[0];
+      e.target.value = "";
+      if (!file) return;
+      const url = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = () => {
+        URL.revokeObjectURL(url);
+        Object.assign(crop, { img, x: 0, y: 0, zoom: 1 });
+        document.getElementById("cropZoom").value = 1;
+        document.getElementById("crop").classList.remove("hidden");
+        drawCrop(cv);
+      };
+      img.onerror = () => { URL.revokeObjectURL(url); pop("Immagine non leggibile"); };
+      img.src = url;
+    });
+
+    let drag = null;
+    cv.addEventListener("pointerdown", (e) => { drag = { x: e.clientX, y: e.clientY }; cv.setPointerCapture(e.pointerId); });
+    cv.addEventListener("pointermove", (e) => {
+      if (!drag || !crop.img) return;
+      crop.x += (e.clientX - drag.x) / cv.clientWidth;
+      crop.y += (e.clientY - drag.y) / cv.clientWidth;
+      drag = { x: e.clientX, y: e.clientY };
+      drawCrop(cv);
+    });
+    ["pointerup", "pointercancel"].forEach(n => cv.addEventListener(n, () => { drag = null; }));
+    document.getElementById("cropZoom").addEventListener("input", (e) => {
+      if (!crop.img) return;
+      const z = Number(e.target.value);
+      crop.x *= z / crop.zoom; crop.y *= z / crop.zoom; crop.zoom = z;
+      drawCrop(cv);
+    });
+    document.getElementById("cropCancel").addEventListener("click", closeCrop);
+    document.getElementById("cropSave").addEventListener("click", () => {
+      const p = getP(photoFor);
+      if (!p || !canPts() || !crop.img) return;
+      const out = document.createElement("canvas");
+      out.width = out.height = 240;
+      drawCrop(out);
+      const old = p.photo;
+      p.photo = out.toDataURL("image/jpeg", 0.8);
+      // il documento Firestore ha un limite di circa 1 MB
+      if (JSON.stringify(st.players).length > 800000) { p.photo = old; pop("Troppe foto salvate"); return; }
+      closeCrop(); save(); renderAll(); pop("Foto salvata");
+    });
+
+    function go(id) {
+      document.querySelectorAll(".sec").forEach(s => s.classList.add("hidden"));
+      document.getElementById(id).classList.remove("hidden");
+      document.querySelectorAll("nav.bar button").forEach(b => b.classList.toggle("active", b.dataset.s === id));
+      const tab = document.querySelector(`nav.bar button[data-s="${id}"]`);
+      document.getElementById("hdrIco").innerHTML = tab.innerHTML;
+      document.getElementById("hdrTitle").textContent = tab.getAttribute("aria-label");
+      if (id === "v-ruota") {
+        const aw = activeWheel();
+        if (aw.active && !wheelAnimDone) {
+          wheelAnimDone = true;
+          playWheelAnimation(aw.bRule?.id, aw.mRule?.id, () => fillWheelResult(activeWheel()));
+        }
+      }
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function renderAll() {
+      refreshLogs();
+      setTheme();
+      const chip = document.getElementById("roleChip");
+      chip.className = "role-pill " + st.role;
+      chip.textContent = owner ? "Admin" : "Sola lettura";
+      renderRank(); renderPts(); renderRules(); renderWheel(); renderBets(); renderWin(); renderPr(); renderHist();
+      document.body.classList.toggle("ro", !canPts());
+    }
+
+    document.querySelectorAll("nav.bar button").forEach(b => b.addEventListener("click", () => go(b.dataset.s)));
+    document.getElementById("tabTot").addEventListener("click", () => {
+      document.getElementById("tabTot").classList.add("active");
+      document.getElementById("tabMes").classList.remove("active");
+      renderRank();
+    });
+    document.getElementById("tabMes").addEventListener("click", () => {
+      document.getElementById("tabMes").classList.add("active");
+      document.getElementById("tabTot").classList.remove("active");
+      renderRank();
+    });
+    document.getElementById("mPick").addEventListener("change", renderRank);
+
+    document.getElementById("btnOpenCreate").addEventListener("click", () => document.getElementById("createCard").classList.toggle("hidden"));
+    document.getElementById("btnCloseCreate").addEventListener("click", () => document.getElementById("createCard").classList.add("hidden"));
+
+    document.getElementById("createForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const name = document.getElementById("cName").value.trim();
+      if (!name || !canPts()) return;
+      const id = "p_" + Date.now();
+      const palette = ["#2563eb", "#e11d48", "#1d4ed8", "#be123c"];
+      st.players.push({ id, name, mode: "solid", c1: palette[st.players.length % palette.length] });
+      st.me = id;
+      save(); e.target.reset();
+      document.getElementById("createCard").classList.add("hidden");
+      renderAll(); pop("Creato");
+    });
+
+    document.getElementById("pRule").addEventListener("change", () => { syncVar(); updatePtsPreview(); });
+    document.getElementById("pPlayer").addEventListener("change", updatePtsPreview);
+    document.getElementById("pMonth").addEventListener("change", updatePtsPreview);
+    document.getElementById("pVarVal").addEventListener("input", updatePtsPreview);
+    document.getElementById("ptsForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (!canPts()) return;
+      const pid = document.getElementById("pPlayer").value;
+      const m = document.getElementById("pMonth").value || st.month;
+      const r = st.rules.find(x => x.id === document.getElementById("pRule").value);
+      const note = document.getElementById("pNote").value.trim();
+      if (!pid || !r) return;
+      let v = r.fixed;
+      if (r.mode === "variable") {
+        v = Number(document.getElementById("pVarVal").value);
+        if (Number.isNaN(v) || v < Number(r.min) || v > Number(r.max)) { pop(`${r.min}..${r.max}`); return; }
+      }
+      addLog(pid, r.title, v, m, note);
+      document.getElementById("pNote").value = "";
+    });
+
+    document.getElementById("btnOpenRule").addEventListener("click", () => {
+      if (!canPts()) { pop("Solo Admin ed Editor"); return; }
+      document.getElementById("ruleForm").classList.toggle("hidden");
+    });
+    document.getElementById("btnCancelRule").addEventListener("click", () => document.getElementById("ruleForm").classList.add("hidden"));
+    document.getElementById("rMode").addEventListener("change", (e) => {
+      const v = e.target.value === "variable";
+      document.getElementById("rFixWrap").classList.toggle("hidden", v);
+      document.getElementById("rMinWrap").classList.toggle("hidden", !v);
+      document.getElementById("rMaxWrap").classList.toggle("hidden", !v);
+    });
+    document.getElementById("ruleForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (!canPts()) return;
+      const title = document.getElementById("rTitle").value.trim();
+      if (!title) return;
+      st.rules.push({
+        id: "r_" + Date.now(),
+        type: document.getElementById("rType").value,
+        title,
+        mode: document.getElementById("rMode").value,
+        fixed: Number(document.getElementById("rFix").value || 0),
+        min: Number(document.getElementById("rMin").value || 0),
+        max: Number(document.getElementById("rMax").value || 0)
+      });
+      save(); e.target.reset(); document.getElementById("ruleForm").classList.add("hidden"); renderAll();
+    });
+
+    document.getElementById("ruleSearch").addEventListener("input", renderRules);
+    document.getElementById("btnClearRuleSearch").addEventListener("click", () => {
+      document.getElementById("ruleSearch").value = "";
+      renderRules();
+    });
+
+    document.getElementById("btnSpinWheel").addEventListener("click", () => {
+      if (!canPts()) { pop("Solo Admin"); return; }
+      const bonuses = st.rules.filter(r => r.type === "bonus");
+      const maluses = st.rules.filter(r => r.type === "malus");
+      if (!bonuses.length || !maluses.length) { pop("Servono almeno 1 bonus e 1 malus"); return; }
+      const pickB = bonuses[Math.floor(Math.random() * bonuses.length)];
+      const pickM = maluses[Math.floor(Math.random() * maluses.length)];
+      const btn = document.getElementById("btnSpinWheel");
+      btn.disabled = true;
+      st.wheel = {
+        weekKey: currentWeekKey(),
+        bonusRuleId: pickB.id,
+        malusRuleId: pickM.id,
+        spunAt: Date.now()
+      };
+      wheelAnimDone = true;
+      playWheelAnimation(pickB.id, pickM.id, () => {
+        btn.disabled = false;
+        save(); renderAll(); pop("Ruote estratte (x2)");
+      });
+    });
+
+    document.getElementById("bActor").addEventListener("change", renderBets);
+    document.getElementById("bMonth").addEventListener("change", renderBets);
+    document.getElementById("sLock").addEventListener("click", () => {
+      const w = document.getElementById("bActor").value, t = document.getElementById("sTarget").value;
+      if (!canPts() || !w || !t || st.sBets[w]) return;
+      st.sBets[w] = t; save(); renderBets(); pop("Bloccata");
+    });
+    document.getElementById("mLock").addEventListener("click", () => {
+      const w = document.getElementById("bActor").value, m = document.getElementById("bMonth").value, t = document.getElementById("mTarget").value;
+      if (!canPts() || !w || !m || !t) return;
+      st.mBets[m] = st.mBets[m] || {};
+      if (st.mBets[m][w]) return;
+      st.mBets[m][w] = t; save(); renderBets(); pop("Bloccata");
+    });
+    document.getElementById("sLastLock").addEventListener("click", () => {
+      st.sLastBets = st.sLastBets || {};
+      const w = document.getElementById("bActor").value, t = document.getElementById("sLastTarget").value;
+      if (!canPts() || !w || !t || st.sLastBets[w]) return;
+      st.sLastBets[w] = t; save(); renderBets(); pop("Bloccata");
+    });
+    document.getElementById("mLastLock").addEventListener("click", () => {
+      st.mLastBets = st.mLastBets || {};
+      const w = document.getElementById("bActor").value, m = document.getElementById("bMonth").value, t = document.getElementById("mLastTarget").value;
+      if (!canPts() || !w || !m || !t) return;
+      st.mLastBets[m] = st.mLastBets[m] || {};
+      if (st.mLastBets[m][w]) return;
+      st.mLastBets[m][w] = t; save(); renderBets(); pop("Bloccata");
+    });
+
+    document.getElementById("btnCloseM").addEventListener("click", () => {
+      if (!isAdm()) { pop("Solo Admin"); return; }
+      const m = document.getElementById("closeM").value || st.month;
+      if (st.closedM.includes(m)) return;
+      const mRows = mRank(m);
+      const win = mRows[0];
+      const lastP = mRows.length > 1 ? mRows[mRows.length - 1] : null;
+      if (!win) return;
+      st.closedM.push(m);
+      st.winners.unshift({ month: m, pid: win.p.id, name: win.p.name, pts: win.pts });
+      Object.entries(st.mBets[m] || {}).forEach(([b, t]) => {
+        if (t === win.p.id) st.logs.unshift({ id: "bm_" + Date.now() + "_" + b, pid: b, title: "Bonus mese", delta: 1, month: m, note: "", ts: Date.now() });
+      });
+      if (lastP) {
+        Object.entries((st.mLastBets || {})[m] || {}).forEach(([b, t]) => {
+          if (t === lastP.p.id) st.logs.unshift({ id: "bml_" + Date.now() + "_" + b, pid: b, title: "Bonus ultimo posto mese", delta: 1, month: m, note: "", ts: Date.now() });
+        });
+      }
+      save(); renderAll(); pop(win.p.name);
+    });
+
+    document.getElementById("btnCloseS").addEventListener("click", () => {
+      if (!isAdm() || st.closedS) { pop(isAdm() ? "Già chiusa" : "Solo Admin"); return; }
+      const tRows = tRank();
+      const champ = tRows[0];
+      const lastP = tRows.length > 1 ? tRows[tRows.length - 1] : null;
+      if (!champ) return;
+      st.closedS = true;
+      st.champ = { id: champ.p.id, name: champ.p.name, pts: champ.pts };
+      Object.entries(st.sBets || {}).forEach(([b, t]) => {
+        if (t === champ.p.id) st.logs.unshift({ id: "bs_" + Date.now() + "_" + b, pid: b, title: "Bonus stagione", delta: 5, month: st.month, note: "", ts: Date.now() });
+      });
+      if (lastP) {
+        Object.entries(st.sLastBets || {}).forEach(([b, t]) => {
+          if (t === lastP.p.id) st.logs.unshift({ id: "bsl_" + Date.now() + "_" + b, pid: b, title: "Bonus ultimo posto totale", delta: 5, month: st.month, note: "", ts: Date.now() });
+        });
+      }
+      save(); renderAll(); pop(champ.p.name);
+    });
+
+    document.getElementById("prSel").addEventListener("change", renderPr);
+    document.getElementById("hFilter").addEventListener("change", renderHist);
+    document.getElementById("setTheme").addEventListener("change", (e) => { st.theme = e.target.value; save(); setTheme(); });
+    document.getElementById("themeBtn").addEventListener("click", () => { st.theme = st.theme === "dark" ? "light" : "dark"; save(); setTheme(); });
+    document.getElementById("btnReset").addEventListener("click", (e) => {
+      if (!canPts()) return;
+      const b = e.currentTarget;
+      if (b.dataset.sure !== "1") {
+        b.dataset.sure = "1"; b.textContent = "Tocca ancora per azzerare";
+        setTimeout(() => { b.dataset.sure = ""; b.textContent = "Reset"; }, 4000);
+        return;
+      }
+      b.dataset.sure = ""; b.textContent = "Reset";
+      st = { ...seed(), theme: st.theme, role: st.role }; save(); renderAll(); pop("Reset");
+    });
+
+    document.getElementById("btnExportJson").addEventListener("click", () => {
+      navigator.clipboard.writeText(JSON.stringify(st, null, 2)).then(() => pop("Backup copiato"), () => pop("Copia non riuscita"));
+    });
+
+    const impInput = document.getElementById("fileImportJson");
+    document.getElementById("btnImportJson").addEventListener("click", () => impInput.click());
+    impInput.addEventListener("change", (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file || !canPts()) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result || "{}"));
+          if (!Array.isArray(parsed.players) || !Array.isArray(parsed.logs) || !Array.isArray(parsed.rules)) throw 0;
+          st = { ...seed(), ...parsed, theme: st.theme, role: st.role };
+          save();
+          renderAll();
+          pop("Importato");
+        } catch {
+          pop("File non valido");
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = "";
+    });
+
+    renderAll();
+    connect();
+  </script>
 </body>
 </html>
