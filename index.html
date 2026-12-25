@@ -1353,6 +1353,26 @@
       width: 17px;
       height: 17px;
     }
+  
+    .course-ico {
+      width: 15px;
+      height: 15px;
+      stroke: currentColor;
+      stroke-width: 1.85;
+      fill: none;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      display: inline-block;
+      vertical-align: -2px;
+      flex-shrink: 0;
+    }
+
+    .course-badge-inline {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
   </style>
 </head>
 <body>
@@ -1708,7 +1728,22 @@
             </select>
           </div>
         </div>
-        <div class="own" style="display:flex; flex-wrap:wrap; gap:6px; justify-content:space-between; align-items:center; margin-top:8px;">
+        <div id="adminCoursesPanel" class="panel b own" style="margin-top:10px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
+            <span style="font-size:0.78rem; font-weight:800; color:var(--blue);">Corsi</span>
+            <span class="muted">Aggiungi qui i corsi disponibili per i profili</span>
+          </div>
+          <div style="display:flex; gap:8px; align-items:flex-end; flex-wrap:wrap;">
+            <div class="field" style="flex:1; min-width:180px;">
+              <label for="newCourseInput">Nuovo corso</label>
+              <input type="text" id="newCourseInput" maxlength="32" placeholder="Es. Informatica, Design, Economia..." onkeydown="if(event.key==='Enter'){event.preventDefault();addCourseFromSettings();}" />
+            </div>
+            <button type="button" class="btn btn-b btn-xs" onclick="addCourseFromSettings()">Aggiungi corso</button>
+          </div>
+          <div id="coursesSettingsList" style="margin-top:8px;"></div>
+        </div>
+
+        <div class="own" style="display:flex; flex-wrap:wrap; gap:6px; justify-content:space-between; align-items:center; margin-top:12px; padding-top:10px; border-top:1px solid var(--border);">
           <div style="display:flex; flex-wrap:wrap; gap:6px;">
             <button type="button" id="btnExportJson" class="btn btn-s btn-xs">Copia backup</button>
             <button type="button" id="btnImportJson" class="btn btn-s btn-xs">Importa JSON</button>
@@ -1833,7 +1868,7 @@
         champ: null,
         wheel: { weekKey: "", bonusRuleId: "", malusRuleId: "", spunAt: 0 },
         leadHistory: [],
-        courses: ["Corso A", "Corso B"]
+        courses: ["ACC", "SOSTENIBILITÀ", "PATRIMONIO"]
       };
     }
 
@@ -2230,13 +2265,62 @@
 
     const pCourse = (p) => String((p && p.course) || "").trim();
 
+    function courseDisplayName(name) {
+      const c = String(name || "").trim();
+      if (!c) return "";
+      const up = c.toUpperCase();
+      if (up === "ACC" || up === "SOSTENIBILITÀ" || up === "PATRIMONIO") return up;
+      return c;
+    }
+
+    function courseLogoSvg(name) {
+      const up = String(name || "").trim().toUpperCase();
+      if (up === "ACC") {
+        // Piccola squadretta molto stilizzata
+        return `<svg class="course-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19L19 5v14H5zm4-3h6v-6l-6 6z"/></svg>`;
+      }
+      if (up === "SOSTENIBILITÀ") {
+        // Piccola foglia molto stilizzata
+        return `<svg class="course-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 5c-7.5 0-13 4.8-13 11.5 0 1.4.4 2.5.8 3.2.8.3 1.9.3 3.2.3 6.7 0 11.5-5.5 11.5-15H19z"/><path d="M6 19.5L15.5 10"/></svg>`;
+      }
+      if (up === "PATRIMONIO") {
+        // Piccolo tempio molto stilizzato
+        return `<svg class="course-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10l9-6 9 6H3zM5 10v8M10 10v8M14 10v8M19 10v8M2 20h20"/></svg>`;
+      }
+      return `<svg class="course-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"/></svg>`;
+    }
+
     function allCourses() {
-      const s = new Set((st.courses || []).map(x => String(x || "").trim()).filter(Boolean));
+      const defaults = ["ACC", "SOSTENIBILITÀ", "PATRIMONIO"];
+      const raw = (st.courses && st.courses.length) ? st.courses : defaults;
+      const s = new Set(raw.map(x => courseDisplayName(x)).filter(Boolean));
       st.players.forEach(p => {
-        const c = pCourse(p);
+        const c = courseDisplayName(pCourse(p));
         if (c) s.add(c);
       });
-      return Array.from(s).sort((a, b) => a.localeCompare(b));
+      return Array.from(s).sort((a, b) => {
+        const ia = defaults.indexOf(a);
+        const ib = defaults.indexOf(b);
+        if (ia !== -1 && ib !== -1) return ia - ib;
+        if (ia !== -1) return -1;
+        if (ib !== -1) return 1;
+        return a.localeCompare(b);
+      });
+    }
+
+    function courseBattleRank(monthly, monthVal) {
+      const courses = allCourses();
+      const rows = courses.map(c => {
+        const members = st.players.filter(pl => courseDisplayName(pCourse(pl)) === c);
+        const memberIds = new Set(members.map(m => m.id));
+        const list = cache.filter(l => memberIds.has(l.pid) && (!monthly || l.month === monthVal));
+        const pts = list.reduce((a, b) => a + Number(b.delta || 0), 0);
+        const bonus = list.filter(x => Number(x.delta) > 0).reduce((a, b) => a + Number(b.delta), 0);
+        const malus = list.filter(x => Number(x.delta) < 0).reduce((a, b) => a + Math.abs(Number(b.delta)), 0);
+        return { course: c, membersCount: members.length, pts, bonus, malus };
+      });
+      rows.sort((a, b) => b.pts - a.pts || b.bonus - a.bonus || a.malus - b.malus || a.course.localeCompare(b.course));
+      return rows.map((x, idx) => ({ ...x, pos: idx + 1 }));
     }
 
     function syncCourseSuggestions() {
@@ -2310,14 +2394,56 @@
       const cSel = document.getElementById("cPick");
       const courses = allCourses();
       const prevC = cSel.value || "__all__";
-      cSel.innerHTML = `<option value="__all__">Generale (tutti i corsi)</option>` +
+      cSel.innerHTML =
+        `<option value="__all__">Generale (tutti i corsi)</option>` +
+        `<option value="__battle__">Scontro tra corsi</option>` +
         courses.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join("");
-      cSel.value = (prevC === "__all__" || courses.includes(prevC)) ? prevC : "__all__";
+      cSel.value = (prevC === "__all__" || prevC === "__battle__" || courses.includes(prevC)) ? prevC : "__all__";
+
+      if (cSel.value === "__battle__") {
+        document.getElementById("courseDuelsCard")?.classList.add("hidden");
+        const cRows = courseBattleRank(monthly, sel.value);
+        document.getElementById("rankList").innerHTML = cRows.map((cr, i) => {
+          const first = i === 0;
+          const last = cRows.length > 1 && i === cRows.length - 1;
+          const cls = ["row-card", first ? "first" : "", last ? "last" : ""].filter(Boolean).join(" ");
+          const lastTag = last ? '<span class="tag last">Ultimo</span>' : "";
+          return `
+            <div class="${cls}">
+              <div style="width:100%;">
+                <div style="display:flex; align-items:center; justify-content:space-between; gap:10px;">
+                  <div class="row-l">
+                    <div class="rank-num">${cr.pos}</div>
+                    <div class="av" style="background:linear-gradient(135deg,var(--blue),var(--red)); color:#fff;">${courseLogoSvg(cr.course)}</div>
+                    <div style="min-width:0;">
+                      <div class="name-wrap"><span class="p-name course-badge-inline">${courseLogoSvg(cr.course)}<span>${esc(cr.course)}</span></span>${lastTag}</div>
+                      <div class="muted" style="margin-top:2px;">${cr.membersCount} ${cr.membersCount === 1 ? "iscritto" : "iscritti"} · Bonus +${cr.bonus} · Malus -${cr.malus}</div>
+                    </div>
+                  </div>
+                  <div class="pts-wrap-r">
+                    <div class="pts-r"><div class="pts-n">${cr.pts}</div></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join("");
+
+        const f1 = tRank()[0];
+        const f2 = mRank(sel.value)[0];
+        const topC = cRows[0];
+        document.getElementById("hdrMonth").textContent = mLabel(st.month);
+        document.getElementById("banner").innerHTML = `
+          <div><b>Scontro corsi:</b> ${topC ? `${esc(topC.course)} (${topC.pts})` : "-"}</div>
+          <div><b>Totale:</b> ${f1 ? `${esc(f1.p.name)} (${f1.pts})` : "-"} · <b>${mLabel(sel.value)}:</b> ${f2 ? `${esc(f2.p.name)} (${f2.pts})` : "-"}</div>
+        `;
+        return;
+      }
 
       const baseRows = monthly ? mRank(sel.value) : tRank();
       const filtered = cSel.value === "__all__"
         ? baseRows
-        : baseRows.filter(r => pCourse(r.p) === cSel.value);
+        : baseRows.filter(r => courseDisplayName(pCourse(r.p)) === cSel.value);
       const rows = filtered.map((x, idx) => ({ ...x, pos: idx + 1 }));
       renderCourseDuels(cSel.value, baseRows);
 
@@ -2394,30 +2520,70 @@
       renderPr();
     }
 
+    function renderCoursesSettings() {
+      const box = document.getElementById("coursesSettingsList");
+      if (!box) return;
+      const list = allCourses();
+      if (!list.length) {
+        box.innerHTML = `<div class="muted" style="margin-top:6px;">Nessun corso salvato.</div>`;
+        return;
+      }
+      box.innerHTML = list.map(c => {
+        const count = st.players.filter(pl => pCourse(pl) === c).length;
+        return `
+          <div class="mini-row">
+            <div class="course-badge-inline">${courseLogoSvg(c)}<b>${esc(c)}</b> <span class="muted">· ${count} ${count === 1 ? "profilo" : "profili"}</span></div>
+            <button type="button" class="btn btn-s btn-xs" onclick="rmCourseFromSettings('${esc(c)}')">✕</button>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function addCourseFromSettings() {
+      if (!canPts()) return;
+      const inp = document.getElementById("newCourseInput");
+      if (!inp) return;
+      const course = courseDisplayName(inp.value.trim());
+      if (!course) { pop("Inserisci il nome del corso"); return; }
+      st.courses = Array.from(new Set([...(st.courses || []), course]));
+      inp.value = "";
+      save();
+      renderAll();
+      pop("Corso aggiunto");
+    }
+
+    function rmCourseFromSettings(course) {
+      if (!canPts()) return;
+      st.courses = (st.courses || []).filter(c => c !== course);
+      st.players.forEach(pl => {
+        if (courseDisplayName(pCourse(pl)) === course) pl.course = "";
+      });
+      save();
+      renderAll();
+      pop("Corso rimosso");
+    }
+
     function toggleCourseEdit(forceState) {
       const box = document.getElementById("courseEditBox");
       if (!box) return;
       const nextHidden = typeof forceState === "boolean" ? !forceState : !box.classList.contains("hidden");
       box.classList.toggle("hidden", nextHidden);
       if (!nextHidden) {
-        const inp = document.getElementById("prCourseInput");
-        if (inp) inp.focus();
+        const sel = document.getElementById("prCourseSelect");
+        if (sel) sel.focus();
       }
     }
 
     function saveCourse(pid) {
       if (!canPts()) return;
       const p = getP(pid);
-      const inp = document.getElementById("prCourseInput");
-      if (!p || !inp) return;
-      const course = inp.value.trim();
+      const sel = document.getElementById("prCourseSelect");
+      if (!p || !sel) return;
+      const course = sel.value.trim();
       p.course = course;
-      if (course) {
-        st.courses = Array.from(new Set([...(st.courses || []), course]));
-      }
       save();
       renderAll();
-      pop(course ? "Corso aggiornato" : "Corso rimosso");
+      pop(course ? "Corso assegnato" : "Corso rimosso");
     }
 
     function renderPts() {
@@ -2973,19 +3139,23 @@
             </div>
           </div>
           <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
-            <span class="course-tag">${pCourse(p) ? esc(pCourse(p)) : "Nessun corso"}</span>
+            <span class="course-tag course-badge-inline">${pCourse(p) ? `${courseLogoSvg(pCourse(p))}<span>${esc(courseDisplayName(pCourse(p)))}</span>` : "Nessun corso"}</span>
             <button type="button" class="btn btn-s btn-xs own" id="btnEditCourse" onclick="toggleCourseEdit()">Modifica corso</button>
           </div>
         </div>
         <div id="courseEditBox" class="panel hidden own" style="margin-top:10px;">
           <div style="display:flex; gap:8px; align-items:flex-end; flex-wrap:wrap;">
             <div class="field" style="flex:1; min-width:180px;">
-              <label for="prCourseInput">Corso del profilo</label>
-              <input type="text" id="prCourseInput" list="courseSuggestions" maxlength="32" value="${esc(pCourse(p))}" placeholder="Es. Informatica, Design, Economia..." />
+              <label for="prCourseSelect">Corso del profilo</label>
+              <select id="prCourseSelect">
+                <option value="">Nessun corso</option>
+                ${allCourses().map(c => `<option value="${esc(c)}" ${pCourse(p) === c ? "selected" : ""}>${esc(c)}</option>`).join("")}
+              </select>
             </div>
             <button type="button" class="btn btn-b btn-xs" onclick="saveCourse('${esc(p.id)}')">Salva corso</button>
             <button type="button" class="btn btn-s btn-xs" onclick="toggleCourseEdit(false)">Annulla</button>
           </div>
+          ${allCourses().length ? "" : `<div class="muted" style="margin-top:6px;">Nessun corso configurato: aggiungili dalla sezione <b>Corsi</b> nelle Impostazioni qui sotto.</div>`}
         </div>
         <div class="stats">
           <div class="stat"><div class="l">Bonus</div><div class="v" style="color:var(--blue);">+${r.bonus}</div></div>
@@ -3237,7 +3407,7 @@
       const chip = document.getElementById("roleChip");
       chip.className = "role-pill " + st.role;
       chip.textContent = owner ? "Admin" : "Sola lettura";
-      renderRank(); renderPts(); renderRules(); renderWheel(); renderBets(); renderWin(); renderPr(); renderHist();
+      renderRank(); renderPts(); renderRules(); renderWheel(); renderBets(); renderWin(); renderPr(); renderHist(); renderCoursesSettings();
       document.body.classList.toggle("ro", !canPts());
     }
 
