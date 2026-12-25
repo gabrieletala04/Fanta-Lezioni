@@ -1265,6 +1265,90 @@
     .rank-gap-strip b.up { color: var(--blue); }
     .rank-gap-strip b.dn { color: var(--red); }
 
+
+    .course-tag {
+      font-size: 0.64rem;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--inp);
+      color: var(--txt-2);
+      border: 1px solid var(--border);
+    }
+
+    .course-duel-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 12px;
+      background: var(--glass-hi);
+      border: 1px solid var(--border);
+      margin-top: 7px;
+      font-size: 0.78rem;
+      flex-wrap: wrap;
+    }
+
+    .course-duel-bar {
+      height: 5px;
+      border-radius: 999px;
+      background: var(--border);
+      overflow: hidden;
+      display: flex;
+      margin-top: 5px;
+      width: 100%;
+    }
+
+    .course-duel-bar > span.a {
+      background: var(--blue);
+      height: 100%;
+      transition: width 0.3s ease;
+    }
+
+    .course-duel-bar > span.b {
+      background: var(--red);
+      height: 100%;
+      transition: width 0.3s ease;
+    }
+
+
+    .course-focus-box {
+      padding: 10px 12px;
+      border-radius: 15px;
+      background: var(--inp);
+      border: 1px solid var(--border);
+      margin-bottom: 10px;
+    }
+
+    .course-focus-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .course-focus-item {
+      padding: 8px 10px;
+      border-radius: 12px;
+      background: var(--glass-hi);
+      border: 1px solid var(--border);
+      font-size: 0.76rem;
+    }
+
+    .course-focus-item .lbl {
+      font-size: 0.65rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: var(--txt-3);
+    }
+
+    .course-focus-item .val {
+      font-weight: 900;
+      margin-top: 2px;
+      color: var(--txt);
+    }
+
     .mark svg.ico {
       width: 17px;
       height: 17px;
@@ -1319,7 +1403,10 @@
       <div class="card">
         <div class="head-row">
           <h2>Classifica</h2>
-          <button type="button" class="btn btn-b btn-xs own" id="btnOpenCreate">+ Profilo</button>
+          <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+            <select id="cPick" aria-label="Seleziona classifica o corso" style="max-width:210px; padding:6px 10px; font-size:0.78rem; font-weight:700; border-radius:12px;"></select>
+            <button type="button" class="btn btn-b btn-xs own" id="btnOpenCreate">+ Profilo</button>
+          </div>
         </div>
         <div class="seg">
           <button type="button" class="active b" id="tabTot">Totale</button>
@@ -1330,6 +1417,12 @@
           <select id="mPick"></select>
         </div>
         <div id="rankList" class="list"></div>
+        <div id="courseDuelsCard" class="panel b hidden" style="margin-top:12px;">
+          <div class="head-row" style="margin-bottom:6px;">
+            <span id="courseDuelsTitle" style="font-size:0.76rem; font-weight:800; color:var(--blue);">SFIDE TRA COMPAGNI DI CORSO</span>
+          </div>
+          <div id="courseDuelsList"></div>
+        </div>
       </div>
 
       <!-- Form creazione nuovo profilo -->
@@ -1342,6 +1435,11 @@
           <div class="field">
             <label for="cName">Nome</label>
             <input type="text" id="cName" required maxlength="24" />
+          </div>
+          <div class="field">
+            <label for="cCourse">Corso</label>
+            <input type="text" id="cCourse" list="courseSuggestions" maxlength="32" placeholder="Es. Informatica, Design, Economia..." />
+            <datalist id="courseSuggestions"></datalist>
           </div>
         </form>
         <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:12px;">
@@ -1437,7 +1535,12 @@
             <label for="bMonth">Mese</label>
             <select id="bMonth"></select>
           </div>
+          <div class="field">
+            <label for="bCourse">Corso</label>
+            <select id="bCourse"></select>
+          </div>
         </div>
+        <div id="courseBetsPanel" class="course-focus-box hidden"></div>
         <div class="two-col">
           <div class="panel b">
             <span style="font-size:0.76rem; font-weight:800; color:var(--blue);">1° Totale (+5)</span>
@@ -1482,7 +1585,14 @@
     <section id="v-vincitori" class="sec hidden">
       <div class="card">
         <div class="head-row"><h2>Vincitori</h2></div>
+        <div class="grid" style="margin-bottom:10px;">
+          <div class="field">
+            <label for="wCourse">Ambito / Corso</label>
+            <select id="wCourse"></select>
+          </div>
+        </div>
         <div id="overallLead" class="panel b" style="margin-bottom:10px;"></div>
+        <div id="courseWinFocus" class="course-focus-box hidden"></div>
         <div class="panel b" style="margin-bottom:10px;">
           <div class="head-row" style="margin-bottom:6px;">
             <span style="font-size:0.76rem; font-weight:800; color:var(--blue);">CRONOLOGIA 1° POSTO & SORPASSI</span>
@@ -1722,7 +1832,8 @@
         closedS: false,
         champ: null,
         wheel: { weekKey: "", bonusRuleId: "", malusRuleId: "", spunAt: 0 },
-        leadHistory: []
+        leadHistory: [],
+        courses: ["Corso A", "Corso B"]
       };
     }
 
@@ -1734,7 +1845,7 @@
     st.theme = local(KEY + "_theme") || "light";
 
     // Archivio condiviso: app/main (profili, regole, scommesse) + un documento di punti per mese
-    const SHARED = ["players", "rules", "sBets", "mBets", "sLastBets", "mLastBets", "winners", "closedM", "closedS", "champ", "wheel", "leadHistory"];
+    const SHARED = ["players", "rules", "sBets", "mBets", "sLastBets", "mLastBets", "winners", "closedM", "closedS", "champ", "wheel", "leadHistory", "courses"];
     let db = null, owner = false, ready = false, pending = 0, latest = null;
     let stored = {};
     let queue = Promise.resolve();
@@ -2116,6 +2227,76 @@
         .reduce((a, b) => a + Number(b.delta || 0), 0);
     }
 
+
+    const pCourse = (p) => String((p && p.course) || "").trim();
+
+    function allCourses() {
+      const s = new Set((st.courses || []).map(x => String(x || "").trim()).filter(Boolean));
+      st.players.forEach(p => {
+        const c = pCourse(p);
+        if (c) s.add(c);
+      });
+      return Array.from(s).sort((a, b) => a.localeCompare(b));
+    }
+
+    function syncCourseSuggestions() {
+      const dl = document.getElementById("courseSuggestions");
+      if (!dl) return;
+      dl.innerHTML = allCourses().map(c => `<option value="${esc(c)}"></option>`).join("");
+    }
+
+    function renderCourseDuels(courseName, baseRows) {
+      const card = document.getElementById("courseDuelsCard");
+      const listEl = document.getElementById("courseDuelsList");
+      const titleEl = document.getElementById("courseDuelsTitle");
+      if (!card || !listEl || !titleEl) return;
+
+      if (!courseName || courseName === "__all__") {
+        card.classList.add("hidden");
+        return;
+      }
+
+      const members = baseRows.filter(r => pCourse(r.p) === courseName);
+      if (members.length < 2) {
+        card.classList.add("hidden");
+        return;
+      }
+
+      card.classList.remove("hidden");
+      titleEl.textContent = `SFIDE IN ${courseName.toUpperCase()}`;
+
+      const pairs = [];
+      for (let i = 0; i < members.length; i++) {
+        for (let j = i + 1; j < members.length; j++) {
+          const a = members[i], b = members[j];
+          const diff = Math.abs(a.pts - b.pts);
+          const leader = a.pts > b.pts ? a : (b.pts > a.pts ? b : null);
+          const tot = Math.max(1, Math.max(0, a.pts) + Math.max(0, b.pts));
+          const pctA = Math.round((Math.max(0, a.pts) / tot) * 100);
+          const pctB = 100 - pctA;
+          pairs.push({ a, b, diff, leader, pctA, pctB });
+        }
+      }
+
+      listEl.innerHTML = pairs.map(pr => {
+        const statusTxt = pr.leader
+          ? `<span class="pill-val pos">${esc(pr.leader.p.name)} +${pr.diff}</span>`
+          : `<span class="pill-val">Pari (${pr.a.pts} pt)</span>`;
+        return `
+          <div class="course-duel-row">
+            <div>
+              <b>${esc(pr.a.p.name)}</b> (${pr.a.pts}) <span class="muted">vs</span> <b>${esc(pr.b.p.name)}</b> (${pr.b.pts})
+            </div>
+            ${statusTxt}
+            <div class="course-duel-bar" aria-hidden="true">
+              <span class="a" style="width:${pr.pctA}%"></span>
+              <span class="b" style="width:${pr.pctB}%"></span>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
     function renderRank() {
       const monthly = document.getElementById("tabMes").classList.contains("active");
       document.getElementById("mPickWrap").classList.toggle("hidden", !monthly);
@@ -2125,7 +2306,21 @@
       sel.innerHTML = ms.map(m => `<option value="${m}">${mLabel(m)}</option>`).join("");
       sel.value = ms.includes(prev) ? prev : st.month;
 
-      const rows = monthly ? mRank(sel.value) : tRank();
+      syncCourseSuggestions();
+      const cSel = document.getElementById("cPick");
+      const courses = allCourses();
+      const prevC = cSel.value || "__all__";
+      cSel.innerHTML = `<option value="__all__">Generale (tutti i corsi)</option>` +
+        courses.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join("");
+      cSel.value = (prevC === "__all__" || courses.includes(prevC)) ? prevC : "__all__";
+
+      const baseRows = monthly ? mRank(sel.value) : tRank();
+      const filtered = cSel.value === "__all__"
+        ? baseRows
+        : baseRows.filter(r => pCourse(r.p) === cSel.value);
+      const rows = filtered.map((x, idx) => ({ ...x, pos: idx + 1 }));
+      renderCourseDuels(cSel.value, baseRows);
+
       const miniCup = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true" style="width:13px; height:13px; color:var(--blue); flex-shrink:0;"><path d="M8 21h8M12 16v5M7 4h10v5a5 5 0 0 1-10 0V4z"/></svg>';
 
       document.getElementById("rankList").innerHTML = rows.map((r, i) => {
@@ -2163,6 +2358,7 @@
                   <div class="av" style="${avBg(r.p)} color:#fff;">${face(r.p)}</div>
                   <div style="min-width:0;">
                     <div class="name-wrap"><span class="p-name">${esc(r.p.name)}</span>${lastTag}</div>
+                    ${(cSel.value === "__all__" && pCourse(r.p)) ? `<div class="muted" style="margin-top:2px;">${esc(pCourse(r.p))}</div>` : ""}
                   </div>
                 </div>
                 <div class="pts-wrap-r">
@@ -2463,8 +2659,49 @@
       document.getElementById("mLastInfo").textContent = mlb ? `→ ${getP(mlb)?.name || ""}` : "";
       document.getElementById("mLastBox").classList.toggle("hidden", Boolean(mlb));
 
+      const cSel = document.getElementById("bCourse");
+      const courses = allCourses();
+      const prevC = cSel.value || "__all__";
+      cSel.innerHTML = `<option value="__all__">Generale (tutti i corsi)</option>` +
+        courses.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join("");
+      cSel.value = (prevC === "__all__" || courses.includes(prevC)) ? prevC : "__all__";
+
       const tRows = tRank();
       const mRows = mRank(mVal);
+      const cPanel = document.getElementById("courseBetsPanel");
+      if (cSel.value !== "__all__") {
+        const ctRows = tRows.filter(r => pCourse(r.p) === cSel.value).map((x, idx) => ({ ...x, pos: idx + 1 }));
+        const cmRows = mRows.filter(r => pCourse(r.p) === cSel.value).map((x, idx) => ({ ...x, pos: idx + 1 }));
+        const cFirstTot = ctRows[0];
+        const cLastTot = ctRows.length > 1 ? ctRows[ctRows.length - 1] : null;
+        const cFirstMon = cmRows[0];
+        const cLastMon = cmRows.length > 1 ? cmRows[cmRows.length - 1] : null;
+
+        const myTotBet = getP(st.sBets[wid]);
+        const myMonBet = getP((st.mBets[mVal] || {})[wid]);
+        const myTotLastBet = getP(st.sLastBets[wid]);
+        const myMonLastBet = getP((st.mLastBets[mVal] || {})[wid]);
+
+        cPanel.classList.remove("hidden");
+        cPanel.innerHTML = `
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+            <span style="font-size:0.76rem; font-weight:800; color:var(--blue);">FOCUS CORSO: ${esc(cSel.value.toUpperCase())}</span>
+            <span class="muted">Mese: ${mLabel(mVal)}</span>
+          </div>
+          <div class="course-focus-grid">
+            <div class="course-focus-item"><div class="lbl">1° Corso Totale</div><div class="val">${cFirstTot ? `${esc(cFirstTot.p.name)} (${cFirstTot.pts})` : "-"}</div></div>
+            <div class="course-focus-item"><div class="lbl">Ultimo Corso Totale</div><div class="val">${cLastTot ? `${esc(cLastTot.p.name)} (${cLastTot.pts})` : "-"}</div></div>
+            <div class="course-focus-item"><div class="lbl">1° Corso Mese</div><div class="val">${cFirstMon ? `${esc(cFirstMon.p.name)} (${cFirstMon.pts})` : "-"}</div></div>
+            <div class="course-focus-item"><div class="lbl">Ultimo Corso Mese</div><div class="val">${cLastMon ? `${esc(cLastMon.p.name)} (${cLastMon.pts})` : "-"}</div></div>
+          </div>
+          <div class="muted" style="margin-top:8px;">
+            Tuoi pronostici attuali: <b>1° Tot:</b> ${myTotBet ? esc(myTotBet.name) : "-"} · <b>Ult Tot:</b> ${myTotLastBet ? esc(myTotLastBet.name) : "-"} · <b>1° Mese:</b> ${myMonBet ? esc(myMonBet.name) : "-"} · <b>Ult Mese:</b> ${myMonLastBet ? esc(myMonLastBet.name) : "-"}
+          </div>
+        `;
+      } else {
+        cPanel.classList.add("hidden");
+      }
+
       const posLabel = (pid, rows) => {
         if (!pid) return "-";
         const pl = getP(pid);
@@ -2484,12 +2721,54 @@
     }
 
     function renderWin() {
-      const l = tRank()[0];
-      document.getElementById("overallLead").innerHTML = l
-        ? `<div style="display:flex; align-items:center; justify-content:space-between; gap:8px;"><b>${esc(l.p.name)}</b><span class="pill-val pos">${l.pts} pt</span></div>`
-        : "";
+      const wSel = document.getElementById("wCourse");
+      const courses = allCourses();
+      const prevW = wSel.value || "__all__";
+      wSel.innerHTML = `<option value="__all__">Generale (tutti i corsi)</option>` +
+        courses.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join("");
+      wSel.value = (prevW === "__all__" || courses.includes(prevW)) ? prevW : "__all__";
 
-      const hist = st.leadHistory || [];
+      const chosenC = wSel.value;
+      const tRows = tRank();
+      const filteredTot = chosenC === "__all__" ? tRows : tRows.filter(r => pCourse(r.p) === chosenC);
+      const l = filteredTot[0];
+      const lastInScope = filteredTot.length > 1 ? filteredTot[filteredTot.length - 1] : null;
+      const scopeLbl = chosenC === "__all__" ? "1° Generale" : `1° ${chosenC}`;
+
+      document.getElementById("overallLead").innerHTML = l
+        ? `<div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+            <div><span class="muted">${scopeLbl} ·</span> <b>${esc(l.p.name)}</b>${lastInScope ? ` <span class="muted">· Ultimo: <b>${esc(lastInScope.p.name)}</b> (${lastInScope.pts})</span>` : ""}</div>
+            <span class="pill-val pos">${l.pts} pt</span>
+          </div>`
+        : `<div class="muted">Nessun giocatore in questo ambito</div>`;
+
+      const cFocus = document.getElementById("courseWinFocus");
+      const ms = months();
+      if (chosenC !== "__all__") {
+        cFocus.classList.remove("hidden");
+        const perMonthCards = ms.slice(0, 6).map(m => {
+          const cm = mRank(m).filter(r => pCourse(r.p) === chosenC);
+          const winM = cm[0];
+          const lstM = cm.length > 1 ? cm[cm.length - 1] : null;
+          return `<div class="course-focus-item">
+            <div class="lbl">${mLabel(m)}</div>
+            <div class="val">1°: ${winM ? `${esc(winM.p.name)} (${winM.pts})` : "-"}</div>
+            <div class="muted">Ultimo: ${lstM ? `${esc(lstM.p.name)} (${lstM.pts})` : "-"}</div>
+          </div>`;
+        }).join("");
+        cFocus.innerHTML = `
+          <div style="font-size:0.76rem; font-weight:800; color:var(--blue);">VINCITORI MENSILI · ${esc(chosenC.toUpperCase())}</div>
+          <div class="course-focus-grid">${perMonthCards || '<div class="muted">Nessun mese disponibile</div>'}</div>
+        `;
+      } else {
+        cFocus.classList.add("hidden");
+      }
+
+      const hist = (st.leadHistory || []).filter(h => {
+        if (chosenC === "__all__") return true;
+        const pl = getP(h.pid);
+        return pl && pCourse(pl) === chosenC;
+      });
       document.getElementById("leadTimeline").innerHTML = hist.length
         ? hist.map((h, idx) => {
           const isOverTake = idx < hist.length - 1;
@@ -2504,9 +2783,17 @@
         : `<div class="muted">Nessun movimento registrato per la vetta</div>`;
 
       if (!document.getElementById("closeM").value) document.getElementById("closeM").value = st.month;
-      document.getElementById("winList").innerHTML = st.winners.map(w =>
-        `<div class="mini-row"><span><b>${mLabel(w.month)}</b> · ${esc(w.name)}</span><span class="pill-val pos">${w.pts}</span></div>`
-      ).join("");
+      const shownWinners = chosenC === "__all__"
+        ? st.winners
+        : st.winners.filter(w => {
+          const pl = getP(w.pid);
+          return pl && pCourse(pl) === chosenC;
+        });
+      document.getElementById("winList").innerHTML = shownWinners.length
+        ? shownWinners.map(w =>
+          `<div class="mini-row"><span><b>${mLabel(w.month)}</b> · ${esc(w.name)}</span><span class="pill-val pos">${w.pts}</span></div>`
+        ).join("")
+        : `<div class="muted">Nessun vincitore registrato per questo corso</div>`;
     }
 
     function extraStats(pid) {
@@ -2650,7 +2937,7 @@
           <div style="display:flex; align-items:center; gap:14px; min-width:0; flex:1;">
             <div class="av" style="width:104px; height:104px; font-size:40px; ${avBg(p)} color:#fff;">${face(p)}</div>
             <div style="min-width:0;">
-              <div style="font-weight:900; font-size:1.15rem; overflow-wrap:anywhere;">${esc(p.name)}</div>
+              <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;"><span style="font-weight:900; font-size:1.15rem; overflow-wrap:anywhere;">${esc(p.name)}</span></div>
               <div style="font-weight:900; font-size:1.7rem; color:var(--blue); line-height:1.2;">${r.pts} <span style="font-size:0.85rem;">punti</span></div>
               <div style="display:flex; align-items:center; gap:6px; font-weight:800;">
                 ${r.pos}° posto
@@ -2659,7 +2946,7 @@
               ${won.length ? `<div style="display:flex; flex-wrap:wrap; gap:4px; margin-top:4px; align-items:center;"><span class="muted">Mesi vinti:</span>${won.map(wn => `<span class="pill-val pos">${esc(wn)}</span>`).join("")}</div>` : ""}
             </div>
           </div>
-          <button type="button" class="btn btn-s btn-xs own" onclick="st.me='${p.id}'; save(); pop('Attivo');">Profilo attivo</button>
+          <span class="course-tag">${pCourse(p) ? esc(pCourse(p)) : "Nessun corso"}</span>
         </div>
         <div class="stats">
           <div class="stat"><div class="l">Bonus</div><div class="v" style="color:var(--blue);">+${r.bonus}</div></div>
@@ -2927,6 +3214,7 @@
       renderRank();
     });
     document.getElementById("mPick").addEventListener("change", renderRank);
+    document.getElementById("cPick").addEventListener("change", renderRank);
 
     document.getElementById("btnOpenCreate").addEventListener("click", () => document.getElementById("createCard").classList.toggle("hidden"));
     document.getElementById("btnCloseCreate").addEventListener("click", () => document.getElementById("createCard").classList.add("hidden"));
@@ -2934,10 +3222,14 @@
     document.getElementById("createForm").addEventListener("submit", (e) => {
       e.preventDefault();
       const name = document.getElementById("cName").value.trim();
+      const course = document.getElementById("cCourse").value.trim();
       if (!name || !canPts()) return;
       const id = "p_" + Date.now();
       const palette = ["#2563eb", "#e11d48", "#1d4ed8", "#be123c"];
-      st.players.push({ id, name, mode: "solid", c1: palette[st.players.length % palette.length] });
+      if (course) {
+        st.courses = Array.from(new Set([...(st.courses || []), course]));
+      }
+      st.players.push({ id, name, course, mode: "solid", c1: palette[st.players.length % palette.length] });
       st.me = id;
       save(); e.target.reset();
       document.getElementById("createCard").classList.add("hidden");
@@ -3023,6 +3315,7 @@
 
     document.getElementById("bActor").addEventListener("change", renderBets);
     document.getElementById("bMonth").addEventListener("change", renderBets);
+    document.getElementById("bCourse").addEventListener("change", renderBets);
     document.getElementById("sLock").addEventListener("click", () => {
       const w = document.getElementById("bActor").value, t = document.getElementById("sTarget").value;
       if (!canPts() || !w || !t || st.sBets[w]) return;
@@ -3090,6 +3383,7 @@
       save(); renderAll(); pop(champ.p.name);
     });
 
+    document.getElementById("wCourse").addEventListener("change", renderWin);
     document.getElementById("prSel").addEventListener("change", renderPr);
     document.getElementById("hFilter").addEventListener("change", renderHist);
     document.getElementById("setTheme").addEventListener("change", (e) => { st.theme = e.target.value; save(); setTheme(); });
