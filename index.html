@@ -589,6 +589,237 @@
       margin-top: 2px;
     }
 
+    /* Podio 2° / 3° e barra distacco/avanzamento in classifica */
+    .row-card {
+      position: relative;
+      overflow: hidden;
+    }
+
+    .row-card.second {
+      border-color: rgba(37, 99, 235, 0.28);
+    }
+
+    .row-card.third {
+      border-color: rgba(99, 102, 241, 0.26);
+    }
+
+    html[data-theme="dark"] .row-card.second {
+      border-color: rgba(96, 165, 250, 0.28);
+    }
+
+    html[data-theme="dark"] .row-card.third {
+      border-color: rgba(129, 140, 248, 0.26);
+    }
+
+    .tag.second {
+      background: rgba(37, 99, 235, 0.08);
+      color: var(--blue);
+      border: 1px solid rgba(37, 99, 235, 0.18);
+    }
+
+    .tag.third {
+      background: rgba(99, 102, 241, 0.10);
+      color: var(--txt-2);
+      border: 1px solid var(--border);
+    }
+
+    .rank-prog-track {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 3px;
+      background: rgba(15, 23, 42, 0.05);
+      pointer-events: none;
+    }
+
+    html[data-theme="dark"] .rank-prog-track {
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .rank-prog-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--blue), rgba(37, 99, 235, 0.45));
+      transition: width 0.35s ease;
+    }
+
+    .row-card.last .rank-prog-fill {
+      background: linear-gradient(90deg, var(--red), rgba(225, 29, 72, 0.45));
+    }
+
+    /* Trend badge accanto ai punti in classifica */
+    .pts-wrap-r {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-shrink: 0;
+    }
+
+    .trend-chip {
+      font-size: 0.66rem;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 999px;
+      line-height: 1.2;
+      white-space: nowrap;
+    }
+
+    .trend-chip.up {
+      background: var(--blue-bg);
+      color: var(--blue);
+    }
+
+    .trend-chip.dn {
+      background: var(--red-bg);
+      color: var(--red);
+    }
+
+    .trend-chip.eq {
+      background: var(--inp);
+      color: var(--txt-3);
+      border: 1px solid var(--border);
+    }
+
+    /* Dettaglio punti mancanti al posto sopra al tocco */
+    .gap-detail-box {
+      margin-top: 6px;
+      padding: 6px 9px;
+      border-radius: 11px;
+      background: var(--inp);
+      border: 1px solid var(--border);
+      font-size: 0.71rem;
+      font-weight: 700;
+      color: var(--txt-2);
+    }
+
+    .gap-detail-box b {
+      color: var(--blue);
+    }
+
+    /* Feedback visivo all'assegnazione punti */
+    @keyframes pulseBonus {
+      0% { box-shadow: 0 0 0 0 rgba(37, 99, 235, 0.55); transform: scale(1); }
+      50% { box-shadow: 0 0 0 8px rgba(37, 99, 235, 0.14); transform: scale(1.012); }
+      100% { box-shadow: var(--shadow); transform: scale(1); }
+    }
+
+    @keyframes pulseMalus {
+      0% { box-shadow: 0 0 0 0 rgba(225, 29, 72, 0.55); transform: scale(1); }
+      50% { box-shadow: 0 0 0 8px rgba(225, 29, 72, 0.14); transform: scale(0.992); }
+      100% { box-shadow: var(--shadow); transform: scale(1); }
+    }
+
+    .fx-bonus {
+      animation: pulseBonus 0.85s ease;
+      border-color: var(--blue) !important;
+    }
+
+    .fx-malus {
+      animation: pulseMalus 0.85s ease;
+      border-color: var(--red) !important;
+    }
+
+    /* Stato "Spento per malus oggi" più espressivo */
+    .fire-slot.malus-off {
+      background: var(--red-bg);
+      border-color: rgba(225, 29, 72, 0.36);
+    }
+
+    .fire-slot.malus-off .fire-day-lbl {
+      color: var(--red);
+    }
+
+    .fire-slot.malus-off .fire-core path {
+      stroke: var(--red) !important;
+      opacity: 0.72;
+    }
+
+    /* Anteprima live nella scheda Punti */
+    .live-preview {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 15px;
+      background: var(--inp);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 0.78rem;
+    }
+
+    .live-preview.is-pos {
+      border-color: rgba(37, 99, 235, 0.35);
+      background: linear-gradient(135deg, var(--inp), var(--blue-bg));
+    }
+
+    .live-preview.is-neg {
+      border-color: rgba(225, 29, 72, 0.35);
+      background: linear-gradient(135deg, var(--inp), var(--red-bg));
+    }
+
+    /* Tooltip interattivo sui grafici */
+    .chart-tip {
+      margin-top: 6px;
+      min-height: 22px;
+      padding: 5px 9px;
+      border-radius: 10px;
+      background: var(--glass-hi);
+      border: 1px solid var(--border);
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--txt-2);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .interactive-pt {
+      cursor: pointer;
+    }
+
+    /* Gerarchia visiva più chiara nelle carte statistiche del Profilo */
+    .stats {
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .stat {
+      padding: 12px;
+      border-radius: 16px;
+      background: var(--glass-hi);
+      border: 1px solid var(--glass-line);
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .stat .l {
+      font-size: 0.66rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--txt-3);
+      font-weight: 800;
+    }
+
+    .stat .v {
+      font-size: 1.12rem;
+      font-weight: 900;
+      line-height: 1.2;
+      margin-top: 1px;
+    }
+
+    .stat .muted {
+      font-size: 0.71rem;
+      line-height: 1.3;
+      color: var(--txt-2);
+      padding-top: 4px;
+      margin-top: 2px;
+      border-top: 1px solid var(--border);
+    }
+
     /* Striscia 7 giorni con fuocherelli stilizzati */
     .streak-fires {
       display: grid;
@@ -920,6 +1151,7 @@
             <input type="text" id="pNote" maxlength="70" />
           </div>
         </form>
+        <div id="ptsLivePreview" class="live-preview own"></div>
         <div class="own" style="margin-top:10px;">
           <button type="submit" form="ptsForm" id="pSubmit" class="btn btn-b">Applica</button>
         </div>
@@ -1044,7 +1276,7 @@
 
     <!-- 6. PROFILO, STORICO & IMPOSTAZIONI -->
     <section id="v-profilo" class="sec hidden">
-      <div class="card">
+      <div class="card" id="prAccentCard">
         <div class="head-row">
           <h2>Profilo</h2>
           <select id="prSel" style="max-width:170px;"></select>
@@ -1420,13 +1652,21 @@
       const slots = Array.from({ length: slotsCount }, (_, i) => {
         const lit = !malusToday && i < litCount;
         const isTodaySlot = !malusToday && lit && (i === litCount - 1);
-        const statusTxt = malusToday
-          ? "spento (malus oggi: serie azzerata)"
-          : (lit ? (isTodaySlot ? "acceso (giorno attuale senza malus)" : "acceso (senza malus)") : "spento");
+        const isMalusResetSlot = malusToday && i === 0;
+        const slotCls = isMalusResetSlot ? "fire-slot off malus-off" : `fire-slot ${lit ? "lit" : "off"}`;
+        const statusTxt = isMalusResetSlot
+          ? "spento per malus oggi (serie azzerata)"
+          : (malusToday
+            ? "spento (serie azzerata)"
+            : (lit ? (isTodaySlot ? "acceso (giorno attuale senza malus)" : "acceso (senza malus)") : "spento"));
+        const extraMark = isMalusResetSlot
+          ? `<span style="font-size:0.58rem; font-weight:900; color:var(--red); line-height:1;">✕ oggi</span>`
+          : "";
         return `
-          <div class="fire-slot ${lit ? "lit" : "off"}" title="Giorno ${i + 1}: ${statusTxt}">
+          <div class="${slotCls}" title="Giorno ${i + 1}: ${statusTxt}">
             ${fireSvg(lit, i)}
             <span class="fire-day-lbl">${i + 1}°</span>
+            ${extraMark}
           </div>
         `;
       }).join("");
@@ -1491,6 +1731,28 @@
         : '<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>';
     }
 
+    function recentDelta7d(pid, monthFilter) {
+      const cutoff = Date.now() - 7 * 86400000;
+      return cache
+        .filter(l => l.pid === pid && l.ts >= cutoff && (!monthFilter || l.month === monthFilter))
+        .reduce((a, b) => a + Number(b.delta || 0), 0);
+    }
+
+    function toggleRankGap(ev, pid, aboveName, diff) {
+      ev.stopPropagation();
+      const box = document.getElementById("gapDetail_" + pid);
+      if (!box) return;
+      const isOpen = !box.classList.contains("hidden");
+      document.querySelectorAll(".gap-detail-box").forEach(el => el.classList.add("hidden"));
+      if (isOpen) return;
+      if (diff <= 0) {
+        box.innerHTML = `In testa o a pari punti con <b>${esc(aboveName)}</b> · <span style="cursor:pointer; text-decoration:underline;" onclick="openPr('${pid}')">Apri profilo →</span>`;
+      } else {
+        box.innerHTML = `Servono <b>+${diff} pt</b> per superare <b>${esc(aboveName)}</b> · <span style="cursor:pointer; text-decoration:underline;" onclick="openPr('${pid}')">Apri profilo →</span>`;
+      }
+      box.classList.remove("hidden");
+    }
+
     function renderRank() {
       const monthly = document.getElementById("tabMes").classList.contains("active");
       document.getElementById("mPickWrap").classList.toggle("hidden", !monthly);
@@ -1501,23 +1763,62 @@
       sel.value = ms.includes(prev) ? prev : st.month;
 
       const rows = monthly ? mRank(sel.value) : tRank();
+      const maxPts = Math.max(1, ...rows.map(x => Math.max(0, x.pts)));
+      const minPts = Math.min(0, ...rows.map(x => x.pts));
+      const span = Math.max(1, maxPts - minPts);
+
       document.getElementById("rankList").innerHTML = rows.map((r, i) => {
         const first = i === 0;
+        const second = i === 1 && rows.length > 2;
+        const third = i === 2 && rows.length > 3;
         const last = rows.length > 1 && i === rows.length - 1;
-        const cls = first ? "row-card first" : (last ? "row-card last" : "row-card");
-        const bdg = first ? '<span class="tag first">1°</span>' : (last ? '<span class="tag last">Ultimo</span>' : "");
-        const ed = "";
+        const cls = [
+          "row-card",
+          first ? "first" : "",
+          second ? "second" : "",
+          third ? "third" : "",
+          last ? "last" : ""
+        ].filter(Boolean).join(" ");
+
+        const bdg = first
+          ? '<span class="tag first">1°</span>'
+          : (second
+            ? '<span class="tag second">2°</span>'
+            : (third
+              ? '<span class="tag third">3°</span>'
+              : (last ? '<span class="tag last">Ultimo</span>' : "")));
+
+        const d7 = recentDelta7d(r.p.id, monthly ? sel.value : null);
+        const trendHtml = d7 > 0
+          ? `<span class="trend-chip up">↗ +${d7}</span>`
+          : (d7 < 0
+            ? `<span class="trend-chip dn">↘ ${d7}</span>`
+            : `<span class="trend-chip eq">→ 0</span>`);
+
+        const above = i > 0 ? rows[i - 1] : null;
+        const diffAbove = above ? Math.max(0, above.pts - r.pts + 1) : 0;
+        const gapTrigger = above
+          ? `<button type="button" class="btn btn-s btn-xs" style="padding:2px 7px; font-size:0.65rem;" onclick="toggleRankGap(event, '${r.p.id}', '${esc(above.p.name)}', ${diffAbove})">-${Math.max(0, above.pts - r.pts)} vs ${r.pos - 1}°</button>`
+          : "";
+
+        const pctWidth = Math.max(6, Math.min(100, Math.round(((r.pts - minPts) / span) * 100)));
+
         return `
-          <div class="${cls}" onclick="openPr('${r.p.id}')">
+          <div class="${cls}" data-pid="${r.p.id}" onclick="openPr('${r.p.id}')">
             <div class="row-l">
               <div class="rank-num">${r.pos}</div>
               <div class="av" style="${avBg(r.p)} color:#fff;">${face(r.p)}</div>
-              <div>
-                <div class="name-wrap"><span class="p-name">${esc(r.p.name)}</span>${bdg}${ed}</div>
+              <div style="min-width:0;">
+                <div class="name-wrap"><span class="p-name">${esc(r.p.name)}</span>${bdg}${gapTrigger}</div>
                 <div class="muted">+${r.bonus} · -${r.malus}</div>
+                <div id="gapDetail_${r.p.id}" class="gap-detail-box hidden"></div>
               </div>
             </div>
-            <div class="pts-r"><div class="pts-n">${r.pts}</div></div>
+            <div class="pts-wrap-r">
+              ${trendHtml}
+              <div class="pts-r"><div class="pts-n">${r.pts}</div></div>
+            </div>
+            <div class="rank-prog-track"><div class="rank-prog-fill" style="width:${pctWidth}%;"></div></div>
           </div>
         `;
       }).join("");
@@ -1561,6 +1862,27 @@
         const cls = r.type === "bonus" ? "btn-b" : "btn-r";
         return `<button type="button" class="btn ${cls} btn-xs" ${!canPts() ? "disabled" : ""} onclick="fastAdd('${r.id}')">${esc(r.title)} ${r.fixed > 0 ? "+" : ""}${r.fixed}</button>`;
       }).join("");
+      updatePtsPreview();
+    }
+
+    function updatePtsPreview() {
+      const box = document.getElementById("ptsLivePreview");
+      if (!box) return;
+      const p = getP(document.getElementById("pPlayer").value);
+      const r = st.rules.find(x => x.id === document.getElementById("pRule").value);
+      const m = document.getElementById("pMonth").value || st.month;
+      if (!p || !r) {
+        box.className = "live-preview own";
+        box.innerHTML = `<span class="muted">Seleziona giocatore e regola per l'anteprima</span>`;
+        return;
+      }
+      const delta = r.mode === "fixed" ? Number(r.fixed) : Number(document.getElementById("pVarVal").value || 0);
+      const sign = delta > 0 ? `+${delta}` : `${delta}`;
+      box.className = "live-preview own " + (delta >= 0 ? "is-pos" : "is-neg");
+      box.innerHTML = `
+        <div><b>Anteprima:</b> ${sign} pt a <b>${esc(p.name)}</b> (${esc(r.title)})</div>
+        <span class="pill-val ${delta >= 0 ? "pos" : "neg"}">${mLabel(m)}</span>
+      `;
     }
 
     function syncVar() {
@@ -1574,13 +1896,31 @@
       inp.value = Math.round((Number(r.min) + Number(r.max)) / 2);
     }
 
+    function triggerPulse(pid, delta) {
+      const fxCls = Number(delta) >= 0 ? "fx-bonus" : "fx-malus";
+      const row = document.querySelector(`.row-card[data-pid="${pid}"]`);
+      if (row) {
+        row.classList.remove("fx-bonus", "fx-malus");
+        void row.offsetWidth;
+        row.classList.add(fxCls);
+        setTimeout(() => row.classList.remove(fxCls), 900);
+      }
+      const prCard = document.getElementById("prAccentCard");
+      if (prCard && document.getElementById("prSel").value === pid) {
+        prCard.classList.remove("fx-bonus", "fx-malus");
+        void prCard.offsetWidth;
+        prCard.classList.add(fxCls);
+        setTimeout(() => prCard.classList.remove(fxCls), 900);
+      }
+    }
+
     function addLog(pid, title, delta, m, note) {
       if (!getP(pid)) return;
       st.logs.unshift({
         id: "l_" + Date.now() + "_" + Math.random().toString(36).slice(2, 5),
         pid, title, delta: Number(delta), month: m || st.month, note: note || "", ts: Date.now()
       });
-      save(); renderAll(); pop(`${delta >= 0 ? "+" : ""}${delta}`);
+      save(); renderAll(); triggerPulse(pid, delta); pop(`${delta >= 0 ? "+" : ""}${delta}`);
     }
 
     function fastAdd(rid) {
@@ -1688,9 +2028,15 @@
       const bars = week.map((d, i) => {
         const h = d.v ? Math.max(3, Math.abs(d.v) / max * 30) : 1;
         const x = 8 + i * 44;
-        return `<rect x="${x}" y="${d.v >= 0 ? 40 - h : 40}" width="28" height="${h}" rx="3" fill="${color(d.v)}"/>
+        const dayLbl = shortDay(numDate(d.k));
+        const wkLbl = numDate(d.k).toLocaleDateString("it-IT", { weekday: "short" });
+        const tipTxt = `${wkLbl} ${dayLbl}: ${sign(d.v)} pt`;
+        return `<g class="interactive-pt" tabindex="0" onpointerenter="setChartTip('weekChartTip', '${esc(tipTxt)}')" onclick="setChartTip('weekChartTip', '${esc(tipTxt)}')">
+          <rect x="${x}" y="8" width="28" height="74" rx="5" fill="transparent"/>
+          <rect x="${x}" y="${d.v >= 0 ? 40 - h : 40}" width="28" height="${h}" rx="3" fill="${color(d.v)}"/>
           <text x="${x + 14}" y="${d.v >= 0 ? 37 - h : 49 + h}" text-anchor="middle" font-size="9" fill="var(--txt-2)">${d.v ? sign(d.v) : ""}</text>
-          <text x="${x + 14}" y="94" text-anchor="middle" font-size="9" fill="var(--txt-3)">${numDate(d.k).toLocaleDateString("it-IT", { weekday: "short" })}</text>`;
+          <text x="${x + 14}" y="94" text-anchor="middle" font-size="9" fill="var(--txt-3)">${wkLbl}</text>
+        </g>`;
       }).join("");
 
       const card = (label, value, sub, col) => `<div class="stat"><div class="l">${label}</div><div class="v" style="color:${col || "var(--txt)"}; overflow-wrap:anywhere;">${value}</div><div class="muted">${sub}</div></div>`;
@@ -1720,6 +2066,7 @@
           <svg viewBox="0 0 312 98" style="width:100%; height:auto; display:block; overflow:visible; margin-top:6px;">
             <line x1="0" y1="40" x2="312" y2="40" stroke="var(--border)"/>${bars}
           </svg>
+          <div id="weekChartTip" class="chart-tip"><span>Tocca o passa su una colonna per i dettagli</span><span>7 gg</span></div>
         </div>
         <div class="panel" style="margin-top:10px;">
           ${head("Ultime 5 mosse")}
@@ -1748,6 +2095,12 @@
       const worst = mPos.length ? Math.max(...mPos) : r.pos;
       const won = st.winners.filter(w => w.pid === p.id).map(w => mLabel(w.month));
 
+      const accent = hex(p.c1, "#2563eb");
+      const prCard = document.getElementById("prAccentCard");
+      if (prCard) {
+        prCard.style.borderTop = `3px solid ${accent}`;
+        prCard.style.background = `linear-gradient(160deg, ${accent}14, var(--glass) 42%)`;
+      }
       document.getElementById("prBody").innerHTML = `
         <div style="display:flex; align-items:flex-start; justify-content:space-between; gap:10px; flex-wrap:wrap;">
           <div style="display:flex; align-items:center; gap:14px; min-width:0; flex:1;">
@@ -1787,6 +2140,12 @@
       renderGapChart(p.id);
     }
 
+    function setChartTip(elId, txt) {
+      const el = document.getElementById(elId);
+      if (!el) return;
+      el.innerHTML = `<span>${txt}</span><span>Dettaglio</span>`;
+    }
+
     function renderGapChart(pid) {
       const badge = document.getElementById("gapBadge");
       const wrap = document.getElementById("gapChartWrap");
@@ -1796,7 +2155,7 @@
       const totals = {};
       st.players.forEach(pl => { totals[pl.id] = 0; });
 
-      const points = [{ label: "Start", gap: 0, leader: 0, me: 0 }];
+      const points = [{ label: "Inizio", gap: 0, leader: 0, me: 0 }];
       sortedLogs.forEach(l => {
         totals[l.pid] = (totals[l.pid] || 0) + Number(l.delta || 0);
         const leader = Math.max(...Object.values(totals));
@@ -1824,7 +2183,7 @@
       const coords = points.map((pt, i) => {
         const x = padL + i * xStep;
         const y = padT + (pt.gap / maxGap) * plotH;
-        return { x, y, gap: pt.gap };
+        return { x, y, gap: pt.gap, label: pt.label };
       });
 
       const linePath = coords.map((c, i) => `${i === 0 ? "M" : "L"}${c.x.toFixed(1)},${c.y.toFixed(1)}`).join(" ");
@@ -1832,6 +2191,14 @@
       const strokeCol = last.gap === 0 ? "var(--blue)" : "var(--red)";
       const fillCol = last.gap === 0 ? "var(--blue-bg)" : "var(--red-bg)";
       const lastC = coords[coords.length - 1];
+
+      const dots = coords.map((c, idx) => {
+        const tip = `${esc(c.label)}: distacco ${c.gap === 0 ? "0 pt (in testa)" : "-" + c.gap + " pt"}`;
+        return `<g class="interactive-pt" tabindex="0" onpointerenter="setChartTip('gapChartTip', '${tip}')" onclick="setChartTip('gapChartTip', '${tip}')">
+          <circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="8" fill="transparent" />
+          <circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="${idx === coords.length - 1 ? 3.8 : 2.4}" fill="${idx === coords.length - 1 ? strokeCol : "var(--glass-hi)"}" stroke="${strokeCol}" stroke-width="1.5" />
+        </g>`;
+      }).join("");
 
       wrap.innerHTML = `
         <svg viewBox="0 0 ${W} ${H}" style="width:100%; height:auto; display:block; overflow:visible;">
@@ -1841,10 +2208,11 @@
           <text x="${padL - 4}" y="${padT + plotH + 3}" text-anchor="end" font-size="8" fill="var(--txt-3)">-${maxGap}</text>
           <path d="${areaPath}" fill="${fillCol}" />
           <path d="${linePath}" fill="none" stroke="${strokeCol}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
-          <circle cx="${lastC.x.toFixed(1)}" cy="${lastC.y.toFixed(1)}" r="3.5" fill="${strokeCol}" stroke="var(--glass-hi)" stroke-width="1.5" />
+          ${dots}
           <text x="${padL}" y="${H - 3}" font-size="8" fill="var(--txt-3)">Inizio</text>
           <text x="${W - padR}" y="${H - 3}" text-anchor="end" font-size="8" fill="var(--txt-3)">Oggi</text>
         </svg>
+        <div id="gapChartTip" class="chart-tip"><span>Tocca o passa su un punto del grafico</span><span>Distacco</span></div>
       `;
     }
 
@@ -2024,7 +2392,10 @@
       renderAll(); pop("Creato");
     });
 
-    document.getElementById("pRule").addEventListener("change", syncVar);
+    document.getElementById("pRule").addEventListener("change", () => { syncVar(); updatePtsPreview(); });
+    document.getElementById("pPlayer").addEventListener("change", updatePtsPreview);
+    document.getElementById("pMonth").addEventListener("change", updatePtsPreview);
+    document.getElementById("pVarVal").addEventListener("input", updatePtsPreview);
     document.getElementById("ptsForm").addEventListener("submit", (e) => {
       e.preventDefault();
       if (!canPts()) return;
