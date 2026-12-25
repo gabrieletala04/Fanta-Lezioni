@@ -1385,37 +1385,6 @@
       color: var(--txt-2);
     }
 
-    .albo-box {
-      margin-top: 10px;
-      padding: 11px 12px;
-      border-radius: 16px;
-      background: var(--glass-hi);
-      border: 1px solid var(--border);
-    }
-
-    .albo-head {
-      font-size: 0.76rem;
-      font-weight: 900;
-      text-transform: uppercase;
-      letter-spacing: 0.03em;
-      color: var(--blue);
-      margin-bottom: 8px;
-    }
-
-    .albo-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 8px 10px;
-      border-radius: 12px;
-      background: var(--inp);
-      border: 1px solid var(--border);
-      margin-top: 6px;
-      font-size: 0.78rem;
-      flex-wrap: wrap;
-    }
-
     .course-focus-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
@@ -1631,6 +1600,69 @@
       display: flex;
       align-items: center;
       gap: 6px;
+    }
+
+
+    /* Albo dei Vincitori in fondo alla sezione Vincitori */
+    .albo-box {
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: 16px;
+      background: var(--inp);
+      border: 1px solid var(--border);
+    }
+
+    .albo-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+
+    .albo-title {
+      font-size: 0.78rem;
+      font-weight: 900;
+      letter-spacing: 0.02em;
+      color: var(--blue);
+      text-transform: uppercase;
+    }
+
+    .albo-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: 12px;
+      background: var(--glass-hi);
+      border: 1px solid var(--border);
+      margin-top: 7px;
+      font-size: 0.78rem;
+      flex-wrap: wrap;
+    }
+
+    .albo-month-lbl {
+      font-weight: 900;
+      color: var(--txt);
+      text-transform: capitalize;
+    }
+
+    .albo-winner-meta {
+      color: var(--txt-2);
+      font-size: 0.75rem;
+      margin-top: 2px;
+    }
+
+    .albo-pts-badge {
+      font-weight: 900;
+      font-size: 0.74rem;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--blue-bg);
+      color: var(--blue);
+      white-space: nowrap;
     }
 
     .mark svg.ico {
@@ -1939,7 +1971,7 @@
           </div>
         </div>
         <div id="winList"></div>
-        <div id="alboBox" class="albo-box"></div>
+        <div id="alboVincitori" class="albo-box"></div>
       </div>
     </section>
 
@@ -3520,58 +3552,107 @@
         ? st.winners
         : st.winners.filter(w => {
           const pl = getP(w.pid);
-          return pl && courseDisplayName(pCourse(pl)) === chosenC;
+          return pl && pCourse(pl) === chosenC;
         });
       document.getElementById("winList").innerHTML = shownWinners.length
         ? shownWinners.map(w =>
           `<div class="mini-row"><span><b>${mLabel(w.month)}</b> · ${esc(w.name)}</span><span class="pill-val pos">${w.pts}</span></div>`
         ).join("")
-        : `<div class="muted">Nessun vincitore registrato per questo ambito</div>`;
+        : `<div class="muted">Nessun vincitore registrato per questo corso</div>`;
 
-      const alboEl = document.getElementById("alboBox");
+      const alboEl = document.getElementById("alboVincitori");
       if (alboEl) {
         if (chosenC === "__battle__") {
-          const alboRows = ms.map(m => {
-            const topCourse = courseBattleRank(true, m)[0];
-            if (!topCourse) return "";
-            return `<div class="albo-row">
-              <span><b>${esc(mLabel(m))}</b> · ha vinto <b>${esc(topCourse.course)}</b></span>
-              <span class="pill-val pos">media ${esc(topCourse.avgDisplay)} pt/iscr</span>
-            </div>`;
-          }).filter(Boolean).join("");
+          const monthEntries = ms.map(m => {
+            const cBattle = courseBattleRank(true, m);
+            const topC = cBattle[0];
+            return {
+              month: m,
+              winnerName: topC ? topC.course : "-",
+              ptsText: topC ? `${topC.avgDisplay} pt media` : "-",
+              subText: topC ? `Media punti per iscritto (${topC.pts} pt totali · ${topC.membersCount} iscritti)` : "Nessun dato"
+            };
+          });
+          const totBattleTop = courseBattleRank(false, chosenM)[0];
           alboEl.innerHTML = `
-            <div class="albo-head">ALBO DEI VINCITORI · SCONTRO TRA CORSI</div>
-            ${alboRows || '<div class="muted">Nessun mese disponibile nell'albo</div>'}
+            <div class="albo-header">
+              <span class="albo-title">Albo dei vincitori · Scontro tra corsi</span>
+              <span class="pill-val pos">${totBattleTop ? `In testa: ${esc(totBattleTop.course)} (${esc(totBattleTop.avgDisplay)} pt/iscr)` : "Scontro corsi"}</span>
+            </div>
+            ${monthEntries.length
+              ? monthEntries.map(item => `
+                <div class="albo-row">
+                  <div>
+                    <div class="albo-month-lbl">${esc(mLabel(item.month))}</div>
+                    <div class="albo-winner-meta">Ha vinto <b>${esc(item.winnerName)}</b> · ${esc(item.subText)}</div>
+                  </div>
+                  <span class="albo-pts-badge">${esc(item.ptsText)}</span>
+                </div>
+              `).join("")
+              : `<div class="muted">Nessun mese disponibile nell'albo</div>`}
           `;
-        } else if (chosenC !== "__all__") {
-          const alboRows = ms.map(m => {
-            const cMembers = mRank(m).filter(r => courseDisplayName(pCourse(r.p)) === chosenC);
-            const winC = cMembers[0];
-            if (!winC) return "";
-            return `<div class="albo-row">
-              <span><b>${esc(mLabel(m))}</b> · ha vinto <b>${esc(winC.p.name)}</b></span>
-              <span class="pill-val pos">${winC.pts} pt</span>
-            </div>`;
-          }).filter(Boolean).join("");
+        } else if (chosenC === "__all__") {
+          const recordedByMonth = new Map((st.winners || []).map(w => [w.month, w]));
+          const monthEntries = ms.map(m => {
+            const rec = recordedByMonth.get(m);
+            const topR = mRank(m)[0];
+            const name = rec ? rec.name : (topR ? topR.p.name : "-");
+            const pts = rec ? rec.pts : (topR ? topR.pts : 0);
+            const isClosed = (st.closedM || []).includes(m) || Boolean(rec);
+            return {
+              month: m,
+              name,
+              pts,
+              statusLabel: isClosed ? "Chiuso" : "In corso"
+            };
+          });
+          const champBanner = st.champ
+            ? `<span class="pill-val pos">Stagione: ${esc(st.champ.name)} (${st.champ.pts} pt)</span>`
+            : `<span class="pill-val pos">Generale</span>`;
           alboEl.innerHTML = `
-            <div class="albo-head">ALBO DEI VINCITORI · ${esc(chosenC.toUpperCase())}</div>
-            ${alboRows || '<div class="muted">Nessun dato disponibile per questo corso</div>'}
+            <div class="albo-header">
+              <span class="albo-title">Albo dei vincitori · Generale</span>
+              ${champBanner}
+            </div>
+            ${monthEntries.length
+              ? monthEntries.map(item => `
+                <div class="albo-row">
+                  <div>
+                    <div class="albo-month-lbl">${esc(mLabel(item.month))}</div>
+                    <div class="albo-winner-meta">Vincitore: <b>${esc(item.name)}</b> · <span class="muted">${item.statusLabel}</span></div>
+                  </div>
+                  <span class="albo-pts-badge">${item.pts} pt</span>
+                </div>
+              `).join("")
+              : `<div class="muted">Nessun mese disponibile nell'albo</div>`}
           `;
         } else {
-          const alboRows = ms.map(m => {
-            const saved = st.winners.find(w => w.month === m);
-            const topM = mRank(m)[0];
-            const wName = saved ? saved.name : (topM ? topM.p.name : null);
-            const wPts = saved ? saved.pts : (topM ? topM.pts : null);
-            if (!wName) return "";
-            return `<div class="albo-row">
-              <span><b>${esc(mLabel(m))}</b> · ha vinto <b>${esc(wName)}</b></span>
-              <span class="pill-val pos">${wPts} pt</span>
-            </div>`;
-          }).filter(Boolean).join("");
+          const monthEntries = ms.map(m => {
+            const cRows = mRank(m).filter(r => courseDisplayName(pCourse(r.p)) === chosenC);
+            const topP = cRows[0];
+            return {
+              month: m,
+              name: topP ? topP.p.name : "-",
+              pts: topP ? topP.pts : 0
+            };
+          });
+          const totCourseTop = tRank().filter(r => courseDisplayName(pCourse(r.p)) === chosenC)[0];
           alboEl.innerHTML = `
-            <div class="albo-head">ALBO DEI VINCITORI · GENERALE</div>
-            ${alboRows || '<div class="muted">Nessun vincitore mensile disponibile</div>'}
+            <div class="albo-header">
+              <span class="albo-title">Albo dei vincitori · ${esc(chosenC)}</span>
+              <span class="pill-val pos">${totCourseTop ? `Leader corso: ${esc(totCourseTop.p.name)} (${totCourseTop.pts} pt)` : esc(chosenC)}</span>
+            </div>
+            ${monthEntries.length
+              ? monthEntries.map(item => `
+                <div class="albo-row">
+                  <div>
+                    <div class="albo-month-lbl">${esc(mLabel(item.month))}</div>
+                    <div class="albo-winner-meta">Vincitore ${esc(chosenC)}: <b>${esc(item.name)}</b></div>
+                  </div>
+                  <span class="albo-pts-badge">${item.pts} pt</span>
+                </div>
+              `).join("")
+              : `<div class="muted">Nessun mese disponibile per questo corso</div>`}
           `;
         }
       }
