@@ -1321,6 +1321,101 @@
       margin-bottom: 10px;
     }
 
+    .mini-podium-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 8px;
+      align-items: end;
+    }
+
+    .mini-podium-slot {
+      padding: 9px 8px;
+      border-radius: 14px;
+      background: var(--glass-hi);
+      border: 1px solid var(--border);
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 0;
+    }
+
+    .mini-podium-slot.p1 {
+      border-color: var(--blue);
+      box-shadow: 0 6px 16px rgba(37, 99, 235, 0.12);
+      padding-top: 12px;
+      padding-bottom: 12px;
+    }
+
+    .mini-podium-slot.p2 {
+      border-color: rgba(37, 99, 235, 0.30);
+    }
+
+    .mini-podium-slot.p3 {
+      border-color: var(--border);
+    }
+
+    .mini-podium-pos {
+      font-size: 0.66rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--txt-3);
+    }
+
+    .mini-podium-slot.p1 .mini-podium-pos {
+      color: var(--blue);
+    }
+
+    .mini-podium-name {
+      font-size: 0.84rem;
+      font-weight: 800;
+      color: var(--txt);
+      overflow-wrap: anywhere;
+    }
+
+    .mini-podium-pts {
+      font-size: 0.92rem;
+      font-weight: 900;
+      color: var(--blue);
+    }
+
+    .mini-podium-slot.p3 .mini-podium-pts {
+      color: var(--txt-2);
+    }
+
+    .albo-box {
+      margin-top: 10px;
+      padding: 11px 12px;
+      border-radius: 16px;
+      background: var(--glass-hi);
+      border: 1px solid var(--border);
+    }
+
+    .albo-head {
+      font-size: 0.76rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--blue);
+      margin-bottom: 8px;
+    }
+
+    .albo-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: 12px;
+      background: var(--inp);
+      border: 1px solid var(--border);
+      margin-top: 6px;
+      font-size: 0.78rem;
+      flex-wrap: wrap;
+    }
+
     .course-focus-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
@@ -1392,6 +1487,21 @@
       display: inline-flex;
       align-items: center;
       gap: 5px;
+    }
+
+    .bet-payout-guide {
+      margin-bottom: 10px;
+      padding: 9px 12px;
+      border-radius: 14px;
+      background: var(--inp);
+      border: 1px solid var(--border);
+      font-size: 0.76rem;
+      line-height: 1.42;
+      color: var(--txt-2);
+    }
+
+    .bet-payout-guide b {
+      color: var(--txt);
     }
 
     .reg-toggle-strip {
@@ -1734,8 +1844,10 @@
             <button type="button" id="btnToggleMonthBets" class="btn btn-s btn-xs">Mese: Aperte</button>
           </div>
         </div>
-        <div class="notice inf">1° posto Totale: +5 pt · Mensile: +1 pt · Ultimo posto Totale: +5 pt · Mensile: +1 pt · Non modificabili</div>
         <div id="betsStatusNotice" class="bet-status-banner open"></div>
+        <div class="bet-payout-guide">
+          Se indovini il <b>1° posto Totale</b> ricevi <b>+5 punti</b>, se indovini l'<b>Ultimo posto Totale</b> ricevi <b>+5 punti</b>, se indovini il <b>1° posto Mensile</b> ricevi <b>+1 punto</b> e se indovini l'<b>Ultimo posto Mensile</b> ricevi <b>+1 punto</b>.
+        </div>
         <div class="grid" style="margin-bottom:10px;">
           <div class="field own">
             <label for="bActor">Giocatore</label>
@@ -1802,6 +1914,13 @@
           </div>
         </div>
         <div id="overallLead" class="panel b" style="margin-bottom:10px;"></div>
+        <div class="panel" style="margin-bottom:10px;">
+          <div class="field" style="max-width:220px;">
+            <label for="wMonthPick">Mese</label>
+            <select id="wMonthPick"></select>
+          </div>
+          <div id="monthPodiumBox" style="margin-top:8px;"></div>
+        </div>
         <div id="courseWinFocus" class="course-focus-box hidden"></div>
         <div class="panel b" style="margin-bottom:10px;">
           <div class="head-row" style="margin-bottom:6px;">
@@ -1820,6 +1939,7 @@
           </div>
         </div>
         <div id="winList"></div>
+        <div id="alboBox" class="albo-box"></div>
       </div>
     </section>
 
@@ -2059,7 +2179,7 @@
       <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/></svg>
     </button>
     <button type="button" data-s="v-vincitori" aria-label="Vincitori">
-      <svg class="ico" viewBox="0 0 24 24"><path d="M4 18l2-10 6 5 6-5 2 10H4z"/></svg>
+      <svg class="ico" viewBox="0 0 24 24"><rect x="3" y="13" width="5" height="7" rx="1"/><rect x="9.5" y="8" width="5" height="12" rx="1"/><rect x="16" y="15" width="5" height="5" rx="1"/></svg>
     </button>
     <button type="button" data-s="v-regole" aria-label="Regole">
       <svg class="ico" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>
@@ -3268,48 +3388,113 @@
       }).join("");
     }
 
+    function renderSimplePodium(items, unitLabel) {
+      const top3 = [items[0], items[1], items[2]];
+      const slots = [
+        { item: top3[1], cls: "p2", posLbl: "Secondo posto" },
+        { item: top3[0], cls: "p1", posLbl: "Primo posto" },
+        { item: top3[2], cls: "p3", posLbl: "Terzo posto" }
+      ];
+      return `
+        <div class="mini-podium-grid">
+          ${slots.map(s => {
+            if (!s.item) {
+              return `<div class="mini-podium-slot ${s.cls}">
+                <div class="mini-podium-pos">${s.posLbl}</div>
+                <div class="mini-podium-name">—</div>
+                <div class="mini-podium-pts">—</div>
+              </div>`;
+            }
+            return `<div class="mini-podium-slot ${s.cls}">
+              <div class="mini-podium-pos">${s.posLbl}</div>
+              <div class="mini-podium-name">${esc(s.item.name)}</div>
+              <div class="mini-podium-pts">${esc(s.item.pts)} ${unitLabel}</div>
+            </div>`;
+          }).join("")}
+        </div>
+      `;
+    }
+
     function renderWin() {
       const wSel = document.getElementById("wCourse");
       const courses = allCourses();
       const prevW = wSel.value || "__all__";
-      wSel.innerHTML = `<option value="__all__">Generale (tutti i corsi)</option>` +
+      wSel.innerHTML =
+        `<option value="__all__">Generale (tutti i corsi)</option>` +
+        `<option value="__battle__">Scontro tra corsi</option>` +
         courses.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join("");
-      wSel.value = (prevW === "__all__" || courses.includes(prevW)) ? prevW : "__all__";
+      wSel.value = (prevW === "__all__" || prevW === "__battle__" || courses.includes(prevW)) ? prevW : "__all__";
+
+      const mPick = document.getElementById("wMonthPick");
+      const ms = months();
+      const curNowM = curM();
+      const defaultM = ms.includes(curNowM) ? curNowM : (ms[0] || st.month);
+      const prevM = mPick ? mPick.value : "";
+      if (mPick) {
+        mPick.innerHTML = ms.map(m => `<option value="${m}">${mLabel(m)}</option>`).join("");
+        mPick.value = (prevM && ms.includes(prevM)) ? prevM : defaultM;
+      }
+      const chosenM = (mPick && mPick.value) || defaultM;
 
       const chosenC = wSel.value;
-      const tRows = tRank();
-      const filteredTot = chosenC === "__all__" ? tRows : tRows.filter(r => pCourse(r.p) === chosenC);
-      const l = filteredTot[0];
-      const lastInScope = filteredTot.length > 1 ? filteredTot[filteredTot.length - 1] : null;
-      const scopeLbl = chosenC === "__all__" ? "1° Generale" : `1° ${chosenC}`;
-
-      document.getElementById("overallLead").innerHTML = l
-        ? `<div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
-            <div><span class="muted">${scopeLbl} ·</span> <b>${esc(l.p.name)}</b>${lastInScope ? ` <span class="muted">· Ultimo: <b>${esc(lastInScope.p.name)}</b> (${lastInScope.pts})</span>` : ""}</div>
-            <span class="pill-val pos">${l.pts} pt</span>
-          </div>`
-        : `<div class="muted">Nessun giocatore in questo ambito</div>`;
-
       const cFocus = document.getElementById("courseWinFocus");
-      const ms = months();
-      if (chosenC !== "__all__") {
-        cFocus.classList.remove("hidden");
-        const perMonthCards = ms.slice(0, 6).map(m => {
-          const cm = mRank(m).filter(r => pCourse(r.p) === chosenC);
-          const winM = cm[0];
-          const lstM = cm.length > 1 ? cm[cm.length - 1] : null;
-          return `<div class="course-focus-item">
-            <div class="lbl">${mLabel(m)}</div>
-            <div class="val">1°: ${winM ? `${esc(winM.p.name)} (${winM.pts})` : "-"}</div>
-            <div class="muted">Ultimo: ${lstM ? `${esc(lstM.p.name)} (${lstM.pts})` : "-"}</div>
-          </div>`;
-        }).join("");
-        cFocus.innerHTML = `
-          <div style="font-size:0.76rem; font-weight:800; color:var(--blue);">VINCITORI MENSILI · ${esc(chosenC.toUpperCase())}</div>
-          <div class="course-focus-grid">${perMonthCards || '<div class="muted">Nessun mese disponibile</div>'}</div>
+
+      if (chosenC === "__battle__") {
+        const totCBattle = courseBattleRank(false, chosenM);
+        const monCBattle = courseBattleRank(true, chosenM);
+        document.getElementById("overallLead").innerHTML = `
+          <div style="font-size:0.76rem; font-weight:800; color:var(--blue);">PODIO SCONTRO TRA CORSI · TOTALE (MEDIA)</div>
+          ${renderSimplePodium(totCBattle.map(x => ({ name: x.course, pts: x.avgDisplay })), "pt/iscr")}
         `;
-      } else {
+        const mBox = document.getElementById("monthPodiumBox");
+        if (mBox) {
+          mBox.innerHTML = `
+            <div style="font-size:0.76rem; font-weight:800; color:var(--red);">PODIO SCONTRO TRA CORSI · ${esc(mLabel(chosenM).toUpperCase())}</div>
+            ${renderSimplePodium(monCBattle.map(x => ({ name: x.course, pts: x.avgDisplay })), "pt/iscr")}
+          `;
+        }
         cFocus.classList.add("hidden");
+      } else {
+        const tRows = tRank();
+        const filteredTot = chosenC === "__all__" ? tRows : tRows.filter(r => courseDisplayName(pCourse(r.p)) === chosenC);
+        const totTitle = chosenC === "__all__" ? "PODIO TOTALE" : `PODIO TOTALE · ${esc(chosenC.toUpperCase())}`;
+        document.getElementById("overallLead").innerHTML = `
+          <div style="font-size:0.76rem; font-weight:800; color:var(--blue);">${totTitle}</div>
+          ${renderSimplePodium(filteredTot.map(x => ({ name: x.p.name, pts: x.pts })), "pt")}
+        `;
+
+        const mRows = mRank(chosenM);
+        const filteredMon = chosenC === "__all__" ? mRows : mRows.filter(r => courseDisplayName(pCourse(r.p)) === chosenC);
+        const monTitle = chosenC === "__all__"
+          ? `PODIO MENSILE · ${esc(mLabel(chosenM).toUpperCase())}`
+          : `PODIO MENSILE (${esc(chosenC.toUpperCase())}) · ${esc(mLabel(chosenM).toUpperCase())}`;
+        const mBox = document.getElementById("monthPodiumBox");
+        if (mBox) {
+          mBox.innerHTML = `
+            <div style="font-size:0.76rem; font-weight:800; color:var(--red);">${monTitle}</div>
+            ${renderSimplePodium(filteredMon.map(x => ({ name: x.p.name, pts: x.pts })), "pt")}
+          `;
+        }
+
+        if (chosenC !== "__all__") {
+          cFocus.classList.remove("hidden");
+          const perMonthCards = ms.slice(0, 6).map(m => {
+            const cm = mRank(m).filter(r => courseDisplayName(pCourse(r.p)) === chosenC);
+            const winM = cm[0];
+            const lstM = cm.length > 1 ? cm[cm.length - 1] : null;
+            return `<div class="course-focus-item">
+              <div class="lbl">${mLabel(m)}</div>
+              <div class="val">1°: ${winM ? `${esc(winM.p.name)} (${winM.pts})` : "-"}</div>
+              <div class="muted">Ultimo: ${lstM ? `${esc(lstM.p.name)} (${lstM.pts})` : "-"}</div>
+            </div>`;
+          }).join("");
+          cFocus.innerHTML = `
+            <div style="font-size:0.76rem; font-weight:800; color:var(--blue);">VINCITORI MENSILI · ${esc(chosenC.toUpperCase())}</div>
+            <div class="course-focus-grid">${perMonthCards || '<div class="muted">Nessun mese disponibile</div>'}</div>
+          `;
+        } else {
+          cFocus.classList.add("hidden");
+        }
       }
 
       const hist = (st.leadHistory || []).filter(h => {
@@ -3335,13 +3520,61 @@
         ? st.winners
         : st.winners.filter(w => {
           const pl = getP(w.pid);
-          return pl && pCourse(pl) === chosenC;
+          return pl && courseDisplayName(pCourse(pl)) === chosenC;
         });
       document.getElementById("winList").innerHTML = shownWinners.length
         ? shownWinners.map(w =>
           `<div class="mini-row"><span><b>${mLabel(w.month)}</b> · ${esc(w.name)}</span><span class="pill-val pos">${w.pts}</span></div>`
         ).join("")
-        : `<div class="muted">Nessun vincitore registrato per questo corso</div>`;
+        : `<div class="muted">Nessun vincitore registrato per questo ambito</div>`;
+
+      const alboEl = document.getElementById("alboBox");
+      if (alboEl) {
+        if (chosenC === "__battle__") {
+          const alboRows = ms.map(m => {
+            const topCourse = courseBattleRank(true, m)[0];
+            if (!topCourse) return "";
+            return `<div class="albo-row">
+              <span><b>${esc(mLabel(m))}</b> · ha vinto <b>${esc(topCourse.course)}</b></span>
+              <span class="pill-val pos">media ${esc(topCourse.avgDisplay)} pt/iscr</span>
+            </div>`;
+          }).filter(Boolean).join("");
+          alboEl.innerHTML = `
+            <div class="albo-head">ALBO DEI VINCITORI · SCONTRO TRA CORSI</div>
+            ${alboRows || '<div class="muted">Nessun mese disponibile nell'albo</div>'}
+          `;
+        } else if (chosenC !== "__all__") {
+          const alboRows = ms.map(m => {
+            const cMembers = mRank(m).filter(r => courseDisplayName(pCourse(r.p)) === chosenC);
+            const winC = cMembers[0];
+            if (!winC) return "";
+            return `<div class="albo-row">
+              <span><b>${esc(mLabel(m))}</b> · ha vinto <b>${esc(winC.p.name)}</b></span>
+              <span class="pill-val pos">${winC.pts} pt</span>
+            </div>`;
+          }).filter(Boolean).join("");
+          alboEl.innerHTML = `
+            <div class="albo-head">ALBO DEI VINCITORI · ${esc(chosenC.toUpperCase())}</div>
+            ${alboRows || '<div class="muted">Nessun dato disponibile per questo corso</div>'}
+          `;
+        } else {
+          const alboRows = ms.map(m => {
+            const saved = st.winners.find(w => w.month === m);
+            const topM = mRank(m)[0];
+            const wName = saved ? saved.name : (topM ? topM.p.name : null);
+            const wPts = saved ? saved.pts : (topM ? topM.pts : null);
+            if (!wName) return "";
+            return `<div class="albo-row">
+              <span><b>${esc(mLabel(m))}</b> · ha vinto <b>${esc(wName)}</b></span>
+              <span class="pill-val pos">${wPts} pt</span>
+            </div>`;
+          }).filter(Boolean).join("");
+          alboEl.innerHTML = `
+            <div class="albo-head">ALBO DEI VINCITORI · GENERALE</div>
+            ${alboRows || '<div class="muted">Nessun vincitore mensile disponibile</div>'}
+          `;
+        }
+      }
     }
 
     function extraStats(pid) {
@@ -4058,6 +4291,7 @@
     });
 
     document.getElementById("wCourse").addEventListener("change", renderWin);
+    document.getElementById("wMonthPick").addEventListener("change", renderWin);
     document.getElementById("prSel").addEventListener("change", () => { inspectedPid = null; renderPr(); });
     document.getElementById("viewerMePick").addEventListener("change", (e) => {
       const val = e.target.value;
