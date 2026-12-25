@@ -2563,6 +2563,30 @@
       pop("Corso rimosso");
     }
 
+    function toggleNameEdit(forceState) {
+      const box = document.getElementById("nameEditBox");
+      if (!box) return;
+      const nextHidden = typeof forceState === "boolean" ? !forceState : !box.classList.contains("hidden");
+      box.classList.toggle("hidden", nextHidden);
+      if (!nextHidden) {
+        const inp = document.getElementById("prNameInput");
+        if (inp) { inp.focus(); inp.select(); }
+      }
+    }
+
+    function saveName(pid) {
+      if (!canPts()) return;
+      const p = getP(pid);
+      const inp = document.getElementById("prNameInput");
+      if (!p || !inp) return;
+      const nextName = inp.value.trim().slice(0, 24);
+      if (!nextName) { pop("Inserisci un nome"); return; }
+      p.name = nextName;
+      save();
+      renderAll();
+      pop("Nome aggiornato");
+    }
+
     function toggleCourseEdit(forceState) {
       const box = document.getElementById("courseEditBox");
       if (!box) return;
@@ -3129,7 +3153,10 @@
           <div style="display:flex; align-items:center; gap:14px; min-width:0; flex:1;">
             <div class="av" style="width:104px; height:104px; font-size:40px; ${avBg(p)} color:#fff;">${face(p)}</div>
             <div style="min-width:0;">
-              <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;"><span style="font-weight:900; font-size:1.15rem; overflow-wrap:anywhere;">${esc(p.name)}</span></div>
+              <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                <span style="font-weight:900; font-size:1.15rem; overflow-wrap:anywhere;">${esc(p.name)}</span>
+                <button type="button" class="btn btn-s btn-xs own" id="btnEditName" onclick="toggleNameEdit()">Modifica nome</button>
+              </div>
               <div style="font-weight:900; font-size:1.7rem; color:var(--blue); line-height:1.2;">${r.pts} <span style="font-size:0.85rem;">punti</span></div>
               <div style="display:flex; align-items:center; gap:6px; font-weight:800;">
                 ${r.pos}° posto
@@ -3141,6 +3168,16 @@
           <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
             <span class="course-tag course-badge-inline">${pCourse(p) ? `${courseLogoSvg(pCourse(p))}<span>${esc(courseDisplayName(pCourse(p)))}</span>` : "Nessun corso"}</span>
             <button type="button" class="btn btn-s btn-xs own" id="btnEditCourse" onclick="toggleCourseEdit()">Modifica corso</button>
+          </div>
+        </div>
+        <div id="nameEditBox" class="panel hidden own" style="margin-top:10px;">
+          <div style="display:flex; gap:8px; align-items:flex-end; flex-wrap:wrap;">
+            <div class="field" style="flex:1; min-width:180px;">
+              <label for="prNameInput">Nome del profilo</label>
+              <input type="text" id="prNameInput" value="${esc(p.name)}" maxlength="24" onkeydown="if(event.key==='Enter'){event.preventDefault();saveName('${esc(p.id)}');}" />
+            </div>
+            <button type="button" class="btn btn-b btn-xs" onclick="saveName('${esc(p.id)}')">Salva nome</button>
+            <button type="button" class="btn btn-s btn-xs" onclick="toggleNameEdit(false)">Annulla</button>
           </div>
         </div>
         <div id="courseEditBox" class="panel hidden own" style="margin-top:10px;">
