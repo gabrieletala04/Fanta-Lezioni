@@ -1689,7 +1689,409 @@
       gap: 5px;
     }
 
-  </style>
+  
+    /* ==========================================================================
+       SEZIONE RECAP — STILE STORIE, BOLLLE IN SUSPENSE & STELLA BRILLANTE
+       ========================================================================== */
+    @keyframes recapStarPulse {
+      0%, 100% {
+        transform: scale(1) rotate(0deg);
+        filter: drop-shadow(0 0 4px rgba(250, 204, 21, 0.7)) drop-shadow(0 0 9px rgba(37, 99, 235, 0.45));
+      }
+      50% {
+        transform: scale(1.16) rotate(8deg);
+        filter: drop-shadow(0 0 8px rgba(250, 204, 21, 0.98)) drop-shadow(0 0 15px rgba(225, 29, 72, 0.55));
+      }
+    }
+
+    @keyframes recapSparkTwinkle {
+      0%, 100% { opacity: 0.15; transform: scale(0.65); }
+      50% { opacity: 1; transform: scale(1.25); }
+    }
+
+    nav.bar button.recap-star-active {
+      position: relative;
+      color: #f59e0b;
+      background: radial-gradient(circle at 50% 45%, rgba(250, 204, 21, 0.24), transparent 72%);
+    }
+
+    nav.bar button.recap-star-active:not(.active) svg.ico {
+      animation: recapStarPulse 1.55s ease-in-out infinite;
+    }
+
+    nav.bar button.recap-star-active::before,
+    nav.bar button.recap-star-active::after {
+      content: "✦";
+      position: absolute;
+      font-size: 8px;
+      line-height: 1;
+      color: #fbbf24;
+      pointer-events: none;
+      animation: recapSparkTwinkle 1.3s ease-in-out infinite;
+    }
+
+    nav.bar button.recap-star-active::before {
+      top: 4px;
+      right: 6px;
+    }
+
+    nav.bar button.recap-star-active::after {
+      bottom: 6px;
+      left: 6px;
+      animation-delay: 0.65s;
+    }
+
+    .recap-locked-box {
+      text-align: center;
+      padding: 28px 16px;
+      border-radius: 20px;
+      background: var(--inp);
+      border: 1px solid var(--border);
+    }
+
+    .recap-lock-circle {
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      margin: 0 auto 12px;
+      display: grid;
+      place-items: center;
+      background: var(--red-bg);
+      color: var(--red);
+      border: 1.5px solid rgba(225, 29, 72, 0.3);
+    }
+
+    .recap-story-bars {
+      display: grid;
+      gap: 5px;
+      margin-bottom: 12px;
+    }
+
+    .recap-sbar {
+      height: 4px;
+      border-radius: 999px;
+      background: var(--border);
+      overflow: hidden;
+      cursor: pointer;
+    }
+
+    .recap-sbar > i {
+      display: block;
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--blue), var(--red));
+      transition: width 0.28s ease;
+    }
+
+    .recap-sbar.done > i {
+      width: 100%;
+    }
+
+    .recap-sbar.now > i {
+      width: 100%;
+      background: linear-gradient(90deg, #f59e0b, var(--blue), var(--red));
+    }
+
+    .recap-stage {
+      position: relative;
+      min-height: 360px;
+      border-radius: 22px;
+      padding: 16px 14px 18px;
+      background: radial-gradient(circle at 20% 10%, var(--blue-bg), transparent 52%),
+                  radial-gradient(circle at 85% 85%, var(--red-bg), transparent 55%),
+                  var(--inp);
+      border: 1px solid var(--glass-line);
+      overflow: hidden;
+      user-select: none;
+    }
+
+    .recap-tap-l, .recap-tap-r {
+      position: absolute;
+      top: 56px;
+      bottom: 64px;
+      width: 24%;
+      z-index: 4;
+      cursor: pointer;
+    }
+    .recap-tap-l { left: 0; }
+    .recap-tap-r { right: 0; }
+
+    .recap-slide-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+      position: relative;
+      z-index: 5;
+    }
+
+    .recap-slide-kicker {
+      font-size: 0.7rem;
+      font-weight: 900;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--blue);
+    }
+
+    .recap-slide-title {
+      font-size: 1.18rem;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      margin-top: 2px;
+    }
+
+    .recap-bubbles-arena {
+      position: relative;
+      height: 228px;
+      margin: 8px 0 12px;
+      border-radius: 18px;
+      background: var(--glass);
+      border: 1px solid var(--border);
+      overflow: hidden;
+    }
+
+    @keyframes bubbleFloatA {
+      0%, 100% { transform: translate(0px, 14px) scale(0.97); }
+      33% { transform: translate(22px, -18px) scale(1.04); }
+      66% { transform: translate(-18px, -6px) scale(0.98); }
+    }
+
+    @keyframes bubbleFloatB {
+      0%, 100% { transform: translate(0px, -12px) scale(1.02); }
+      33% { transform: translate(-24px, 16px) scale(0.96); }
+      66% { transform: translate(16px, 8px) scale(1.05); }
+    }
+
+    @keyframes bubbleFloatC {
+      0%, 100% { transform: translate(0px, 8px) scale(0.99); }
+      33% { transform: translate(14px, 18px) scale(1.03); }
+      66% { transform: translate(-22px, -16px) scale(0.95); }
+    }
+
+    .recap-bubble {
+      position: absolute;
+      width: 96px;
+      height: 96px;
+      border-radius: 50%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 6px;
+      background: var(--glass-hi);
+      border: 2px solid var(--glass-line);
+      box-shadow: var(--shadow);
+      transition: transform 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease;
+    }
+
+    .recap-bubble.slot-0 { top: 18px; left: calc(50% - 48px); }
+    .recap-bubble.slot-1 { bottom: 14px; left: 10%; }
+    .recap-bubble.slot-2 { bottom: 14px; right: 10%; }
+
+    .recap-bubble.suspense.slot-0 { animation: bubbleFloatA 2.2s ease-in-out infinite; }
+    .recap-bubble.suspense.slot-1 { animation: bubbleFloatB 2.4s ease-in-out infinite; }
+    .recap-bubble.suspense.slot-2 { animation: bubbleFloatC 2.1s ease-in-out infinite; }
+
+    .recap-bubble.revealed-3 {
+      border-color: var(--txt-3);
+      animation: none;
+    }
+
+    .recap-bubble.revealed-2 {
+      border-color: var(--blue);
+      animation: none;
+    }
+
+    .recap-bubble.revealed-1 {
+      border-color: #f59e0b;
+      box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.28), var(--shadow);
+      transform: scale(1.08);
+      animation: none;
+    }
+
+    .recap-b-q {
+      font-size: 1.55rem;
+      font-weight: 900;
+      line-height: 1;
+      color: var(--blue);
+    }
+
+    .recap-b-name {
+      font-size: 0.76rem;
+      font-weight: 800;
+      line-height: 1.15;
+      max-width: 84px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .recap-b-pts {
+      font-size: 0.72rem;
+      font-weight: 900;
+      color: var(--blue);
+      margin-top: 2px;
+    }
+
+    .recap-b-pos {
+      font-size: 0.62rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      color: var(--txt-3);
+      margin-bottom: 1px;
+    }
+
+    .recap-bubble.revealed-1 .recap-b-pos { color: #d97706; }
+
+    .recap-winner-banner {
+      padding: 12px 14px;
+      border-radius: 16px;
+      background: var(--glass-hi);
+      border: 1.5px solid rgba(245, 158, 11, 0.55);
+      text-align: center;
+      position: relative;
+      z-index: 5;
+    }
+
+    .recap-contrib-list {
+      margin-top: 10px;
+      display: grid;
+      gap: 6px;
+      position: relative;
+      z-index: 5;
+    }
+
+    .recap-firework-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 6;
+      overflow: hidden;
+    }
+
+    @keyframes fwBurst {
+      0% { opacity: 0; transform: translate(0, 0) scale(0.2); }
+      25% { opacity: 1; }
+      100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(1.15); }
+    }
+
+    .recap-spark {
+      position: absolute;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      animation: fwBurst 1.35s ease-out infinite;
+    }
+
+    .recap-personal-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+      gap: 8px;
+      position: relative;
+      z-index: 5;
+    }
+
+    .recap-p-card {
+      padding: 11px;
+      border-radius: 15px;
+      background: var(--glass-hi);
+      border: 1px solid var(--border);
+    }
+
+    .recap-p-lbl {
+      font-size: 0.66rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: var(--txt-3);
+    }
+
+    .recap-p-val {
+      font-size: 1.08rem;
+      font-weight: 900;
+      margin-top: 3px;
+      color: var(--txt);
+    }
+
+    .recap-nav-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .recap-intro-box {
+      position: relative;
+      min-height: 248px;
+      border-radius: 18px;
+      background: var(--glass);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 20px 14px;
+      overflow: hidden;
+      z-index: 5;
+    }
+
+    @keyframes introStarPop {
+      0%, 100% {
+        opacity: 0.2;
+        transform: scale(0.55) rotate(-12deg);
+      }
+      50% {
+        opacity: 1;
+        transform: scale(1.25) rotate(12deg);
+      }
+    }
+
+    .recap-intro-stars {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .recap-intro-star {
+      position: absolute;
+      font-size: 16px;
+      line-height: 1;
+      animation: introStarPop 1.8s ease-in-out infinite;
+    }
+
+    .recap-intro-headline {
+      position: relative;
+      z-index: 2;
+      font-size: 1.32rem;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+    }
+
+    .recap-intro-sub {
+      position: relative;
+      z-index: 2;
+      max-width: 300px;
+      margin-top: 8px;
+      font-size: 0.8rem;
+      color: var(--txt-2);
+    }
+
+    .recap-start-btn {
+      position: relative;
+      z-index: 2;
+      margin-top: 16px;
+      padding: 10px 22px;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      font-weight: 900;
+      box-shadow: 0 8px 20px rgba(37, 99, 235, 0.25);
+    }
+</style>
 </head>
 <body>
   <!-- Sfondo animabile con orbe blu e rosso -->
@@ -2178,7 +2580,18 @@
     </section>
   </div>
 
-  <!-- Barra di navigazione inferiore -->
+      <!-- 7. RECAP -->
+    <section id="v-recap" class="sec hidden">
+      <div class="card">
+        <div class="head-row">
+          <h2>Recap</h2>
+          <button type="button" id="btnToggleRecapMode" class="btn btn-b btn-xs own">Attiva Recap</button>
+        </div>
+        <div id="recapContent"></div>
+      </div>
+    </section>
+
+<!-- Barra di navigazione inferiore -->
   <input type="file" id="filePhoto" accept="image/*" class="hidden" />
 
   <div id="crop" class="hidden" role="dialog" aria-modal="true" aria-label="Ritaglia foto" style="position:fixed; inset:0; z-index:40; display:flex; align-items:center; justify-content:center; padding:16px; background:rgba(2,6,23,0.75);">
@@ -2197,7 +2610,7 @@
     </div>
   </div>
 
-  <nav class="bar" aria-label="Navigazione" style="grid-template-columns: repeat(7, 1fr);">
+    <nav class="bar" aria-label="Navigazione" style="grid-template-columns: repeat(8, 1fr);">
     <button type="button" class="active" data-s="v-classifica" aria-label="Classifica">
       <svg class="ico" viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4z"/></svg>
     </button>
@@ -2218,6 +2631,9 @@
     </button>
     <button type="button" data-s="v-profilo" aria-label="Profilo">
       <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-3.3 3.6-6 8-6s8 2.7 8 6"/></svg>
+    </button>
+    <button type="button" data-s="v-recap" aria-label="Recap">
+      <svg class="ico" viewBox="0 0 24 24"><polygon points="12 2.5 14.9 8.6 21.6 9.5 16.7 14.2 17.9 20.9 12 17.7 6.1 20.9 7.3 14.2 2.4 9.5 9.1 8.6 12 2.5"/></svg>
     </button>
   </nav>
 
@@ -2292,7 +2708,8 @@
         champ: null,
         wheel: { weekKey: "", bonusRuleId: "", malusRuleId: "", spunAt: 0 },
         leadHistory: [],
-        courses: ["ACC", "SOSTENIBILITÀ", "PATRIMONIO"]
+        courses: ["ACC", "SOSTENIBILITÀ", "PATRIMONIO"],
+        recapActive: false
       };
     }
 
@@ -2304,7 +2721,7 @@
     st.theme = local(KEY + "_theme") || "light";
 
     // Archivio condiviso: app/main (profili, regole, scommesse) + un documento di punti per mese
-    const SHARED = ["players", "rules", "sBets", "mBets", "sLastBets", "mLastBets", "betsOpen", "winners", "closedM", "closedS", "champ", "wheel", "leadHistory", "courses"];
+    const SHARED = ["players", "rules", "sBets", "mBets", "sLastBets", "mLastBets", "betsOpen", "winners", "closedM", "closedS", "champ", "wheel", "leadHistory", "courses", "recapActive"];
     let db = null, owner = false, ready = false, pending = 0, latest = null;
     let stored = {};
     let queue = Promise.resolve();
@@ -4180,7 +4597,482 @@
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
-    function renderAll() {
+    
+    // ========================================================================
+    // MODULO RECAP — STORIE IN STILE INSTAGRAM & SUSPENSE A 3 BOLLE
+    // ========================================================================
+    let recapSlideIdx = 0;
+    let recapTimer = null;
+    let recapPhase = "suspense"; // "suspense" | "third" | "second" | "winner"
+    let recapTick = 0;
+    let recapAnimKey = "";
+
+    function recapStoriesList() {
+      const courses = ["ACC", "SOSTENIBILITÀ", "PATRIMONIO"];
+      const list = [
+        { id: "intro", kind: "intro", kicker: "BENVENUTO", title: "Ecco il tuo recap!" }
+      ];
+      courses.forEach(c => {
+        list.push({ id: "course_" + c, kind: "course", course: c, kicker: "CORSO", title: c });
+      });
+      list.push({ id: "battle", kind: "battle", kicker: "SFIDA", title: "Scontro tra corsi" });
+      list.push({ id: "overall", kind: "overall", kicker: "FINALE", title: "Vincitore generale" });
+      list.push({ id: "personal_numbers", kind: "numbers", kicker: "PERSONALE", title: "I tuoi numeri" });
+      list.push({ id: "personal_bets", kind: "bets", kicker: "PERSONALE", title: "Le tue scommesse" });
+      return list;
+    }
+
+    function renderIntroSlideHtml() {
+      const starSpecs = [
+        { x: "12%", y: "16%", sz: "15px", col: "#f59e0b", del: "0s", glyph: "✦" },
+        { x: "84%", y: "14%", sz: "18px", col: "#2563eb", del: "0.25s", glyph: "★" },
+        { x: "20%", y: "74%", sz: "17px", col: "#e11d48", del: "0.5s", glyph: "✦" },
+        { x: "80%", y: "72%", sz: "15px", col: "#fbbf24", del: "0.75s", glyph: "✦" },
+        { x: "48%", y: "10%", sz: "14px", col: "#60a5fa", del: "0.95s", glyph: "✦" },
+        { x: "10%", y: "44%", sz: "13px", col: "#f59e0b", del: "1.15s", glyph: "★" },
+        { x: "88%", y: "44%", sz: "14px", col: "#fb7185", del: "1.35s", glyph: "✦" }
+      ];
+      const starsHtml = starSpecs.map(s =>
+        `<span class="recap-intro-star" style="left:${s.x}; top:${s.y}; font-size:${s.sz}; color:${s.col}; animation-delay:${s.del};">${s.glyph}</span>`
+      ).join("");
+      return `
+        <div class="recap-intro-box">
+          <div class="recap-intro-stars" aria-hidden="true">${starsHtml}</div>
+          <div class="recap-intro-headline">Ecco il tuo recap!</div>
+          <div class="recap-intro-sub">Premi Inizia per scoprire i podi dei corsi, lo scontro, il vincitore generale e i tuoi numeri.</div>
+          <button type="button" class="btn btn-b recap-start-btn" onclick="goRecapSlide(1)">Inizia</button>
+        </div>
+      `;
+    }
+
+    function stopRecapTimers() {
+      if (recapTimer) {
+        clearInterval(recapTimer);
+        recapTimer = null;
+      }
+    }
+
+    function startRecapSuspense(slideId) {
+      stopRecapTimers();
+      recapPhase = "suspense";
+      recapTick = 0;
+      recapAnimKey = slideId + "_" + Date.now();
+      const arena = document.getElementById("recapArena");
+      if (arena) paintRecapArena(slideId);
+
+      // Suspense prolungata: bolle con '?' che salgono e si intrecciano, poi 3°, 2°, 1°
+      recapTimer = setInterval(() => {
+        recapTick++;
+        if (recapTick === 18) {
+          recapPhase = "third";
+        } else if (recapTick === 32) {
+          recapPhase = "second";
+        } else if (recapTick >= 46) {
+          recapPhase = "winner";
+          clearInterval(recapTimer);
+          recapTimer = null;
+        }
+        paintRecapArena(slideId);
+      }, 150);
+    }
+
+    function courseContenders(courseName) {
+      const rows = tRank().filter(r => courseDisplayName(pCourse(r.p)) === courseDisplayName(courseName));
+      return rows.slice(0, 3).map(r => ({
+        id: r.p.id,
+        name: r.p.name,
+        pts: r.pts,
+        sub: `${r.pts} pt`,
+        logoHtml: ""
+      }));
+    }
+
+    function battleContenders() {
+      const rows = courseBattleRank(false, st.month);
+      return rows.slice(0, 3).map(r => ({
+        id: r.course,
+        name: r.course,
+        pts: Number(r.avgDisplay) || 0,
+        sub: `${r.avgDisplay} media`,
+        logoHtml: courseLogoSvg(r.course)
+      }));
+    }
+
+    function overallContenders() {
+      return tRank().slice(0, 3).map(r => ({
+        id: r.p.id,
+        name: r.p.name,
+        pts: r.pts,
+        sub: `${r.pts} pt`,
+        logoHtml: ""
+      }));
+    }
+
+    function fireworksHtml() {
+      if (recapPhase !== "winner") return "";
+      const colors = ["#2563eb", "#e11d48", "#f59e0b", "#60a5fa", "#fb7185", "#10b981"];
+      const sparks = [];
+      for (let i = 0; i < 24; i++) {
+        const angle = (i / 24) * Math.PI * 2;
+        const dist = 48 + (i % 3) * 24;
+        const dx = Math.round(Math.cos(angle) * dist);
+        const dy = Math.round(Math.sin(angle) * dist);
+        const col = colors[i % colors.length];
+        const left = 20 + ((i * 19) % 60);
+        const top = 22 + ((i * 29) % 52);
+        const delay = ((i % 6) * 0.18).toFixed(2);
+        sparks.push(`<span class="recap-spark" style="left:${left}%; top:${top}%; background:${col}; --dx:${dx}px; --dy:${dy}px; animation-delay:${delay}s;"></span>`);
+      }
+      return `<div class="recap-firework-layer" aria-hidden="true">${sparks.join("")}</div>`;
+    }
+
+    function paintRecapArena(slideId) {
+      const arena = document.getElementById("recapArena");
+      const footer = document.getElementById("recapSlideFooter");
+      if (!arena || !footer) return;
+
+      let contenders = [];
+      let isBattle = false;
+      let courseFilterName = "";
+
+      if (slideId.startsWith("course_")) {
+        courseFilterName = slideId.replace("course_", "");
+        contenders = courseContenders(courseFilterName);
+      } else if (slideId === "battle") {
+        contenders = battleContenders();
+        isBattle = true;
+      } else if (slideId === "overall") {
+        contenders = overallContenders();
+      } else {
+        return;
+      }
+
+      const slots = [0, 1, 2].map(idx => {
+        const c = contenders[idx];
+        const fakeScore = ((recapTick * 7 + idx * 13) % 99) + 1;
+        let stateCls = "suspense";
+        let posBadge = "";
+        let inner = "";
+
+        const show3 = recapPhase === "third" || recapPhase === "second" || recapPhase === "winner";
+        const show2 = recapPhase === "second" || recapPhase === "winner";
+        const show1 = recapPhase === "winner";
+
+        // idx 0 = 1° posto (in alto), idx 1 = 2° posto, idx 2 = 3° posto
+        if (idx === 2 && show3) {
+          stateCls = "revealed-3";
+          posBadge = "3° posto";
+        } else if (idx === 1 && show2) {
+          stateCls = "revealed-2";
+          posBadge = "2° posto";
+        } else if (idx === 0 && show1) {
+          stateCls = "revealed-1";
+          posBadge = "1° posto";
+        }
+
+        if (stateCls === "suspense") {
+          inner = isBattle && c?.logoHtml
+            ? `<div style="color:var(--blue); margin-bottom:2px;">${c.logoHtml}</div><div class="recap-b-q">?</div><div class="recap-b-pts">+${fakeScore}</div>`
+            : `<div class="recap-b-q">?</div><div class="recap-b-pts">+${fakeScore}</div>`;
+        } else if (!c) {
+          inner = `<div class="recap-b-pos">${posBadge}</div><div class="recap-b-name">-</div>`;
+        } else {
+          inner = `
+            <div class="recap-b-pos">${posBadge}</div>
+            ${isBattle && c.logoHtml ? `<div style="color:var(--blue); line-height:1; margin-bottom:1px;">${c.logoHtml}</div>` : ""}
+            <div class="recap-b-name">${esc(c.name)}</div>
+            <div class="recap-b-pts">${esc(c.sub)}</div>
+          `;
+        }
+
+        return `<div class="recap-bubble slot-${idx} ${stateCls}">${inner}</div>`;
+      });
+
+      arena.innerHTML = `${fireworksHtml()}${slots.join("")}`;
+
+      if (recapPhase !== "winner") {
+        footer.innerHTML = "";
+        return;
+      }
+
+      const champ = contenders[0];
+      let contribHtml = "";
+      if (isBattle && champ) {
+        const winMembers = tRank().filter(r => courseDisplayName(pCourse(r.p)) === champ.id);
+        contribHtml = `
+          <div class="recap-contrib-list">
+            <div class="muted" style="font-weight:800;">Classifica interna · ${esc(champ.id)}</div>
+            ${winMembers.length ? winMembers.map((m, i) => `
+              <div class="mini-row">
+                <span><b>${i + 1}°</b> ${esc(m.p.name)}</span>
+                <span class="pill-val pos">${m.pts} pt</span>
+              </div>
+            `).join("") : `<div class="muted">Nessun iscritto nel corso vincente</div>`}
+          </div>
+        `;
+      } else if (courseFilterName && champ) {
+        const courseMembers = tRank().filter(r => courseDisplayName(pCourse(r.p)) === courseDisplayName(courseFilterName));
+        contribHtml = `
+          <div class="recap-contrib-list">
+            <div class="muted" style="font-weight:800;">Piazzamenti in ${esc(courseFilterName)}</div>
+            ${courseMembers.map((m, i) => `
+              <div class="mini-row">
+                <span><b>${i + 1}°</b> ${esc(m.p.name)}</span>
+                <span class="pill-val pos">${m.pts} pt</span>
+              </div>
+            `).join("")}
+          </div>
+        `;
+      }
+
+      footer.innerHTML = `
+        <div class="recap-winner-banner">
+          <div style="font-size:0.68rem; font-weight:900; color:#d97706; text-transform:uppercase;">Vincitore</div>
+          <div style="font-size:1.15rem; font-weight:900; margin-top:2px;">${champ ? esc(champ.name) : "-"}</div>
+          <div class="muted" style="font-weight:800; margin-top:2px;">${champ ? esc(champ.sub) : ""}</div>
+        </div>
+        ${contribHtml}
+      `;
+    }
+
+    function personalAnalytics(pid) {
+      const p = getP(pid);
+      if (!p) return null;
+      const list = cache.filter(l => l.pid === pid);
+      const totPts = list.reduce((a, b) => a + Number(b.delta || 0), 0);
+      const bonusCount = list.filter(l => Number(l.delta) > 0).length;
+      const malusCount = list.filter(l => Number(l.delta) < 0).length;
+      const sInfo = streakInfo(pid);
+      const sevenDayBonuses = sInfo.awards.length;
+
+      // Muro anti-malus: intervallo massimo in giorni tra malus (o dall'inizio)
+      const malusDayNums = [...new Set(list.filter(l => Number(l.delta) < 0).map(l => dayNum(l.ts)))].sort((a, b) => a - b);
+      let bestWall = sInfo.days;
+      if (malusDayNums.length) {
+        let prev = sInfo.startDay - 1;
+        malusDayNums.forEach(d => {
+          bestWall = Math.max(bestWall, Math.max(0, d - prev - 1));
+          prev = d;
+        });
+        bestWall = Math.max(bestWall, Math.max(0, sInfo.today - prev));
+      }
+
+      // Scia più calda e più fredda per giornata
+      const perDay = {};
+      list.forEach(l => {
+        const k = dayNum(l.ts);
+        perDay[k] = (perDay[k] || 0) + Number(l.delta || 0);
+      });
+      const dayEntries = Object.entries(perDay).map(([k, v]) => ({ d: Number(k), v: Number(v) }));
+      const hottest = [...dayEntries].sort((a, b) => b.v - a.v)[0];
+      const coldest = [...dayEntries].sort((a, b) => a.v - b.v)[0];
+
+      // Peso nel corso
+      const cName = courseDisplayName(pCourse(p));
+      let courseWeightText = "Nessun corso";
+      let courseRankText = "-";
+      if (cName) {
+        const cRows = tRank().filter(r => courseDisplayName(pCourse(r.p)) === cName);
+        const idx = cRows.findIndex(r => r.p.id === pid);
+        courseRankText = idx >= 0 ? `${idx + 1}° su ${cRows.length}` : "-";
+        const cSum = cRows.reduce((a, r) => a + Math.max(0, r.pts), 0);
+        const share = cSum > 0 ? Math.max(0, Math.round((Math.max(0, totPts) / cSum) * 100)) : 0;
+        courseWeightText = `${share}% dei punti positivi`;
+      }
+
+      // Conteggio scommesse indovinate
+      const totFirstId = tRank()[0]?.p.id;
+      const totLastId = tRank().length > 1 ? tRank()[tRank().length - 1].p.id : null;
+      const mKey = st.month || curM();
+      const monFirstId = mRank(mKey)[0]?.p.id;
+      const monLastId = mRank(mKey).length > 1 ? mRank(mKey)[mRank(mKey).length - 1].p.id : null;
+
+      const s1 = (st.sBets || {})[pid];
+      const sl = (st.sLastBets || {})[pid];
+      const m1 = ((st.mBets || {})[mKey] || {})[pid];
+      const ml = ((st.mLastBets || {})[mKey] || {})[pid];
+
+      const hits = [
+        s1 && totFirstId && s1 === totFirstId,
+        sl && totLastId && sl === totLastId,
+        m1 && monFirstId && m1 === monFirstId,
+        ml && monLastId && ml === monLastId
+      ].filter(Boolean).length;
+
+      // Ritratto automatico dell'anno
+      let portrait = "Giocatore completo";
+      if (hits >= 2) portrait = "Cacciatore di scommesse";
+      else if (bestWall >= 14 || sevenDayBonuses >= 2) portrait = "Muro d'acciaio";
+      else if (bonusCount >= malusCount + 3 && totPts > 0) portrait = "Macchina da bonus";
+      else if (malusCount > bonusCount) portrait = "Sopravvissuto";
+
+      return {
+        p, totPts, bonusCount, malusCount, bestWall, sevenDayBonuses,
+        hottest, coldest, cName, courseWeightText, courseRankText,
+        s1, sl, m1, ml, hits, portrait
+      };
+    }
+
+    function renderPersonalSlideHtml(kind) {
+      const activePid = (!canPts() && local(KEY + "_viewer_me") && getP(local(KEY + "_viewer_me")))
+        ? local(KEY + "_viewer_me")
+        : (document.getElementById("prSel")?.value || st.me || st.players[0]?.id);
+      const info = personalAnalytics(activePid);
+      if (!info) {
+        return `<div class="muted">Seleziona il tuo giocatore nella scheda Profilo per vedere il recap personale.</div>`;
+      }
+
+      if (kind === "numbers") {
+        const hotTxt = info.hottest ? `${info.hottest.v > 0 ? "+" : ""}${info.hottest.v} pt (${shortDay(numDate(info.hottest.d))})` : "-";
+        const coldTxt = info.coldest ? `${info.coldest.v > 0 ? "+" : ""}${info.coldest.v} pt (${shortDay(numDate(info.coldest.d))})` : "-";
+        return `
+          <div style="margin-bottom:10px; display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+            <div><b>${esc(info.p.name)}</b> <span class="muted">· ${info.cName ? esc(info.cName) : "Senza corso"}</span></div>
+            <span class="pill-val pos">${esc(info.portrait)}</span>
+          </div>
+          <div class="recap-personal-grid">
+            <div class="recap-p-card">
+              <div class="recap-p-lbl">Punti totali</div>
+              <div class="recap-p-val" style="color:var(--blue);">${info.totPts} pt</div>
+            </div>
+            <div class="recap-p-card">
+              <div class="recap-p-lbl">Muro anti-malus</div>
+              <div class="recap-p-val">${info.bestWall} gg</div>
+              <div class="muted">${info.sevenDayBonuses} bonus da 7 gg</div>
+            </div>
+            <div class="recap-p-card">
+              <div class="recap-p-lbl">Peso nel corso</div>
+              <div class="recap-p-val">${esc(info.courseRankText)}</div>
+              <div class="muted">${esc(info.courseWeightText)}</div>
+            </div>
+            <div class="recap-p-card">
+              <div class="recap-p-lbl">Giornata più calda</div>
+              <div class="recap-p-val" style="color:var(--blue);">${esc(hotTxt)}</div>
+            </div>
+            <div class="recap-p-card">
+              <div class="recap-p-lbl">Giornata più fredda</div>
+              <div class="recap-p-val" style="color:var(--red);">${esc(coldTxt)}</div>
+            </div>
+          </div>
+        `;
+      }
+
+      const nameOf = (id) => id ? (getP(id)?.name || "-") : "Non impostata";
+      const rows = [
+        { lbl: "1° posto Totale (+5)", val: nameOf(info.s1) },
+        { lbl: "Ultimo posto Totale (+5)", val: nameOf(info.sl) },
+        { lbl: "1° posto Mensile (+1)", val: nameOf(info.m1) },
+        { lbl: "Ultimo posto Mensile (+1)", val: nameOf(info.ml) }
+      ];
+      return `
+        <div style="margin-bottom:10px; display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+          <b>${esc(info.p.name)}</b>
+          <span class="pill-val pos">Centrate: ${info.hits}/4</span>
+        </div>
+        <div class="recap-personal-grid">
+          ${rows.map(r => `
+            <div class="recap-p-card">
+              <div class="recap-p-lbl">${esc(r.lbl)}</div>
+              <div class="recap-p-val">${esc(r.val)}</div>
+            </div>
+          `).join("")}
+        </div>
+      `;
+    }
+
+    function goRecapSlide(nextIdx) {
+      const stories = recapStoriesList();
+      if (!stories.length) return;
+      recapSlideIdx = Math.max(0, Math.min(stories.length - 1, nextIdx));
+      renderRecap();
+    }
+
+    function renderRecap() {
+      const btnToggle = document.getElementById("btnToggleRecapMode");
+      const starBtn = document.querySelector('nav.bar button[data-s="v-recap"]');
+      const active = Boolean(st.recapActive);
+
+      if (starBtn) {
+        starBtn.classList.toggle("recap-star-active", active);
+      }
+      if (btnToggle) {
+        btnToggle.textContent = active ? "Disattiva Recap" : "Attiva Recap";
+        btnToggle.className = "btn btn-xs own " + (active ? "btn-r" : "btn-b");
+      }
+
+      const box = document.getElementById("recapContent");
+      if (!box) return;
+
+      if (!active) {
+        stopRecapTimers();
+        box.innerHTML = `
+          <div class="recap-locked-box">
+            <div class="recap-lock-circle" aria-hidden="true">
+              <svg class="ico" style="width:24px; height:24px;" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+            </div>
+            <div style="font-weight:900; font-size:0.98rem;">Questa sezione è bloccata finché l'amministratore non la attiverà</div>
+            <div class="muted" style="margin-top:6px;">Quando l'amministratore attiva la modalità Recap, si sbloccano le storie animate dei corsi, dello scontro, del vincitore generale e del tuo profilo.</div>
+          </div>
+        `;
+        return;
+      }
+
+      const stories = recapStoriesList();
+      if (recapSlideIdx >= stories.length) recapSlideIdx = 0;
+      const cur = stories[recapSlideIdx];
+
+      const barsHtml = stories.map((s, i) => {
+        const cls = i < recapSlideIdx ? "recap-sbar done" : (i === recapSlideIdx ? "recap-sbar now" : "recap-sbar");
+        return `<div class="${cls}" onclick="goRecapSlide(${i})" title="${esc(s.title)}"><i></i></div>`;
+      }).join("");
+
+      const isIntroSlide = cur.kind === "intro";
+      const isArenaSlide = cur.kind === "course" || cur.kind === "battle" || cur.kind === "overall";
+      const bodyHtml = isIntroSlide
+        ? renderIntroSlideHtml()
+        : (isArenaSlide
+          ? `<div id="recapArena" class="recap-bubbles-arena"></div><div id="recapSlideFooter"></div>`
+          : renderPersonalSlideHtml(cur.kind));
+
+      const tapZonesHtml = isIntroSlide
+        ? ""
+        : `<div class="recap-tap-l" onclick="goRecapSlide(${recapSlideIdx - 1})" aria-label="Storia precedente"></div>
+           <div class="recap-tap-r" onclick="goRecapSlide(${recapSlideIdx + 1})" aria-label="Storia successiva"></div>`;
+
+      const navRowHtml = isIntroSlide
+        ? `<div class="recap-nav-row">
+             <span class="muted">Premi <b>Inizia</b> per avviare le storie</span>
+             <span></span>
+           </div>`
+        : `<div class="recap-nav-row">
+             <button type="button" class="btn btn-s btn-xs" ${recapSlideIdx <= 1 ? "disabled" : ""} onclick="goRecapSlide(${recapSlideIdx - 1})">← Indietro</button>
+             <span class="muted">${recapSlideIdx < stories.length - 1 ? "Tocca ai lati o premi Avanti" : "Fine del Recap"}</span>
+             <button type="button" class="btn btn-b btn-xs" ${recapSlideIdx >= stories.length - 1 ? "disabled" : ""} onclick="goRecapSlide(${recapSlideIdx + 1})">Avanti →</button>
+           </div>`;
+
+      box.innerHTML = `
+        <div class="recap-story-bars" style="grid-template-columns: repeat(${stories.length}, 1fr);">${barsHtml}</div>
+        <div class="recap-stage" id="recapStageBox">
+          ${tapZonesHtml}
+          <div class="recap-slide-top">
+            <div>
+              <div class="recap-slide-kicker">${esc(cur.kicker)}</div>
+              <div class="recap-slide-title">${esc(cur.title)}</div>
+            </div>
+            <span class="pill-val pos">${recapSlideIdx + 1} / ${stories.length}</span>
+          </div>
+          ${bodyHtml}
+        </div>
+        ${navRowHtml}
+      `;
+
+      if (isArenaSlide) {
+        startRecapSuspense(cur.id);
+      } else {
+        stopRecapTimers();
+      }
+    }
+function renderAll() {
       refreshLogs();
       setTheme();
       const chip = document.getElementById("roleChip");
@@ -4188,6 +5080,7 @@
       chip.textContent = owner ? "Admin" : "Sola lettura";
       renderRank(); renderPts(); renderRules(); renderWheel(); renderBets(); renderWin(); renderPr(); renderHist(); renderCoursesSettings();
       document.body.classList.toggle("ro", !canPts());
+      renderRecap();
     }
 
     document.querySelectorAll("nav.bar button").forEach(b => b.addEventListener("click", () => go(b.dataset.s)));
@@ -4471,6 +5364,16 @@
       renderPr();
     }
     connect();
+
+    document.getElementById("btnToggleRecapMode").addEventListener("click", () => {
+      if (!isAdm()) { pop("Solo Admin"); return; }
+      st.recapActive = !Boolean(st.recapActive);
+      if (st.recapActive) recapSlideIdx = 0;
+      save();
+      renderAll();
+      pop(st.recapActive ? "Recap attivato" : "Recap bloccato");
+    });
+
   </script>
 </body>
 </html>
