@@ -176,6 +176,9 @@
       color: var(--txt-3);
       font-weight: 600;
     }
+    .brand-m:empty {
+      display: none;
+    }
 
     .top-r {
       display: flex;
@@ -2081,6 +2084,120 @@
       color: var(--txt-2);
     }
 
+    
+    /* Grafiche potenziate per 'I tuoi numeri' e 'Le tue scommesse' nel Recap */
+    .recap-hero-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 12px 14px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, var(--glass-hi), var(--blue-bg));
+      border: 1px solid var(--glass-line);
+      margin-bottom: 10px;
+      position: relative;
+      z-index: 5;
+    }
+
+    .recap-hero-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .recap-hero-av {
+      width: 62px;
+      height: 62px;
+      font-size: 24px;
+      flex-shrink: 0;
+    }
+
+    .recap-hero-pts {
+      text-align: right;
+    }
+
+    .recap-hero-pts-num {
+      font-size: 1.45rem;
+      font-weight: 900;
+      color: var(--blue);
+      line-height: 1.05;
+    }
+
+    .recap-sub-panel {
+      margin-top: 10px;
+      padding: 11px 12px;
+      border-radius: 16px;
+      background: var(--glass-hi);
+      border: 1px solid var(--border);
+      position: relative;
+      z-index: 5;
+    }
+
+    .recap-mini-bars {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+      align-items: end;
+      height: 82px;
+      padding-top: 14px;
+      margin-top: 8px;
+    }
+
+    .recap-mbar-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      height: 100%;
+      gap: 3px;
+    }
+
+    .recap-mbar-fill {
+      width: 100%;
+      max-width: 24px;
+      border-radius: 6px 6px 3px 3px;
+      min-height: 3px;
+      transition: height 0.35s ease;
+    }
+
+    .recap-mbar-val {
+      font-size: 0.62rem;
+      font-weight: 800;
+      color: var(--txt-2);
+      line-height: 1;
+    }
+
+    .recap-mbar-lbl {
+      font-size: 0.62rem;
+      font-weight: 700;
+      color: var(--txt-3);
+      line-height: 1;
+    }
+
+    .recap-bet-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: var(--glass-hi);
+      border: 1.5px solid var(--border);
+    }
+
+    .recap-bet-row.hit {
+      border-color: var(--blue);
+      background: linear-gradient(135deg, var(--glass-hi), var(--blue-bg));
+    }
+
+    .recap-bet-row.miss {
+      border-color: rgba(225, 29, 72, 0.45);
+      background: linear-gradient(135deg, var(--glass-hi), var(--red-bg));
+    }
+
     .recap-start-btn {
       position: relative;
       z-index: 2;
@@ -3275,7 +3392,7 @@
         const f1 = tRank()[0];
         const f2 = mRank(sel.value)[0];
         const topC = cRows[0];
-        document.getElementById("hdrMonth").textContent = mLabel(st.month);
+        document.getElementById("hdrMonth").textContent = "";
         document.getElementById("banner").innerHTML = `
           <div><b>Scontro corsi:</b> ${topC ? `${esc(topC.course)} (${esc(topC.avgDisplay)})` : "-"}</div>
           <div><b>Totale:</b> ${f1 ? `${esc(f1.p.name)} (${f1.pts})` : "-"} · <b>${mLabel(sel.value)}:</b> ${f2 ? `${esc(f2.p.name)} (${f2.pts})` : "-"}</div>
@@ -3333,7 +3450,7 @@
 
       const f1 = tRank()[0];
       const f2 = mRank(sel.value)[0];
-      document.getElementById("hdrMonth").textContent = mLabel(st.month);
+      document.getElementById("hdrMonth").textContent = "";
       document.getElementById("banner").innerHTML = `
         <div><b>Totale:</b> ${f1 ? `${esc(f1.p.name)} (${f1.pts})` : "-"}</div>
         <div><b>${mLabel(sel.value)}:</b> ${f2 ? `${esc(f2.p.name)} (${f2.pts})` : "-"}</div>
@@ -4917,28 +5034,117 @@
       const activePid = (!canPts() && local(KEY + "_viewer_me") && getP(local(KEY + "_viewer_me")))
         ? local(KEY + "_viewer_me")
         : (document.getElementById("prSel")?.value || st.me || st.players[0]?.id);
+      const p = getP(activePid);
       const info = personalAnalytics(activePid);
-      if (!info) {
+      if (!p || !info) {
         return `<div class="muted">Seleziona il tuo giocatore nella scheda Profilo per vedere il recap personale.</div>`;
       }
 
       if (kind === "numbers") {
-        const hotTxt = info.hottest ? `${info.hottest.v > 0 ? "+" : ""}${info.hottest.v} pt (${shortDay(numDate(info.hottest.d))})` : "-";
-        const coldTxt = info.coldest ? `${info.coldest.v > 0 ? "+" : ""}${info.coldest.v} pt (${shortDay(numDate(info.coldest.d))})` : "-";
-        return `
-          <div style="margin-bottom:10px; display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
-            <div><b>${esc(info.p.name)}</b> <span class="muted">· ${info.cName ? esc(info.cName) : "Senza corso"}</span></div>
-            <span class="pill-val pos">${esc(info.portrait)}</span>
+        const r = tRank().find(x => x.p.id === p.id) || { pts: info.totPts, bonus: 0, malus: 0, pos: "-" };
+        const list = cache.filter(l => l.pid === p.id);
+        const bonusSum = list.filter(l => Number(l.delta) > 0).reduce((a, b) => a + Number(b.delta), 0);
+        const malusSum = list.filter(l => Number(l.delta) < 0).reduce((a, b) => a + Math.abs(Number(b.delta)), 0);
+
+        let avg = "0.0";
+        if (list.length) {
+          const ts = list.map(x => x.ts);
+          const d = Math.max(1, (Math.max(...ts, Date.now()) - Math.min(...ts)) / 86400000);
+          avg = (r.pts / d).toFixed(1);
+        }
+        const mPos = months().map(m => mRank(m).find(x => x.p.id === p.id)?.pos).filter(Boolean);
+        const bestPos = mPos.length ? Math.min(...mPos) : r.pos;
+        const worstPos = mPos.length ? Math.max(...mPos) : r.pos;
+        const wonMonths = st.winners.filter(w => w.pid === p.id).map(w => mLabel(w.month));
+
+        const groups = (items) => Object.values(items.reduce((acc, l) => {
+          const g = acc[l.title] = acc[l.title] || { title: l.title, n: 0, tot: 0 };
+          g.n++; g.tot += Number(l.delta); return acc;
+        }, Object.create(null)));
+        const extra = ["Bonus mese", "Bonus stagione"];
+        const favB = groups(list.filter(l => l.delta > 0 && !l.auto && !extra.includes(l.title))).sort((a, b) => b.n - a.n || b.tot - a.tot)[0];
+        const favM = groups(list.filter(l => l.delta < 0)).sort((a, b) => b.n - a.n || a.tot - b.tot)[0];
+
+        const sInfo = streakInfo(p.id);
+        const sign = (n) => `${n > 0 ? "+" : ""}${n}`;
+        const color = (n) => n > 0 ? "var(--blue)" : (n < 0 ? "var(--red)" : "var(--txt-3)");
+
+        const perDay = list.reduce((acc, l) => { const k = dayNum(l.ts); acc[k] = (acc[k] || 0) + Number(l.delta); return acc; }, {});
+        const today = dayNum(Date.now());
+        const week = Array.from({ length: 7 }, (_, i) => ({ k: today - 6 + i, v: perDay[today - 6 + i] || 0 }));
+        const net7 = week.reduce((a, d) => a + d.v, 0);
+        const max7 = Math.max(1, ...week.map(d => Math.abs(d.v)));
+
+        const bars7Html = week.map(d => {
+          const pctH = d.v ? Math.max(10, Math.round((Math.abs(d.v) / max7) * 52)) : 4;
+          const wkLbl = numDate(d.k).toLocaleDateString("it-IT", { weekday: "short" });
+          const col = color(d.v);
+          return `
+            <div class="recap-mbar-col">
+              <span class="recap-mbar-val" style="color:${col};">${d.v ? sign(d.v) : "0"}</span>
+              <div class="recap-mbar-fill" style="height:${pctH}px; background:${d.v === 0 ? "var(--border)" : col};"></div>
+              <span class="recap-mbar-lbl">${esc(wkLbl)}</span>
+            </div>
+          `;
+        }).join("");
+
+        const recent5Html = list.slice(0, 5).map(l => `
+          <div class="mini-row" style="background:var(--inp);">
+            <div>
+              <b>${esc(l.title)}</b>
+              <div class="muted">${l.auto ? shortDay(l.ts) + " · automatico" : dtLabel(l.ts)}</div>
+            </div>
+            <b style="color:${color(l.delta)};">${sign(Number(l.delta))}</b>
           </div>
+        `).join("");
+
+        const wonBadgesHtml = wonMonths.length
+          ? `<div style="display:flex; flex-wrap:wrap; gap:4px; margin-top:6px; align-items:center;"><span class="muted">Mesi vinti:</span>${wonMonths.map(wn => `<span class="pill-val pos">${esc(wn)}</span>`).join("")}</div>`
+          : "";
+
+        return `
+          <div class="recap-hero-card">
+            <div class="recap-hero-left">
+              <div class="av recap-hero-av" style="${avBg(p)} color:#fff;">${face(p)}</div>
+              <div>
+                <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                  <span style="font-weight:900; font-size:1.05rem;">${esc(p.name)}</span>
+                  <span class="pill-val pos">${esc(info.portrait)}</span>
+                </div>
+                <div class="muted" style="margin-top:3px; display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                  <span><b>${r.pos}°</b> posto</span>
+                  ${info.cName ? `<span class="course-tag course-badge-inline">${courseLogoSvg(info.cName)}<span>${esc(info.cName)}</span></span>` : "<span>Senza corso</span>"}
+                </div>
+                ${wonBadgesHtml}
+              </div>
+            </div>
+            <div class="recap-hero-pts">
+              <div class="recap-hero-pts-num">${r.pts}</div>
+              <div class="muted" style="font-weight:800;">punti totali</div>
+            </div>
+          </div>
+
           <div class="recap-personal-grid">
             <div class="recap-p-card">
-              <div class="recap-p-lbl">Punti totali</div>
-              <div class="recap-p-val" style="color:var(--blue);">${info.totPts} pt</div>
+              <div class="recap-p-lbl">Bonus accumulati</div>
+              <div class="recap-p-val" style="color:var(--blue);">+${bonusSum}</div>
             </div>
             <div class="recap-p-card">
-              <div class="recap-p-lbl">Muro anti-malus</div>
-              <div class="recap-p-val">${info.bestWall} gg</div>
-              <div class="muted">${info.sevenDayBonuses} bonus da 7 gg</div>
+              <div class="recap-p-lbl">Malus subiti</div>
+              <div class="recap-p-val" style="color:var(--red);">-${malusSum}</div>
+            </div>
+            <div class="recap-p-card">
+              <div class="recap-p-lbl">Media / giorno</div>
+              <div class="recap-p-val">${avg}</div>
+            </div>
+            <div class="recap-p-card">
+              <div class="recap-p-lbl">Min / Max pos</div>
+              <div class="recap-p-val">${bestPos}° / ${worstPos}°</div>
+            </div>
+            <div class="recap-p-card">
+              <div class="recap-p-lbl">Striscia attuale</div>
+              <div class="recap-p-val" style="color:var(--blue);">${sInfo.days} ${sInfo.days === 1 ? "giorno" : "giorni"}</div>
+              <div class="muted">${info.bestWall} gg muro · ${info.sevenDayBonuses} bonus 7gg</div>
             </div>
             <div class="recap-p-card">
               <div class="recap-p-lbl">Peso nel corso</div>
@@ -4946,36 +5152,81 @@
               <div class="muted">${esc(info.courseWeightText)}</div>
             </div>
             <div class="recap-p-card">
-              <div class="recap-p-lbl">Giornata più calda</div>
-              <div class="recap-p-val" style="color:var(--blue);">${esc(hotTxt)}</div>
+              <div class="recap-p-lbl">Bonus preferito</div>
+              <div class="recap-p-val" style="color:var(--blue); font-size:0.94rem;">${favB ? esc(favB.title) : "-"}</div>
+              <div class="muted">${favB ? `${favB.n} ${favB.n === 1 ? "volta" : "volte"} · +${favB.tot} pt` : "-"}</div>
             </div>
             <div class="recap-p-card">
-              <div class="recap-p-lbl">Giornata più fredda</div>
-              <div class="recap-p-val" style="color:var(--red);">${esc(coldTxt)}</div>
+              <div class="recap-p-lbl">Malus preferito</div>
+              <div class="recap-p-val" style="color:var(--red); font-size:0.94rem;">${favM ? esc(favM.title) : "-"}</div>
+              <div class="muted">${favM ? `${favM.n} ${favM.n === 1 ? "volta" : "volte"} · ${favM.tot} pt` : "-"}</div>
             </div>
+          </div>
+
+          <div class="recap-sub-panel">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+              <span style="font-size:0.74rem; font-weight:800; color:var(--txt-2);">Fiamme striscia senza malus</span>
+              <span class="pill-val pos">+${STREAK_PTS} ogni ${STREAK_DAYS} gg</span>
+            </div>
+            ${renderStreakFires(sInfo)}
+          </div>
+
+          <div class="recap-sub-panel">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+              <span style="font-size:0.74rem; font-weight:800; color:var(--txt-2);">Andamento ultimi 7 giorni</span>
+              <b style="font-size:0.78rem; color:${color(net7)};">${sign(net7)} pt</b>
+            </div>
+            <div class="recap-mini-bars">${bars7Html}</div>
+          </div>
+
+          <div class="recap-sub-panel">
+            <div style="font-size:0.74rem; font-weight:800; color:var(--txt-2); margin-bottom:4px;">Ultime mosse</div>
+            ${recent5Html || '<div class="muted">Nessuna mossa registrata</div>'}
           </div>
         `;
       }
 
-      const nameOf = (id) => id ? (getP(id)?.name || "-") : "Non impostata";
+      const mKey = st.month || curM();
+      const totFirst = tRank()[0]?.p || null;
+      const totLast = tRank().length > 1 ? tRank()[tRank().length - 1]?.p : null;
+      const monFirst = mRank(mKey)[0]?.p || null;
+      const monLast = mRank(mKey).length > 1 ? mRank(mKey)[mRank(mKey).length - 1]?.p : null;
+
       const rows = [
-        { lbl: "1° posto Totale (+5)", val: nameOf(info.s1) },
-        { lbl: "Ultimo posto Totale (+5)", val: nameOf(info.sl) },
-        { lbl: "1° posto Mensile (+1)", val: nameOf(info.m1) },
-        { lbl: "Ultimo posto Mensile (+1)", val: nameOf(info.ml) }
+        { lbl: "1° posto Totale (+5)", id: info.s1, actual: totFirst },
+        { lbl: "Ultimo posto Totale (+5)", id: info.sl, actual: totLast },
+        { lbl: "1° posto Mensile (+1)", id: info.m1, actual: monFirst },
+        { lbl: "Ultimo posto Mensile (+1)", id: info.ml, actual: monLast }
       ];
+
       return `
-        <div style="margin-bottom:10px; display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
-          <b>${esc(info.p.name)}</b>
+        <div style="margin-bottom:10px; display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; position:relative; z-index:5;">
+          <div style="display:flex; align-items:center; gap:8px;">
+            <div class="av" style="width:32px; height:32px; font-size:13px; ${avBg(p)} color:#fff;">${face(p)}</div>
+            <b>${esc(info.p.name)}</b>
+          </div>
           <span class="pill-val pos">Centrate: ${info.hits}/4</span>
         </div>
-        <div class="recap-personal-grid">
-          ${rows.map(r => `
-            <div class="recap-p-card">
-              <div class="recap-p-lbl">${esc(r.lbl)}</div>
-              <div class="recap-p-val">${esc(r.val)}</div>
-            </div>
-          `).join("")}
+        <div style="display:grid; gap:8px; position:relative; z-index:5;">
+          ${rows.map(r => {
+            const chosenP = r.id ? getP(r.id) : null;
+            const isHit = Boolean(chosenP && r.actual && chosenP.id === r.actual.id);
+            const stateCls = !chosenP ? "" : (isHit ? "hit" : "miss");
+            const badgeHtml = !chosenP
+              ? `<span class="muted" style="font-weight:800;">Non impostata</span>`
+              : (isHit
+                ? `<span class="pill-val pos">Presa</span>`
+                : `<span class="muted" style="font-weight:700;">Attuale: ${r.actual ? esc(r.actual.name) : "-"}</span>`);
+            return `
+              <div class="recap-bet-row ${stateCls}">
+                <div>
+                  <div class="recap-p-lbl">${esc(r.lbl)}</div>
+                  <div style="font-weight:900; font-size:0.96rem; margin-top:2px;">${chosenP ? esc(chosenP.name) : "—"}</div>
+                </div>
+                <div>${badgeHtml}</div>
+              </div>
+            `;
+          }).join("")}
         </div>
       `;
     }
