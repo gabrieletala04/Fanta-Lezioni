@@ -2208,7 +2208,103 @@
       font-weight: 900;
       box-shadow: 0 8px 20px rgba(37, 99, 235, 0.25);
     }
-</style>
+
+    /* Grafiche dinamiche per le slide del Recap */
+    @keyframes recapPopIn {
+      0% { opacity: 0; transform: translateY(12px) scale(0.96); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @keyframes recapBarSweep {
+      0% { width: 0%; }
+      100% { width: var(--target-w, 60%); }
+    }
+
+    @keyframes recapPulseGlow {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(37, 99, 235, 0.25); }
+      50% { box-shadow: 0 0 0 8px rgba(37, 99, 235, 0); }
+    }
+
+    @keyframes recapFloatBadge {
+      0%, 100% { transform: translateY(0px) rotate(-1deg); }
+      50% { transform: translateY(-4px) rotate(1.5deg); }
+    }
+
+    .recap-anim-item {
+      animation: recapPopIn 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .recap-sweep-fill {
+      width: var(--target-w, 0%);
+      animation: recapBarSweep 0.78s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .recap-stage-card {
+      padding: 10px 12px;
+      border-radius: 15px;
+      background: var(--glass-hi);
+      border: 1px solid var(--border);
+      transition: transform 0.18s ease, border-color 0.2s ease;
+    }
+
+    .recap-stage-card:hover {
+      transform: translateX(3px);
+      border-color: rgba(37, 99, 235, 0.35);
+    }
+
+    .recap-stage-bar-track {
+      height: 7px;
+      border-radius: 999px;
+      background: var(--border);
+      overflow: hidden;
+      margin-top: 7px;
+    }
+
+    .recap-id-card {
+      position: relative;
+      padding: 15px;
+      border-radius: 20px;
+      background: linear-gradient(135deg, var(--glass-hi), var(--blue-bg) 55%, var(--red-bg));
+      border: 1.5px solid var(--glass-line);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      animation: recapPopIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .recap-id-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 900;
+      background: var(--blue);
+      color: #fff;
+      animation: recapFloatBadge 2.4s ease-in-out infinite;
+    }
+
+    .recap-duel-meter {
+      height: 8px;
+      border-radius: 999px;
+      background: var(--border);
+      overflow: hidden;
+      display: flex;
+      margin-top: 8px;
+    }
+
+    .recap-duel-meter > span.me-seg {
+      background: var(--blue);
+      height: 100%;
+      animation: recapBarSweep 0.75s ease both;
+    }
+
+    .recap-duel-meter > span.opp-seg {
+      background: var(--red);
+      height: 100%;
+    }
+
+  </style>
 </head>
 <body>
   <!-- Sfondo animabile con orbe blu e rosso -->
@@ -4735,7 +4831,12 @@
       list.push({ id: "battle", kind: "battle", kicker: "SFIDA", title: "Scontro tra corsi" });
       list.push({ id: "overall", kind: "overall", kicker: "FINALE", title: "Vincitore generale" });
       list.push({ id: "personal_numbers", kind: "numbers", kicker: "PERSONALE", title: "I tuoi numeri" });
+      list.push({ id: "rivals", kind: "rivals", kicker: "DUELLI", title: "Rivali diretti e sorpassi" });
+      list.push({ id: "monthly_stages", kind: "monthly", kicker: "TAPPE", title: "Riepilogo mensile a mini-tappe" });
+      list.push({ id: "key_moment", kind: "moment", kicker: "HIGHLIGHT", title: "Momento chiave della stagione" });
+      list.push({ id: "course_avg", kind: "course_avg", kicker: "CORSO", title: "Confronto con la media del corso" });
       list.push({ id: "personal_bets", kind: "bets", kicker: "PERSONALE", title: "Le tue scommesse" });
+      list.push({ id: "playstyle_card", kind: "style", kicker: "FINALE PERSONALE", title: "Stile di gioco" });
       return list;
     }
 
@@ -5040,9 +5141,14 @@
         return `<div class="muted">Seleziona il tuo giocatore nella scheda Profilo per vedere il recap personale.</div>`;
       }
 
+      const sign = (n) => `${n > 0 ? "+" : ""}${n}`;
+      const color = (n) => n > 0 ? "var(--blue)" : (n < 0 ? "var(--red)" : "var(--txt-3)");
+      const rankedAll = tRank();
+      const myIdx = rankedAll.findIndex(x => x.p.id === p.id);
+      const myRankRow = myIdx >= 0 ? rankedAll[myIdx] : { p, pts: info.totPts, bonus: 0, malus: 0, pos: "-" };
+      const list = cache.filter(l => l.pid === p.id);
+
       if (kind === "numbers") {
-        const r = tRank().find(x => x.p.id === p.id) || { pts: info.totPts, bonus: 0, malus: 0, pos: "-" };
-        const list = cache.filter(l => l.pid === p.id);
         const bonusSum = list.filter(l => Number(l.delta) > 0).reduce((a, b) => a + Number(b.delta), 0);
         const malusSum = list.filter(l => Number(l.delta) < 0).reduce((a, b) => a + Math.abs(Number(b.delta)), 0);
 
@@ -5050,11 +5156,11 @@
         if (list.length) {
           const ts = list.map(x => x.ts);
           const d = Math.max(1, (Math.max(...ts, Date.now()) - Math.min(...ts)) / 86400000);
-          avg = (r.pts / d).toFixed(1);
+          avg = (myRankRow.pts / d).toFixed(1);
         }
         const mPos = months().map(m => mRank(m).find(x => x.p.id === p.id)?.pos).filter(Boolean);
-        const bestPos = mPos.length ? Math.min(...mPos) : r.pos;
-        const worstPos = mPos.length ? Math.max(...mPos) : r.pos;
+        const bestPos = mPos.length ? Math.min(...mPos) : myRankRow.pos;
+        const worstPos = mPos.length ? Math.max(...mPos) : myRankRow.pos;
         const wonMonths = st.winners.filter(w => w.pid === p.id).map(w => mLabel(w.month));
 
         const groups = (items) => Object.values(items.reduce((acc, l) => {
@@ -5066,9 +5172,6 @@
         const favM = groups(list.filter(l => l.delta < 0)).sort((a, b) => b.n - a.n || a.tot - b.tot)[0];
 
         const sInfo = streakInfo(p.id);
-        const sign = (n) => `${n > 0 ? "+" : ""}${n}`;
-        const color = (n) => n > 0 ? "var(--blue)" : (n < 0 ? "var(--red)" : "var(--txt-3)");
-
         const perDay = list.reduce((acc, l) => { const k = dayNum(l.ts); acc[k] = (acc[k] || 0) + Number(l.delta); return acc; }, {});
         const today = dayNum(Date.now());
         const week = Array.from({ length: 7 }, (_, i) => ({ k: today - 6 + i, v: perDay[today - 6 + i] || 0 }));
@@ -5112,14 +5215,14 @@
                   <span class="pill-val pos">${esc(info.portrait)}</span>
                 </div>
                 <div class="muted" style="margin-top:3px; display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
-                  <span><b>${r.pos}°</b> posto</span>
+                  <span><b>${myRankRow.pos}°</b> posto</span>
                   ${info.cName ? `<span class="course-tag course-badge-inline">${courseLogoSvg(info.cName)}<span>${esc(info.cName)}</span></span>` : "<span>Senza corso</span>"}
                 </div>
                 ${wonBadgesHtml}
               </div>
             </div>
             <div class="recap-hero-pts">
-              <div class="recap-hero-pts-num">${r.pts}</div>
+              <div class="recap-hero-pts-num">${myRankRow.pts}</div>
               <div class="muted" style="font-weight:800;">punti totali</div>
             </div>
           </div>
@@ -5182,6 +5285,698 @@
           <div class="recap-sub-panel">
             <div style="font-size:0.74rem; font-weight:800; color:var(--txt-2); margin-bottom:4px;">Ultime mosse</div>
             ${recent5Html || '<div class="muted">Nessuna mossa registrata</div>'}
+          </div>
+        `;
+      }
+
+      if (kind === "rivals") {
+        const above = myIdx > 0 ? rankedAll[myIdx - 1] : null;
+        const below = (myIdx >= 0 && myIdx < rankedAll.length - 1) ? rankedAll[myIdx + 1] : null;
+
+        const countOverTakes = (otherPid) => {
+          const ordered = [...cache].sort((a, b) => a.ts - b.ts);
+          const sc = {};
+          st.players.forEach(pl => { sc[pl.id] = 0; });
+          let prevRel = 0;
+          let swaps = 0;
+          ordered.forEach(l => {
+            sc[l.pid] = (sc[l.pid] || 0) + Number(l.delta || 0);
+            const diff = (sc[p.id] || 0) - (sc[otherPid] || 0);
+            const rel = diff > 0 ? 1 : (diff < 0 ? -1 : 0);
+            if (rel !== 0 && prevRel !== 0 && rel !== prevRel) swaps++;
+            if (rel !== 0) prevRel = rel;
+          });
+          return swaps;
+        };
+
+        const aboveSwaps = above ? countOverTakes(above.p.id) : 0;
+        const belowSwaps = below ? countOverTakes(below.p.id) : 0;
+        const gapAbove = above ? Math.max(0, above.pts - myRankRow.pts) : 0;
+        const marginBelow = below ? Math.max(0, myRankRow.pts - below.pts) : 0;
+
+        const aboveTot = above ? Math.max(1, Math.max(0, myRankRow.pts) + Math.max(0, above.pts)) : 1;
+        const aboveMePct = above ? Math.max(8, Math.min(92, Math.round((Math.max(0, myRankRow.pts) / aboveTot) * 100))) : 100;
+
+        const belowTot = below ? Math.max(1, Math.max(0, myRankRow.pts) + Math.max(0, below.pts)) : 1;
+        const belowMePct = below ? Math.max(8, Math.min(92, Math.round((Math.max(0, myRankRow.pts) / belowTot) * 100))) : 100;
+
+        return `
+          <div style="display:grid; gap:10px; position:relative; z-index:5;">
+            <div class="recap-sub-panel recap-anim-item" style="margin-top:0; animation-delay:0.04s;">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                <span class="recap-p-lbl">Rivale subito sopra</span>
+                <span class="pill-val pos">${aboveSwaps} ${aboveSwaps === 1 ? "sorpasso" : "sorpassi"}</span>
+              </div>
+              ${above ? `
+                <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:8px;">
+                  <div style="display:flex; align-items:center; gap:10px;">
+                    <div class="av" style="width:40px; height:40px; font-size:14px; ${avBg(above.p)} color:#fff;">${face(above.p)}</div>
+                    <div>
+                      <div style="font-weight:900;">${above.pos}° · ${esc(above.p.name)}</div>
+                      <div class="muted">${above.pts} pt vs tuoi ${myRankRow.pts} pt</div>
+                    </div>
+                  </div>
+                  <span class="pill-val neg">-${gapAbove} pt</span>
+                </div>
+                <div class="recap-duel-meter" aria-hidden="true">
+                  <span class="me-seg" style="--target-w:${aboveMePct}%;"></span>
+                  <span class="opp-seg" style="width:${100 - aboveMePct}%;"></span>
+                </div>
+              ` : `<div class="muted" style="margin-top:6px;">Sei già al 1° posto in classifica generale!</div>`}
+            </div>
+
+            <div class="recap-sub-panel recap-anim-item" style="margin-top:0; animation-delay:0.14s;">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                <span class="recap-p-lbl">Rivale subito sotto</span>
+                <span class="pill-val pos">${belowSwaps} ${belowSwaps === 1 ? "sorpasso" : "sorpassi"}</span>
+              </div>
+              ${below ? `
+                <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:8px;">
+                  <div style="display:flex; align-items:center; gap:10px;">
+                    <div class="av" style="width:40px; height:40px; font-size:14px; ${avBg(below.p)} color:#fff;">${face(below.p)}</div>
+                    <div>
+                      <div style="font-weight:900;">${below.pos}° · ${esc(below.p.name)}</div>
+                      <div class="muted">${below.pts} pt vs tuoi ${myRankRow.pts} pt</div>
+                    </div>
+                  </div>
+                  <span class="pill-val pos">+${marginBelow} pt margine</span>
+                </div>
+                <div class="recap-duel-meter" aria-hidden="true">
+                  <span class="me-seg" style="--target-w:${belowMePct}%;"></span>
+                  <span class="opp-seg" style="width:${100 - belowMePct}%;"></span>
+                </div>
+              ` : `<div class="muted" style="margin-top:6px;">Sei all'ultimo posto in classifica generale.</div>`}
+            </div>
+          </div>
+        `;
+      }
+
+      if (kind === "monthly") {
+        const ms = [...months()].sort();
+        const rows = ms.map(m => {
+          const mr = mRank(m);
+          const found = mr.find(x => x.p.id === p.id);
+          const ptsM = found ? found.pts : 0;
+          const posM = found ? found.pos : "-";
+          return { m, label: mLabel(m), ptsM, posM };
+        });
+        const maxAbs = Math.max(1, ...rows.map(r => Math.abs(r.ptsM)));
+        const bestMonth = [...rows].sort((a, b) => b.ptsM - a.ptsM)[0];
+
+        return `
+          <div style="position:relative; z-index:5;">
+            ${bestMonth ? `
+              <div class="recap-hero-card recap-anim-item" style="margin-bottom:10px;">
+                <div>
+                  <div class="recap-p-lbl">Tappa migliore</div>
+                  <div style="font-weight:900; font-size:1.05rem; margin-top:2px;">${esc(bestMonth.label)}</div>
+                </div>
+                <span class="pill-val pos">${sign(bestMonth.ptsM)} pt · ${bestMonth.posM}° posto</span>
+              </div>
+            ` : ""}
+            <div style="display:grid; gap:8px;">
+              ${rows.map((item, idx) => {
+                const wPct = Math.max(8, Math.min(100, Math.round((Math.abs(item.ptsM) / maxAbs) * 100)));
+                const isPos = item.ptsM >= 0;
+                const barCol = isPos ? "var(--blue)" : "var(--red)";
+                const delayMs = Math.min(400, idx * 65);
+                return `
+                  <div class="recap-stage-card recap-anim-item" style="animation-delay:${delayMs}ms;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                      <div>
+                        <b style="font-size:0.86rem;">${idx + 1}. ${esc(item.label)}</b>
+                        <span class="muted" style="margin-left:6px;">Piazzamento: <b>${item.posM}°</b></span>
+                      </div>
+                      <span class="pill-val ${isPos ? "pos" : "neg"}">${sign(item.ptsM)} pt</span>
+                    </div>
+                    <div class="recap-stage-bar-track" aria-hidden="true">
+                      <div class="recap-sweep-fill" style="--target-w:${wPct}%; height:100%; background:${barCol}; border-radius:999px; animation-delay:${delayMs + 80}ms;"></div>
+                    </div>
+                  </div>
+                `;
+              }).join("")}
+            </div>
+          </div>
+        `;
+      }
+
+      if (kind === "moment") {
+        const sortedByAbs = [...list].sort((a, b) => Math.abs(Number(b.delta || 0)) - Math.abs(Number(a.delta || 0)));
+        const topSingle = sortedByAbs[0];
+
+        const perDay = {};
+        list.forEach(l => {
+          const k = dayNum(l.ts);
+          perDay[k] = (perDay[k] || 0) + Number(l.delta || 0);
+        });
+        const bestDay = Object.entries(perDay).map(([k, v]) => ({ d: Number(k), v: Number(v) })).sort((a, b) => b.v - a.v)[0];
+
+        return `
+          <div style="display:grid; gap:10px; position:relative; z-index:5;">
+            <div class="recap-sub-panel recap-anim-item" style="margin-top:0; animation:recapPopIn 0.42s ease both, recapPulseGlow 2.4s infinite;">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <span class="recap-p-lbl">Episodio singolo più decisivo</span>
+                <span class="pill-val pos">SPOTLIGHT</span>
+              </div>
+              ${topSingle ? `
+                <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:8px;">
+                  <div>
+                    <div style="font-weight:900; font-size:1.05rem;">${esc(topSingle.title)}</div>
+                    <div class="muted">${dtLabel(topSingle.ts)}${topSingle.note ? " · " + esc(topSingle.note) : ""}</div>
+                  </div>
+                  <span class="pill-val ${Number(topSingle.delta) >= 0 ? "pos" : "neg"}" style="font-size:0.86rem; padding:4px 10px;">${sign(Number(topSingle.delta))} pt</span>
+                </div>
+              ` : `<div class="muted" style="margin-top:6px;">Nessun episodio registrato.</div>`}
+            </div>
+
+            <div class="recap-sub-panel recap-anim-item" style="margin-top:0; animation-delay:0.14s;">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <span class="recap-p-lbl">Giornata più esplosiva</span>
+                <span class="pill-val pos">PICCO</span>
+              </div>
+              ${bestDay ? `
+                <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:8px;">
+                  <div>
+                    <div style="font-weight:900; font-size:1.05rem;">${shortDay(numDate(bestDay.d))}</div>
+                    <div class="muted">Saldo netto della giornata</div>
+                  </div>
+                  <span class="pill-val ${bestDay.v >= 0 ? "pos" : "neg"}" style="font-size:0.86rem; padding:4px 10px;">${sign(bestDay.v)} pt</span>
+                </div>
+              ` : `<div class="muted" style="margin-top:6px;">Nessuna giornata registrata.</div>`}
+            </div>
+          </div>
+        `;
+      }
+
+      if (kind === "course_avg") {
+        const cName = info.cName;
+        if (!cName) {
+          return `<div class="recap-sub-panel" style="margin-top:0;"><div style="font-weight:800;">Nessun corso associato</div><div class="muted" style="margin-top:4px;">Questo profilo non è ancora assegnato a un corso.</div></div>`;
+        }
+        const cBattleRow = courseBattleRank(false, st.month).find(x => x.course === cName);
+        const cAvgNum = cBattleRow ? cBattleRow.avgPerMember : 0;
+        const cAvgDisp = cBattleRow ? cBattleRow.avgDisplay : "0";
+        const diffAvg = Number((myRankRow.pts - cAvgNum).toFixed(1));
+        const diffDisp = Number.isInteger(diffAvg) ? String(diffAvg) : diffAvg.toFixed(1);
+        const maxRef = Math.max(1, Math.abs(myRankRow.pts), Math.abs(cAvgNum));
+        const myW = Math.max(10, Math.min(100, Math.round((Math.max(0, myRankRow.pts) / maxRef) * 100)));
+        const avgW = Math.max(10, Math.min(100, Math.round((Math.max(0, cAvgNum) / maxRef) * 100)));
+
+        return `
+          <div style="display:grid; gap:10px; position:relative; z-index:5;">
+            <div class="recap-hero-card recap-anim-item" style="margin-bottom:0;">
+              <div>
+                <div class="recap-p-lbl">Confronto nel corso</div>
+                <div style="font-weight:900; font-size:1.08rem; margin-top:3px;" class="course-badge-inline">${courseLogoSvg(cName)}<span>${esc(cName)}</span></div>
+              </div>
+              <span class="pill-val ${diffAvg >= 0 ? "pos" : "neg"}">${diffAvg >= 0 ? "+" + diffDisp : diffDisp} pt vs media</span>
+            </div>
+
+            <div class="recap-sub-panel recap-anim-item" style="margin-top:0; animation-delay:0.12s;">
+              <div style="display:flex; justify-content:space-between; font-size:0.8rem; font-weight:800;">
+                <span>Tu (${esc(p.name)})</span>
+                <span style="color:var(--blue);">${myRankRow.pts} pt</span>
+              </div>
+              <div style="height:10px; border-radius:999px; background:var(--border); overflow:hidden; margin-top:6px;">
+                <div class="recap-sweep-fill" style="--target-w:${myW}%; height:100%; background:var(--blue); border-radius:999px;"></div>
+              </div>
+
+              <div style="display:flex; justify-content:space-between; font-size:0.8rem; font-weight:800; margin-top:12px;">
+                <span>Media ${esc(cName)}</span>
+                <span style="color:var(--txt-2);">${esc(cAvgDisp)} pt/iscr</span>
+              </div>
+              <div style="height:10px; border-radius:999px; background:var(--border); overflow:hidden; margin-top:6px;">
+                <div class="recap-sweep-fill" style="--target-w:${avgW}%; height:100%; background:var(--red); border-radius:999px; animation-delay:0.14s;"></div>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      if (kind === "style") {
+        const totalEvents = Math.max(1, info.bonusCount + info.malusCount);
+        const bonusPct = Math.round((info.bonusCount / totalEvents) * 100);
+        const betsPct = Math.round((info.hits / 4) * 100);
+
+        return `
+          <div style="display:grid; gap:10px; position:relative; z-index:5;">
+            <div class="recap-id-card">
+              <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;">
+                <div class="recap-hero-left">
+                  <div class="av recap-hero-av" style="${avBg(p)} color:#fff;">${face(p)}</div>
+                  <div>
+                    <span class="recap-id-badge">✦ ${esc(info.portrait)}</span>
+                    <div style="font-weight:900; font-size:1.15rem; margin-top:6px;">${esc(p.name)}</div>
+                    <div class="muted">${myRankRow.pos}° posto · <b>${myRankRow.pts} pt</b>${info.cName ? " · " + esc(info.cName) : ""}</div>
+                  </div>
+                </div>
+              </div>
+
+              <div style="margin-top:12px;">
+                <div style="display:flex; justify-content:space-between; font-size:0.72rem; font-weight:800;">
+                  <span>Rapporto Bonus su eventi (${info.bonusCount} bonus / ${info.malusCount} malus)</span>
+                  <span style="color:var(--blue);">${bonusPct}%</span>
+                </div>
+                <div style="height:7px; border-radius:999px; background:var(--border); overflow:hidden; margin-top:4px;">
+                  <div class="recap-sweep-fill" style="--target-w:${bonusPct}%; height:100%; background:var(--blue); border-radius:999px;"></div>
+                </div>
+
+                <div style="display:flex; justify-content:space-between; font-size:0.72rem; font-weight:800; margin-top:9px;">
+                  <span>Precisione scommesse (${info.hits}/4)</span>
+                  <span style="color:var(--red);">${betsPct}%</span>
+                </div>
+                <div style="height:7px; border-radius:999px; background:var(--border); overflow:hidden; margin-top:4px;">
+                  <div class="recap-sweep-fill" style="--target-w:${Math.max(6, betsPct)}%; height:100%; background:var(--red); border-radius:999px; animation-delay:0.15s;"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="recap-personal-grid">
+              <div class="recap-p-card recap-anim-item" style="animation-delay:0.08s;">
+                <div class="recap-p-lbl">Muro anti-malus</div>
+                <div class="recap-p-val" style="color:var(--blue);">${info.bestWall} gg</div>
+                <div class="muted">${info.sevenDayBonuses} bonus da 7gg</div>
+              </div>
+              <div class="recap-p-card recap-anim-item" style="animation-delay:0.16s;">
+                <div class="recap-p-lbl">Peso nel corso</div>
+                <div class="recap-p-val">${esc(info.courseRankText)}</div>
+                <div class="muted">${esc(info.courseWeightText)}</div>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      const mKey = st.month || curM();
+      const monFirstId = mRank(mKey)[0]?.p.id;
+      const monLastId = mRank(mKey).length > 1 ? mRank(mKey)[mRank(mKey).length - 1].p.id : null;
+
+      const s1 = (st.sBets || {})[pid];
+      const sl = (st.sLastBets || {})[pid];
+      const m1 = ((st.mBets || {})[mKey] || {})[pid];
+      const ml = ((st.mLastBets || {})[mKey] || {})[pid];
+
+      const hits = [
+        s1 && totFirstId && s1 === totFirstId,
+        sl && totLastId && sl === totLastId,
+        m1 && monFirstId && m1 === monFirstId,
+        ml && monLastId && ml === monLastId
+      ].filter(Boolean).length;
+
+      // Ritratto automatico dell'anno
+      let portrait = "Giocatore completo";
+      if (hits >= 2) portrait = "Cacciatore di scommesse";
+      else if (bestWall >= 14 || sevenDayBonuses >= 2) portrait = "Muro d'acciaio";
+      else if (bonusCount >= malusCount + 3 && totPts > 0) portrait = "Macchina da bonus";
+      else if (malusCount > bonusCount) portrait = "Sopravvissuto";
+
+      return {
+        p, totPts, bonusCount, malusCount, bestWall, sevenDayBonuses,
+        hottest, coldest, cName, courseWeightText, courseRankText,
+        s1, sl, m1, ml, hits, portrait
+      };
+    }
+
+    function renderPersonalSlideHtml(kind) {
+      const activePid = (!canPts() && local(KEY + "_viewer_me") && getP(local(KEY + "_viewer_me")))
+        ? local(KEY + "_viewer_me")
+        : (document.getElementById("prSel")?.value || st.me || st.players[0]?.id);
+      const p = getP(activePid);
+      const info = personalAnalytics(activePid);
+      if (!p || !info) {
+        return `<div class="muted">Seleziona il tuo giocatore nella scheda Profilo per vedere il recap personale.</div>`;
+      }
+
+      const sign = (n) => `${n > 0 ? "+" : ""}${n}`;
+      const color = (n) => n > 0 ? "var(--blue)" : (n < 0 ? "var(--red)" : "var(--txt-3)");
+      const rankedAll = tRank();
+      const myIdx = rankedAll.findIndex(x => x.p.id === p.id);
+      const myRankRow = myIdx >= 0 ? rankedAll[myIdx] : { p, pts: info.totPts, bonus: 0, malus: 0, pos: "-" };
+      const list = cache.filter(l => l.pid === p.id);
+
+      if (kind === "numbers") {
+        const bonusSum = list.filter(l => Number(l.delta) > 0).reduce((a, b) => a + Number(b.delta), 0);
+        const malusSum = list.filter(l => Number(l.delta) < 0).reduce((a, b) => a + Math.abs(Number(b.delta)), 0);
+
+        let avg = "0.0";
+        if (list.length) {
+          const ts = list.map(x => x.ts);
+          const d = Math.max(1, (Math.max(...ts, Date.now()) - Math.min(...ts)) / 86400000);
+          avg = (myRankRow.pts / d).toFixed(1);
+        }
+        const mPos = months().map(m => mRank(m).find(x => x.p.id === p.id)?.pos).filter(Boolean);
+        const bestPos = mPos.length ? Math.min(...mPos) : myRankRow.pos;
+        const worstPos = mPos.length ? Math.max(...mPos) : myRankRow.pos;
+        const wonMonths = st.winners.filter(w => w.pid === p.id).map(w => mLabel(w.month));
+
+        const groups = (items) => Object.values(items.reduce((acc, l) => {
+          const g = acc[l.title] = acc[l.title] || { title: l.title, n: 0, tot: 0 };
+          g.n++; g.tot += Number(l.delta); return acc;
+        }, Object.create(null)));
+        const extra = ["Bonus mese", "Bonus stagione"];
+        const favB = groups(list.filter(l => l.delta > 0 && !l.auto && !extra.includes(l.title))).sort((a, b) => b.n - a.n || b.tot - a.tot)[0];
+        const favM = groups(list.filter(l => l.delta < 0)).sort((a, b) => b.n - a.n || a.tot - b.tot)[0];
+
+        const sInfo = streakInfo(p.id);
+        const perDay = list.reduce((acc, l) => { const k = dayNum(l.ts); acc[k] = (acc[k] || 0) + Number(l.delta); return acc; }, {});
+        const today = dayNum(Date.now());
+        const week = Array.from({ length: 7 }, (_, i) => ({ k: today - 6 + i, v: perDay[today - 6 + i] || 0 }));
+        const net7 = week.reduce((a, d) => a + d.v, 0);
+        const max7 = Math.max(1, ...week.map(d => Math.abs(d.v)));
+
+        const bars7Html = week.map(d => {
+          const pctH = d.v ? Math.max(10, Math.round((Math.abs(d.v) / max7) * 52)) : 4;
+          const wkLbl = numDate(d.k).toLocaleDateString("it-IT", { weekday: "short" });
+          const col = color(d.v);
+          return `
+            <div class="recap-mbar-col">
+              <span class="recap-mbar-val" style="color:${col};">${d.v ? sign(d.v) : "0"}</span>
+              <div class="recap-mbar-fill" style="height:${pctH}px; background:${d.v === 0 ? "var(--border)" : col};"></div>
+              <span class="recap-mbar-lbl">${esc(wkLbl)}</span>
+            </div>
+          `;
+        }).join("");
+
+        const recent5Html = list.slice(0, 5).map(l => `
+          <div class="mini-row" style="background:var(--inp);">
+            <div>
+              <b>${esc(l.title)}</b>
+              <div class="muted">${l.auto ? shortDay(l.ts) + " · automatico" : dtLabel(l.ts)}</div>
+            </div>
+            <b style="color:${color(l.delta)};">${sign(Number(l.delta))}</b>
+          </div>
+        `).join("");
+
+        const wonBadgesHtml = wonMonths.length
+          ? `<div style="display:flex; flex-wrap:wrap; gap:4px; margin-top:6px; align-items:center;"><span class="muted">Mesi vinti:</span>${wonMonths.map(wn => `<span class="pill-val pos">${esc(wn)}</span>`).join("")}</div>`
+          : "";
+
+        return `
+          <div class="recap-hero-card">
+            <div class="recap-hero-left">
+              <div class="av recap-hero-av" style="${avBg(p)} color:#fff;">${face(p)}</div>
+              <div>
+                <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                  <span style="font-weight:900; font-size:1.05rem;">${esc(p.name)}</span>
+                  <span class="pill-val pos">${esc(info.portrait)}</span>
+                </div>
+                <div class="muted" style="margin-top:3px; display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                  <span><b>${myRankRow.pos}°</b> posto</span>
+                  ${info.cName ? `<span class="course-tag course-badge-inline">${courseLogoSvg(info.cName)}<span>${esc(info.cName)}</span></span>` : "<span>Senza corso</span>"}
+                </div>
+                ${wonBadgesHtml}
+              </div>
+            </div>
+            <div class="recap-hero-pts">
+              <div class="recap-hero-pts-num">${myRankRow.pts}</div>
+              <div class="muted" style="font-weight:800;">punti totali</div>
+            </div>
+          </div>
+
+          <div class="recap-personal-grid">
+            <div class="recap-p-card">
+              <div class="recap-p-lbl">Bonus accumulati</div>
+              <div class="recap-p-val" style="color:var(--blue);">+${bonusSum}</div>
+            </div>
+            <div class="recap-p-card">
+              <div class="recap-p-lbl">Malus subiti</div>
+              <div class="recap-p-val" style="color:var(--red);">-${malusSum}</div>
+            </div>
+            <div class="recap-p-card">
+              <div class="recap-p-lbl">Media / giorno</div>
+              <div class="recap-p-val">${avg}</div>
+            </div>
+            <div class="recap-p-card">
+              <div class="recap-p-lbl">Min / Max pos</div>
+              <div class="recap-p-val">${bestPos}° / ${worstPos}°</div>
+            </div>
+            <div class="recap-p-card">
+              <div class="recap-p-lbl">Striscia attuale</div>
+              <div class="recap-p-val" style="color:var(--blue);">${sInfo.days} ${sInfo.days === 1 ? "giorno" : "giorni"}</div>
+              <div class="muted">${info.bestWall} gg muro · ${info.sevenDayBonuses} bonus 7gg</div>
+            </div>
+            <div class="recap-p-card">
+              <div class="recap-p-lbl">Peso nel corso</div>
+              <div class="recap-p-val">${esc(info.courseRankText)}</div>
+              <div class="muted">${esc(info.courseWeightText)}</div>
+            </div>
+            <div class="recap-p-card">
+              <div class="recap-p-lbl">Bonus preferito</div>
+              <div class="recap-p-val" style="color:var(--blue); font-size:0.94rem;">${favB ? esc(favB.title) : "-"}</div>
+              <div class="muted">${favB ? `${favB.n} ${favB.n === 1 ? "volta" : "volte"} · +${favB.tot} pt` : "-"}</div>
+            </div>
+            <div class="recap-p-card">
+              <div class="recap-p-lbl">Malus preferito</div>
+              <div class="recap-p-val" style="color:var(--red); font-size:0.94rem;">${favM ? esc(favM.title) : "-"}</div>
+              <div class="muted">${favM ? `${favM.n} ${favM.n === 1 ? "volta" : "volte"} · ${favM.tot} pt` : "-"}</div>
+            </div>
+          </div>
+
+          <div class="recap-sub-panel">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+              <span style="font-size:0.74rem; font-weight:800; color:var(--txt-2);">Fiamme striscia senza malus</span>
+              <span class="pill-val pos">+${STREAK_PTS} ogni ${STREAK_DAYS} gg</span>
+            </div>
+            ${renderStreakFires(sInfo)}
+          </div>
+
+          <div class="recap-sub-panel">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+              <span style="font-size:0.74rem; font-weight:800; color:var(--txt-2);">Andamento ultimi 7 giorni</span>
+              <b style="font-size:0.78rem; color:${color(net7)};">${sign(net7)} pt</b>
+            </div>
+            <div class="recap-mini-bars">${bars7Html}</div>
+          </div>
+
+          <div class="recap-sub-panel">
+            <div style="font-size:0.74rem; font-weight:800; color:var(--txt-2); margin-bottom:4px;">Ultime mosse</div>
+            ${recent5Html || '<div class="muted">Nessuna mossa registrata</div>'}
+          </div>
+        `;
+      }
+
+      if (kind === "rivals") {
+        const above = myIdx > 0 ? rankedAll[myIdx - 1] : null;
+        const below = (myIdx >= 0 && myIdx < rankedAll.length - 1) ? rankedAll[myIdx + 1] : null;
+
+        const countOverTakes = (otherPid) => {
+          const ordered = [...cache].sort((a, b) => a.ts - b.ts);
+          const sc = {};
+          st.players.forEach(pl => { sc[pl.id] = 0; });
+          let prevRel = 0;
+          let swaps = 0;
+          ordered.forEach(l => {
+            sc[l.pid] = (sc[l.pid] || 0) + Number(l.delta || 0);
+            const diff = (sc[p.id] || 0) - (sc[otherPid] || 0);
+            const rel = diff > 0 ? 1 : (diff < 0 ? -1 : 0);
+            if (rel !== 0 && prevRel !== 0 && rel !== prevRel) swaps++;
+            if (rel !== 0) prevRel = rel;
+          });
+          return swaps;
+        };
+
+        const aboveSwaps = above ? countOverTakes(above.p.id) : 0;
+        const belowSwaps = below ? countOverTakes(below.p.id) : 0;
+        const gapAbove = above ? Math.max(0, above.pts - myRankRow.pts) : 0;
+        const marginBelow = below ? Math.max(0, myRankRow.pts - below.pts) : 0;
+
+        return `
+          <div style="display:grid; gap:10px; position:relative; z-index:5;">
+            <div class="recap-sub-panel" style="margin-top:0;">
+              <div class="recap-p-lbl">Rivale subito sopra</div>
+              ${above ? `
+                <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:6px;">
+                  <div style="display:flex; align-items:center; gap:10px;">
+                    <div class="av" style="width:38px; height:38px; font-size:14px; ${avBg(above.p)} color:#fff;">${face(above.p)}</div>
+                    <div>
+                      <div style="font-weight:900;">${above.pos}° · ${esc(above.p.name)}</div>
+                      <div class="muted">${above.pts} pt · ${aboveSwaps} ${aboveSwaps === 1 ? "sorpasso" : "sorpassi"} tra voi</div>
+                    </div>
+                  </div>
+                  <span class="pill-val neg">-${gapAbove} pt per superarlo</span>
+                </div>
+              ` : `<div class="muted" style="margin-top:4px;">Sei già al 1° posto in classifica generale!</div>`}
+            </div>
+
+            <div class="recap-sub-panel" style="margin-top:0;">
+              <div class="recap-p-lbl">Rivale subito sotto</div>
+              ${below ? `
+                <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:6px;">
+                  <div style="display:flex; align-items:center; gap:10px;">
+                    <div class="av" style="width:38px; height:38px; font-size:14px; ${avBg(below.p)} color:#fff;">${face(below.p)}</div>
+                    <div>
+                      <div style="font-weight:900;">${below.pos}° · ${esc(below.p.name)}</div>
+                      <div class="muted">${below.pts} pt · ${belowSwaps} ${belowSwaps === 1 ? "sorpasso" : "sorpassi"} tra voi</div>
+                    </div>
+                  </div>
+                  <span class="pill-val pos">+${marginBelow} pt di margine</span>
+                </div>
+              ` : `<div class="muted" style="margin-top:4px;">Sei all'ultimo posto in classifica generale.</div>`}
+            </div>
+          </div>
+        `;
+      }
+
+      if (kind === "monthly") {
+        const ms = [...months()].sort();
+        const rows = ms.map(m => {
+          const mr = mRank(m);
+          const found = mr.find(x => x.p.id === p.id);
+          const ptsM = found ? found.pts : 0;
+          const posM = found ? found.pos : "-";
+          return { m, label: mLabel(m), ptsM, posM };
+        });
+        const bestMonth = [...rows].sort((a, b) => b.ptsM - a.ptsM)[0];
+
+        return `
+          <div style="position:relative; z-index:5;">
+            ${bestMonth ? `
+              <div class="recap-hero-card" style="margin-bottom:10px;">
+                <div>
+                  <div class="recap-p-lbl">Mese migliore</div>
+                  <div style="font-weight:900; font-size:1.02rem; margin-top:2px;">${esc(bestMonth.label)}</div>
+                </div>
+                <span class="pill-val pos">${sign(bestMonth.ptsM)} pt · ${bestMonth.posM}° posto</span>
+              </div>
+            ` : ""}
+            <div style="display:grid; gap:7px;">
+              ${rows.map(item => `
+                <div class="mini-row" style="background:var(--glass-hi); margin-top:0;">
+                  <div>
+                    <b>${esc(item.label)}</b>
+                    <div class="muted">Piazzamento: ${item.posM}°</div>
+                  </div>
+                  <span class="pill-val ${item.ptsM >= 0 ? "pos" : "neg"}">${sign(item.ptsM)} pt</span>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+        `;
+      }
+
+      if (kind === "moment") {
+        const sortedByAbs = [...list].sort((a, b) => Math.abs(Number(b.delta || 0)) - Math.abs(Number(a.delta || 0)));
+        const topSingle = sortedByAbs[0];
+
+        const perDay = {};
+        list.forEach(l => {
+          const k = dayNum(l.ts);
+          perDay[k] = (perDay[k] || 0) + Number(l.delta || 0);
+        });
+        const bestDay = Object.entries(perDay).map(([k, v]) => ({ d: Number(k), v: Number(v) })).sort((a, b) => b.v - a.v)[0];
+
+        return `
+          <div style="display:grid; gap:10px; position:relative; z-index:5;">
+            <div class="recap-sub-panel" style="margin-top:0;">
+              <div class="recap-p-lbl">Episodio singolo più decisivo</div>
+              ${topSingle ? `
+                <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:6px;">
+                  <div>
+                    <div style="font-weight:900; font-size:1rem;">${esc(topSingle.title)}</div>
+                    <div class="muted">${dtLabel(topSingle.ts)}${topSingle.note ? " · " + esc(topSingle.note) : ""}</div>
+                  </div>
+                  <span class="pill-val ${Number(topSingle.delta) >= 0 ? "pos" : "neg"}">${sign(Number(topSingle.delta))} pt</span>
+                </div>
+              ` : `<div class="muted" style="margin-top:4px;">Nessun episodio registrato.</div>`}
+            </div>
+
+            <div class="recap-sub-panel" style="margin-top:0;">
+              <div class="recap-p-lbl">Giornata più esplosiva</div>
+              ${bestDay ? `
+                <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:6px;">
+                  <div>
+                    <div style="font-weight:900; font-size:1rem;">${shortDay(numDate(bestDay.d))}</div>
+                    <div class="muted">Saldo netto della giornata</div>
+                  </div>
+                  <span class="pill-val ${bestDay.v >= 0 ? "pos" : "neg"}">${sign(bestDay.v)} pt</span>
+                </div>
+              ` : `<div class="muted" style="margin-top:4px;">Nessuna giornata registrata.</div>`}
+            </div>
+          </div>
+        `;
+      }
+
+      if (kind === "course_avg") {
+        const cName = info.cName;
+        if (!cName) {
+          return `<div class="recap-sub-panel" style="margin-top:0;"><div style="font-weight:800;">Nessun corso associato</div><div class="muted" style="margin-top:4px;">Questo profilo non è ancora assegnato a un corso.</div></div>`;
+        }
+        const cBattleRow = courseBattleRank(false, st.month).find(x => x.course === cName);
+        const cAvgNum = cBattleRow ? cBattleRow.avgPerMember : 0;
+        const cAvgDisp = cBattleRow ? cBattleRow.avgDisplay : "0";
+        const diffAvg = Number((myRankRow.pts - cAvgNum).toFixed(1));
+        const diffDisp = Number.isInteger(diffAvg) ? String(diffAvg) : diffAvg.toFixed(1);
+        const maxRef = Math.max(1, Math.abs(myRankRow.pts), Math.abs(cAvgNum));
+        const myW = Math.max(8, Math.min(100, Math.round((Math.max(0, myRankRow.pts) / maxRef) * 100)));
+        const avgW = Math.max(8, Math.min(100, Math.round((Math.max(0, cAvgNum) / maxRef) * 100)));
+
+        return `
+          <div style="display:grid; gap:10px; position:relative; z-index:5;">
+            <div class="recap-hero-card" style="margin-bottom:0;">
+              <div>
+                <div class="recap-p-lbl">Corso di appartenenza</div>
+                <div style="font-weight:900; font-size:1.05rem; margin-top:3px;" class="course-badge-inline">${courseLogoSvg(cName)}<span>${esc(cName)}</span></div>
+              </div>
+              <span class="pill-val ${diffAvg >= 0 ? "pos" : "neg"}">${diffAvg >= 0 ? "+" + diffDisp : diffDisp} pt vs media</span>
+            </div>
+
+            <div class="recap-sub-panel" style="margin-top:0;">
+              <div style="display:flex; justify-content:space-between; font-size:0.78rem; font-weight:800;">
+                <span>Tu (${esc(p.name)})</span>
+                <span style="color:var(--blue);">${myRankRow.pts} pt</span>
+              </div>
+              <div style="height:8px; border-radius:999px; background:var(--border); overflow:hidden; margin-top:5px;">
+                <div style="width:${myW}%; height:100%; background:var(--blue); border-radius:999px;"></div>
+              </div>
+
+              <div style="display:flex; justify-content:space-between; font-size:0.78rem; font-weight:800; margin-top:10px;">
+                <span>Media ${esc(cName)}</span>
+                <span style="color:var(--txt-2);">${esc(cAvgDisp)} pt/iscr</span>
+              </div>
+              <div style="height:8px; border-radius:999px; background:var(--border); overflow:hidden; margin-top:5px;">
+                <div style="width:${avgW}%; height:100%; background:var(--red); border-radius:999px;"></div>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      if (kind === "style") {
+        return `
+          <div style="display:grid; gap:10px; position:relative; z-index:5;">
+            <div class="recap-hero-card" style="margin-bottom:0;">
+              <div class="recap-hero-left">
+                <div class="av recap-hero-av" style="${avBg(p)} color:#fff;">${face(p)}</div>
+                <div>
+                  <div class="recap-p-lbl">Identikit stagionale</div>
+                  <div style="font-weight:900; font-size:1.12rem; margin-top:2px;">${esc(info.portrait)}</div>
+                  <div class="muted" style="margin-top:2px;">${esc(p.name)} · ${myRankRow.pos}° posto (${myRankRow.pts} pt)</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="recap-personal-grid">
+              <div class="recap-p-card">
+                <div class="recap-p-lbl">Bonus / Malus</div>
+                <div class="recap-p-val">${info.bonusCount} / ${info.malusCount}</div>
+                <div class="muted">eventi registrati</div>
+              </div>
+              <div class="recap-p-card">
+                <div class="recap-p-lbl">Muro anti-malus</div>
+                <div class="recap-p-val" style="color:var(--blue);">${info.bestWall} gg</div>
+                <div class="muted">${info.sevenDayBonuses} bonus da 7gg</div>
+              </div>
+              <div class="recap-p-card">
+                <div class="recap-p-lbl">Scommesse prese</div>
+                <div class="recap-p-val">${info.hits} / 4</div>
+                <div class="muted">pronostici centrati</div>
+              </div>
+              <div class="recap-p-card">
+                <div class="recap-p-lbl">Peso nel corso</div>
+                <div class="recap-p-val">${esc(info.courseRankText)}</div>
+                <div class="muted">${esc(info.courseWeightText)}</div>
+              </div>
+            </div>
           </div>
         `;
       }
@@ -5261,8 +6056,7 @@
             <div class="recap-lock-circle" aria-hidden="true">
               <svg class="ico" style="width:24px; height:24px;" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
             </div>
-            <div style="font-weight:900; font-size:0.98rem;">Questa sezione è bloccata finché l'amministratore non la attiverà</div>
-            <div class="muted" style="margin-top:6px;">Quando l'amministratore attiva la modalità Recap, si sbloccano le storie animate dei corsi, dello scontro, del vincitore generale e del tuo profilo.</div>
+            <div style="font-weight:900; font-size:0.98rem;">Questa pagina sarà disponibile quando l'amministratore la sbloccherà</div>
           </div>
         `;
         return;
