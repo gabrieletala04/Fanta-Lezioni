@@ -1196,6 +1196,75 @@
       overflow-wrap: anywhere;
     }
 
+
+    .fast-groups {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+    }
+
+    .fast-group {
+      padding: 9px 10px;
+      border-radius: 14px;
+      background: var(--inp);
+      border: 1px solid var(--border);
+    }
+
+    .fast-group.b {
+      border-top: 2px solid var(--blue);
+    }
+
+    .fast-group.r {
+      border-top: 2px solid var(--red);
+    }
+
+    .fast-group-title {
+      font-size: 0.68rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 6px;
+    }
+
+    .fast-group.b .fast-group-title { color: var(--blue); }
+    .fast-group.r .fast-group-title { color: var(--red); }
+
+    .fast-btns {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .wheel-mini-bar {
+      margin-top: 10px;
+      padding: 8px 11px;
+      border-radius: 13px;
+      background: var(--inp);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 0.74rem;
+      font-weight: 700;
+    }
+
+    .rank-gap-strip {
+      margin-top: 6px;
+      padding-top: 6px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--txt-2);
+    }
+
+    .rank-gap-strip b.up { color: var(--blue); }
+    .rank-gap-strip b.dn { color: var(--red); }
+
     .mark svg.ico {
       width: 17px;
       height: 17px;
@@ -1310,11 +1379,12 @@
           </div>
         </form>
         <div id="ptsLivePreview" class="live-preview own"></div>
+        <div id="ptsWheelStatus" class="wheel-mini-bar"></div>
         <div class="own" style="margin-top:10px;">
           <button type="submit" form="ptsForm" id="pSubmit" class="btn btn-b">Applica</button>
         </div>
         <hr class="own" style="border:none; border-top:1px solid var(--border); margin:14px 0;" />
-        <div id="fastRow" class="own" style="display:flex; flex-wrap:wrap; gap:6px;"></div>
+        <div id="fastRow" class="own fast-groups"></div>
       </div>
     </section>
 
@@ -2075,18 +2145,32 @@
             ? `<span style="color:var(--red); font-weight:900; font-size:0.88rem; line-height:1;" aria-label="Punti persi nelle ultime 24 ore">↓</span>`
             : "");
 
+        const above = i > 0 ? rows[i - 1] : null;
+        const below = i < rows.length - 1 ? rows[i + 1] : null;
+        const needAbove = above ? Math.max(0, above.pts - r.pts) + 1 : null;
+        const marginBelow = below ? (r.pts - below.pts) : null;
+        const gapParts = [];
+        if (above) gapParts.push(`<span><b class="up">+${needAbove} pt</b> per ${esc(above.p.name)}</span>`);
+        if (below) gapParts.push(`<span><b class="dn">${marginBelow >= 0 ? "+" + marginBelow : marginBelow} pt</b> su ${esc(below.p.name)}</span>`);
+        const gapHtml = gapParts.length ? `<div class="rank-gap-strip hidden" data-gap-for="${r.p.id}">${gapParts.join("")}</div>` : "";
+
         return `
-          <div class="${cls}" data-pid="${r.p.id}" onclick="openPr('${r.p.id}')">
-            <div class="row-l">
-              <div class="rank-num" style="display:flex; align-items:center; justify-content:center; gap:2px;">${r.pos}${first ? miniCup : ""}</div>
-              <div class="av" style="${avBg(r.p)} color:#fff;">${face(r.p)}</div>
-              <div style="min-width:0;">
-                <div class="name-wrap"><span class="p-name">${esc(r.p.name)}</span>${lastTag}</div>
+          <div class="${cls}" data-pid="${r.p.id}" onclick="toggleRankGap('${r.p.id}', event)">
+            <div style="width:100%;">
+              <div style="display:flex; align-items:center; justify-content:space-between; gap:10px;">
+                <div class="row-l">
+                  <div class="rank-num" style="display:flex; align-items:center; justify-content:center; gap:2px;">${r.pos}${first ? miniCup : ""}</div>
+                  <div class="av" style="${avBg(r.p)} color:#fff;">${face(r.p)}</div>
+                  <div style="min-width:0;">
+                    <div class="name-wrap"><span class="p-name">${esc(r.p.name)}</span>${lastTag}</div>
+                  </div>
+                </div>
+                <div class="pts-wrap-r">
+                  ${arrowHtml}
+                  <div class="pts-r"><div class="pts-n">${r.pts}</div></div>
+                </div>
               </div>
-            </div>
-            <div class="pts-wrap-r">
-              ${arrowHtml}
-              <div class="pts-r"><div class="pts-n">${r.pts}</div></div>
+              ${gapHtml}
             </div>
           </div>
         `;
@@ -2099,6 +2183,13 @@
         <div><b>Totale:</b> ${f1 ? `${esc(f1.p.name)} (${f1.pts})` : "-"}</div>
         <div><b>${mLabel(sel.value)}:</b> ${f2 ? `${esc(f2.p.name)} (${f2.pts})` : "-"}</div>
       `;
+    }
+
+
+    function toggleRankGap(pid, ev) {
+      if (ev) ev.stopPropagation();
+      const box = document.querySelector(`.rank-gap-strip[data-gap-for="${pid}"]`);
+      if (box) box.classList.toggle("hidden");
     }
 
     function openPr(pid) {
@@ -2129,10 +2220,25 @@
       document.getElementById("permErr").classList.toggle("hidden", canPts());
       document.getElementById("pSubmit").disabled = !canPts();
 
-      document.getElementById("fastRow").innerHTML = st.rules.filter(r => r.mode === "fixed").map(r => {
-        const cls = r.type === "bonus" ? "btn-b" : "btn-r";
-        return `<button type="button" class="btn ${cls} btn-xs" ${!canPts() ? "disabled" : ""} onclick="fastAdd('${r.id}')">${esc(r.title)} ${r.fixed > 0 ? "+" : ""}${r.fixed}</button>`;
-      }).join("");
+      const bFixed = st.rules.filter(r => r.mode === "fixed" && r.type === "bonus");
+      const mFixed = st.rules.filter(r => r.mode === "fixed" && r.type === "malus");
+      const makeBtn = (r, cls) => `<button type="button" class="btn ${cls} btn-xs" ${!canPts() ? "disabled" : ""} onclick="fastAdd('${r.id}')">${esc(r.title)} ${r.fixed > 0 ? "+" : ""}${r.fixed}</button>`;
+      document.getElementById("fastRow").innerHTML = `
+        <div class="fast-group b">
+          <div class="fast-group-title">Bonus</div>
+          <div class="fast-btns">${bFixed.map(r => makeBtn(r, "btn-b")).join("") || '<span class="muted">-</span>'}</div>
+        </div>
+        <div class="fast-group r">
+          <div class="fast-group-title">Malus</div>
+          <div class="fast-btns">${mFixed.map(r => makeBtn(r, "btn-r")).join("") || '<span class="muted">-</span>'}</div>
+        </div>
+      `;
+
+      const aw = activeWheel();
+      const bTxt = aw.bRule ? `<span style="color:var(--blue);">${esc(aw.bRule.title)} x2</span>` : `<span class="muted">Bonus: —</span>`;
+      const mTxt = aw.mRule ? `<span style="color:var(--red);">${esc(aw.mRule.title)} x2</span>` : `<span class="muted">Malus: —</span>`;
+      document.getElementById("ptsWheelStatus").innerHTML = `<span>${bTxt}</span><span>${mTxt}</span>`;
+
       updatePtsPreview();
     }
 
@@ -2357,12 +2463,23 @@
       document.getElementById("mLastInfo").textContent = mlb ? `→ ${getP(mlb)?.name || ""}` : "";
       document.getElementById("mLastBox").classList.toggle("hidden", Boolean(mlb));
 
+      const tRows = tRank();
+      const mRows = mRank(mVal);
+      const posLabel = (pid, rows) => {
+        if (!pid) return "-";
+        const pl = getP(pid);
+        if (!pl) return "-";
+        const idx = rows.findIndex(x => x.p.id === pid);
+        if (idx === -1) return esc(pl.name);
+        const isLast = rows.length > 1 && idx === rows.length - 1;
+        return `${esc(pl.name)} · ${isLast ? "ultimo" : (idx + 1) + "°"}`;
+      };
       document.getElementById("betsRecap").innerHTML = st.players.map(p => {
-        const a = getP(st.sBets[p.id])?.name || "-";
-        const b = getP((st.mBets[mVal] || {})[p.id])?.name || "-";
-        const al = getP(st.sLastBets[p.id])?.name || "-";
-        const bl = getP((st.mLastBets[mVal] || {})[p.id])?.name || "-";
-        return `<div class="mini-row"><b>${esc(p.name)}</b><span class="muted" style="text-align:right;">1° Tot: ${esc(a)} · 1° Mese: ${esc(b)}<br/>Ultimo Tot: ${esc(al)} · Ultimo Mese: ${esc(bl)}</span></div>`;
+        const a = posLabel(st.sBets[p.id], tRows);
+        const b = posLabel((st.mBets[mVal] || {})[p.id], mRows);
+        const al = posLabel(st.sLastBets[p.id], tRows);
+        const bl = posLabel((st.mLastBets[mVal] || {})[p.id], mRows);
+        return `<div class="mini-row"><b>${esc(p.name)}</b><span class="muted" style="text-align:right;">1° Tot: ${a} · 1° Mese: ${b}<br/>Ultimo Tot: ${al} · Ultimo Mese: ${bl}</span></div>`;
       }).join("");
     }
 
