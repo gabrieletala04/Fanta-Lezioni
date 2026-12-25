@@ -1349,6 +1349,180 @@
       color: var(--txt);
     }
 
+    .lock-tiny {
+      width: 12px;
+      height: 12px;
+      stroke: currentColor;
+      stroke-width: 2.1;
+      fill: none;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      display: inline-block;
+      vertical-align: -1.5px;
+      flex-shrink: 0;
+    }
+
+    .bet-status-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding: 8px 11px;
+      border-radius: 13px;
+      font-size: 0.74rem;
+      font-weight: 800;
+      margin-bottom: 10px;
+      border: 1px solid var(--border);
+    }
+
+    .bet-status-banner.open {
+      background: var(--blue-bg);
+      color: var(--blue);
+      border-color: rgba(37, 99, 235, 0.25);
+    }
+
+    .bet-status-banner.closed {
+      background: var(--red-bg);
+      color: var(--red);
+      border-color: rgba(225, 29, 72, 0.25);
+    }
+
+    .bet-status-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .reg-toggle-strip {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 13px;
+      border-radius: 15px;
+      border: 1px solid var(--border);
+      background: var(--inp);
+      color: var(--txt);
+      font-size: 0.82rem;
+      font-weight: 800;
+      cursor: pointer;
+      margin-bottom: 10px;
+      text-align: left;
+      transition: background 0.18s ease, border-color 0.18s ease, transform 0.14s ease;
+    }
+
+    .reg-toggle-strip:hover {
+      border-color: rgba(37, 99, 235, 0.35);
+      background: var(--glass-hi);
+    }
+
+    .reg-toggle-strip:active {
+      transform: scale(0.99);
+    }
+
+    .reg-toggle-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .reg-doc-ico {
+      width: 16px;
+      height: 16px;
+      stroke: var(--blue);
+      stroke-width: 2;
+      fill: none;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      flex-shrink: 0;
+    }
+
+    .reg-chevron {
+      width: 15px;
+      height: 15px;
+      stroke: var(--txt-3);
+      stroke-width: 2.2;
+      fill: none;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      transition: transform 0.2s ease;
+      flex-shrink: 0;
+    }
+
+    .reg-toggle-strip[aria-expanded="true"] .reg-chevron {
+      transform: rotate(180deg);
+      color: var(--blue);
+    }
+
+    .reg-sheet-box {
+      max-height: 340px;
+      overflow-y: auto;
+      padding: 12px 13px;
+      border-radius: 16px;
+      background: var(--inp);
+      border: 1px solid var(--border);
+      margin-bottom: 12px;
+      font-size: 0.8rem;
+      line-height: 1.48;
+      color: var(--txt-2);
+    }
+
+    .reg-sheet-section {
+      padding: 8px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .reg-sheet-section:last-child {
+      border-bottom: none;
+      padding-bottom: 2px;
+    }
+
+    .reg-sheet-section:first-child {
+      padding-top: 2px;
+    }
+
+    .reg-sheet-title {
+      font-size: 0.8rem;
+      font-weight: 900;
+      color: var(--txt);
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .reg-sheet-list {
+      margin: 4px 0 0 16px;
+      padding: 0;
+    }
+
+    .reg-sheet-list li {
+      margin-bottom: 3px;
+    }
+
+    .streak-rule-box {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 15px;
+      background: var(--blue-bg);
+      border: 1px solid rgba(37, 99, 235, 0.22);
+      color: var(--txt);
+      font-size: 0.76rem;
+      line-height: 1.42;
+    }
+
+    .streak-rule-title {
+      font-size: 0.74rem;
+      font-weight: 900;
+      color: var(--blue);
+      margin-bottom: 3px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
     .mark svg.ico {
       width: 17px;
       height: 17px;
@@ -1503,6 +1677,15 @@
         </div>
         <hr class="own" style="border:none; border-top:1px solid var(--border); margin:14px 0;" />
         <div id="fastRow" class="own fast-groups"></div>
+        <div class="streak-rule-box">
+          <div class="streak-rule-title">
+            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true" style="color:var(--blue);"><path d="M12 4c-2.2 3-5.2 5.4-5.2 9.4a5.2 5.2 0 0 0 10.4 0c0-2.4-1.3-4.3-2.7-6.1-.4 1.1-1.2 1.7-2 1.7-.5-1.7-.5-3.8-.5-5z"/></svg>
+            <span>Striscia senza malus</span>
+          </div>
+          <div>
+            Ogni giorno senza ricevere malus fa avanzare la <b>striscia positiva</b>: ogni <b>7 giorni senza malus</b> scatta un bonus automatico di <b>+5 punti</b>. Se arriva un malus nella giornata, la striscia in corso si azzera e riparte da zero.
+          </div>
+        </div>
       </div>
     </section>
 
@@ -1544,8 +1727,15 @@
     <!-- 5. SCOMMESSE -->
     <section id="v-scommesse" class="sec hidden">
       <div class="card">
-        <div class="head-row"><h2>Scommesse</h2></div>
+        <div class="head-row">
+          <h2>Scommesse</h2>
+          <div class="own" style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button type="button" id="btnToggleYearBets" class="btn btn-s btn-xs">Anno: Aperte</button>
+            <button type="button" id="btnToggleMonthBets" class="btn btn-s btn-xs">Mese: Aperte</button>
+          </div>
+        </div>
         <div class="notice inf">1° posto Totale: +5 pt · Mensile: +1 pt · Ultimo posto Totale: +5 pt · Mensile: +1 pt · Non modificabili</div>
+        <div id="betsStatusNotice" class="bet-status-banner open"></div>
         <div class="grid" style="margin-bottom:10px;">
           <div class="field own">
             <label for="bActor">Giocatore</label>
@@ -1639,6 +1829,77 @@
         <div class="head-row">
           <h2>Regolamento</h2>
           <button type="button" class="btn btn-b btn-xs own" id="btnOpenRule">+ Regola</button>
+        </div>
+        <button type="button" id="btnToggleRegulation" class="reg-toggle-strip" aria-expanded="false" aria-controls="regulationSheet">
+          <span class="reg-toggle-left">
+            <svg class="reg-doc-ico" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/>
+              <path d="M14 3v5h5"/>
+              <path d="M9 13h6M9 17h4"/>
+            </svg>
+            <span>Visualizza regolamento</span>
+          </span>
+          <svg class="reg-chevron" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M6 9l6 6 6-6"/>
+          </svg>
+        </button>
+        <div id="regulationSheet" class="reg-sheet-box hidden" role="region" aria-label="Regolamento completo del gioco">
+          <div class="reg-sheet-section">
+            <div class="reg-sheet-title">🎯 Come funziona il gioco</div>
+            <div><b>Fantalezioni</b> è un gioco a punti legato alla vita di classe e ai corsi. Ogni giocatore accumula o perde punti in base agli eventi della giornata e può sfidare gli altri sia nella classifica generale che all'interno del proprio <b>corso</b>.</div>
+          </div>
+          <div class="reg-sheet-section">
+            <div class="reg-sheet-title">🏆 Classifica</div>
+            <ul class="reg-sheet-list">
+              <li>Permette di consultare la graduatoria in modalità <b>Totale</b> oppure <b>Mensile</b> scegliendo il mese.</li>
+              <li>Puoi filtrare per singolo <b>corso</b>, vedere lo <b>Scontro tra corsi</b> (calcolato sulla media punti degli iscritti) e controllare le sfide dirette tra compagni di corso.</li>
+              <li>Toccando un giocatore si apre la sua scheda nel <b>Profilo</b>. La creazione di nuovi profili è riservata all'<b>amministratore</b>.</li>
+            </ul>
+          </div>
+          <div class="reg-sheet-section">
+            <div class="reg-sheet-title">➕ Punti</div>
+            <ul class="reg-sheet-list">
+              <li>Raccoglie l'assegnazione dei punti ai giocatori per mese e regola, con anteprima del punteggio e collegamento ai moltiplicatori della settimana.</li>
+              <li>Include anche la <b>striscia senza malus</b>: ogni 7 giorni consecutivi senza malus scatta un bonus automatico di <b>+5 punti</b>, mentre un malus nella giornata azzera la serie in corso.</li>
+              <li>L'assegnazione dei punti è modificabile soltanto dall'<b>amministratore</b>.</li>
+            </ul>
+          </div>
+          <div class="reg-sheet-section">
+            <div class="reg-sheet-title">🎡 Ruota della Fortuna</div>
+            <ul class="reg-sheet-list">
+              <li>Mostra le estrazioni settimanali per le ruote <b>Bonus (x2)</b> e <b>Malus (x2)</b>: le voci estratte valgono il doppio per tutta la settimana in corso.</li>
+              <li>L'estrazione delle ruote è modificabile soltanto dall'<b>amministratore</b>.</li>
+            </ul>
+          </div>
+          <div class="reg-sheet-section">
+            <div class="reg-sheet-title">🎲 Scommesse</div>
+            <ul class="reg-sheet-list">
+              <li>Consente di fare pronostici su <b>1° posto Totale (+5 pt)</b>, <b>1° posto Mensile (+1 pt)</b>, <b>Ultimo posto Totale (+5 pt)</b> e <b>Ultimo posto Mensile (+1 pt)</b>, con controllo per mese e corso.</li>
+              <li>Una volta bloccate, le scommesse non sono modificabili; l'apertura, la chiusura e la registrazione delle scommesse sono gestite soltanto dall'<b>amministratore</b>.</li>
+            </ul>
+          </div>
+          <div class="reg-sheet-section">
+            <div class="reg-sheet-title">👑 Vincitori</div>
+            <ul class="reg-sheet-list">
+              <li>Mostra chi è in testa nell'ambito scelto, la cronologia dei cambi in vetta e l'albo dei vincitori mensili.</li>
+              <li>La chiusura del mese o della stagione con assegnazione dei relativi bonus è riservata soltanto all'<b>amministratore</b>.</li>
+            </ul>
+          </div>
+          <div class="reg-sheet-section">
+            <div class="reg-sheet-title">📋 Regole</div>
+            <ul class="reg-sheet-list">
+              <li>Elenca l'elenco completo delle regole attive, filtrabili con la barra di ricerca.</li>
+              <li>L'aggiunta o la rimozione delle regole è modificabile soltanto dall'<b>amministratore</b>.</li>
+            </ul>
+          </div>
+          <div class="reg-sheet-section">
+            <div class="reg-sheet-title">👤 Profilo, Storico e Impostazioni</div>
+            <ul class="reg-sheet-list">
+              <li>In <b>Profilo</b> puoi scegliere chi sei in modalità visualizzazione per vedere le tue statistiche, la striscia, le scommesse e l'andamento settimanale.</li>
+              <li>In <b>Storico</b> puoi consultare tutti i movimenti dei punti filtrando per giocatore; in <b>Impostazioni</b> puoi cambiare il tema (chiaro o scuro).</li>
+              <li>Le modifiche a profili, corsi, foto, storico, backup e reset sono riservate soltanto all'<b>amministratore</b>.</li>
+            </ul>
+          </div>
         </div>
         <div class="field" style="margin-bottom:10px;">
           <label for="ruleSearch">Cerca regola</label>
@@ -1872,6 +2133,7 @@
         mBets: {},
         sLastBets: {},
         mLastBets: {},
+        betsOpen: { year: true, months: {} },
         winners: [],
         closedM: [],
         closedS: false,
@@ -1890,7 +2152,7 @@
     st.theme = local(KEY + "_theme") || "light";
 
     // Archivio condiviso: app/main (profili, regole, scommesse) + un documento di punti per mese
-    const SHARED = ["players", "rules", "sBets", "mBets", "sLastBets", "mLastBets", "winners", "closedM", "closedS", "champ", "wheel", "leadHistory", "courses"];
+    const SHARED = ["players", "rules", "sBets", "mBets", "sLastBets", "mLastBets", "betsOpen", "winners", "closedM", "closedS", "champ", "wheel", "leadHistory", "courses"];
     let db = null, owner = false, ready = false, pending = 0, latest = null;
     let stored = {};
     let queue = Promise.resolve();
@@ -2429,7 +2691,7 @@
                     <div class="av" style="background:linear-gradient(135deg,var(--blue),var(--red)); color:#fff;">${courseLogoSvg(cr.course)}</div>
                     <div style="min-width:0;">
                       <div class="name-wrap"><span class="p-name course-badge-inline">${courseLogoSvg(cr.course)}<span>${esc(cr.course)}</span> <span class="pill-val pos">${esc(cr.avgDisplay)}</span></span>${lastTag}</div>
-                      <div class="muted" style="margin-top:2px;">${cr.membersCount} ${cr.membersCount === 1 ? "iscritto" : "iscritti"} · Tot ${cr.pts} · Bonus +${cr.bonus} · Malus -${cr.malus}</div>
+                      <div class="muted" style="margin-top:2px;">${cr.membersCount} ${cr.membersCount === 1 ? "iscritto" : "iscritti"} · Tot ${cr.pts}</div>
                     </div>
                   </div>
                   <div class="pts-wrap-r">
@@ -2854,9 +3116,30 @@
       save(); renderAll();
     }
 
+    function isYearBetsOpen() {
+      st.betsOpen = st.betsOpen || { year: true, months: {} };
+      return st.betsOpen.year !== false;
+    }
+
+    function isMonthBetsOpen(mVal) {
+      st.betsOpen = st.betsOpen || { year: true, months: {} };
+      st.betsOpen.months = st.betsOpen.months || {};
+      const key = mVal || st.month || curM();
+      return st.betsOpen.months[key] !== false;
+    }
+
+    function tinyLockSvg(isOpen) {
+      if (isOpen) {
+        return `<svg class="lock-tiny" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7a4 4 0 0 1 7.6-1.7"/></svg>`;
+      }
+      return `<svg class="lock-tiny" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>`;
+    }
+
     function renderBets() {
       st.sLastBets = st.sLastBets || {};
       st.mLastBets = st.mLastBets || {};
+      st.betsOpen = st.betsOpen || { year: true, months: {} };
+      st.betsOpen.months = st.betsOpen.months || {};
 
       const who = document.getElementById("bActor");
       const cur = who.value || st.me || st.players[0]?.id;
@@ -2876,21 +3159,53 @@
       document.getElementById("mLastTarget").innerHTML = opts;
 
       const wid = who.value, mVal = mSel.value;
+      const yearOpen = isYearBetsOpen();
+      const monthOpen = isMonthBetsOpen(mVal);
+
+      const btnY = document.getElementById("btnToggleYearBets");
+      if (btnY) {
+        btnY.innerHTML = `${tinyLockSvg(yearOpen)}<span>${yearOpen ? "Chiudi anno" : "Apri anno"}</span>`;
+        btnY.className = "btn btn-xs " + (yearOpen ? "btn-r" : "btn-b");
+      }
+      const btnM = document.getElementById("btnToggleMonthBets");
+      if (btnM) {
+        btnM.innerHTML = `${tinyLockSvg(monthOpen)}<span>${monthOpen ? "Chiudi mese" : "Apri mese"}</span>`;
+        btnM.className = "btn btn-xs " + (monthOpen ? "btn-r" : "btn-b");
+      }
+
+      const noticeEl = document.getElementById("betsStatusNotice");
+      if (noticeEl) {
+        const allClosed = !yearOpen && !monthOpen;
+        noticeEl.className = "bet-status-banner " + (allClosed ? "closed" : "open");
+        noticeEl.innerHTML = `
+          <span class="bet-status-item">${tinyLockSvg(yearOpen)}<span>${yearOpen ? "Scommesse dell'anno ancora aperte" : "Scommesse dell'anno bloccate"}</span></span>
+          <span class="bet-status-item">${tinyLockSvg(monthOpen)}<span>${monthOpen ? `Scommesse di ${esc(mLabel(mVal))} ancora aperte` : `Scommesse di ${esc(mLabel(mVal))} bloccate`}</span></span>
+        `;
+      }
+
       const sb = st.sBets[wid];
-      document.getElementById("sInfo").textContent = sb ? `→ ${getP(sb)?.name || ""}` : "";
-      document.getElementById("sBox").classList.toggle("hidden", Boolean(sb));
+      document.getElementById("sInfo").textContent = sb
+        ? `→ ${getP(sb)?.name || ""}`
+        : (!yearOpen ? "Scommesse dell'anno chiuse" : "");
+      document.getElementById("sBox").classList.toggle("hidden", Boolean(sb) || !yearOpen);
 
       const mb = (st.mBets[mVal] || {})[wid];
-      document.getElementById("mInfo").textContent = mb ? `→ ${getP(mb)?.name || ""}` : "";
-      document.getElementById("mBox").classList.toggle("hidden", Boolean(mb));
+      document.getElementById("mInfo").textContent = mb
+        ? `→ ${getP(mb)?.name || ""}`
+        : (!monthOpen ? `Scommesse di ${mLabel(mVal)} chiuse` : "");
+      document.getElementById("mBox").classList.toggle("hidden", Boolean(mb) || !monthOpen);
 
       const slb = st.sLastBets[wid];
-      document.getElementById("sLastInfo").textContent = slb ? `→ ${getP(slb)?.name || ""}` : "";
-      document.getElementById("sLastBox").classList.toggle("hidden", Boolean(slb));
+      document.getElementById("sLastInfo").textContent = slb
+        ? `→ ${getP(slb)?.name || ""}`
+        : (!yearOpen ? "Scommesse dell'anno chiuse" : "");
+      document.getElementById("sLastBox").classList.toggle("hidden", Boolean(slb) || !yearOpen);
 
       const mlb = (st.mLastBets[mVal] || {})[wid];
-      document.getElementById("mLastInfo").textContent = mlb ? `→ ${getP(mlb)?.name || ""}` : "";
-      document.getElementById("mLastBox").classList.toggle("hidden", Boolean(mlb));
+      document.getElementById("mLastInfo").textContent = mlb
+        ? `→ ${getP(mlb)?.name || ""}`
+        : (!monthOpen ? `Scommesse di ${mLabel(mVal)} chiuse` : "");
+      document.getElementById("mLastBox").classList.toggle("hidden", Boolean(mlb) || !monthOpen);
 
       const cSel = document.getElementById("bCourse");
       const courses = allCourses();
@@ -3590,6 +3905,14 @@
       document.getElementById("pNote").value = "";
     });
 
+    document.getElementById("btnToggleRegulation").addEventListener("click", (e) => {
+      const sheet = document.getElementById("regulationSheet");
+      if (!sheet) return;
+      const willOpen = sheet.classList.contains("hidden");
+      sheet.classList.toggle("hidden", !willOpen);
+      e.currentTarget.setAttribute("aria-expanded", String(willOpen));
+    });
+
     document.getElementById("btnOpenRule").addEventListener("click", () => {
       if (!canPts()) { pop("Solo Admin ed Editor"); return; }
       document.getElementById("ruleForm").classList.toggle("hidden");
@@ -3649,14 +3972,32 @@
     document.getElementById("bActor").addEventListener("change", renderBets);
     document.getElementById("bMonth").addEventListener("change", renderBets);
     document.getElementById("bCourse").addEventListener("change", renderBets);
+    document.getElementById("btnToggleYearBets").addEventListener("click", () => {
+      if (!isAdm()) { pop("Solo Admin"); return; }
+      st.betsOpen = st.betsOpen || { year: true, months: {} };
+      const nextOpen = !isYearBetsOpen();
+      st.betsOpen.year = nextOpen;
+      save(); renderBets();
+      pop(nextOpen ? "Scommesse anno aperte" : "Scommesse anno chiuse");
+    });
+    document.getElementById("btnToggleMonthBets").addEventListener("click", () => {
+      if (!isAdm()) { pop("Solo Admin"); return; }
+      const mVal = document.getElementById("bMonth").value || st.month || curM();
+      st.betsOpen = st.betsOpen || { year: true, months: {} };
+      st.betsOpen.months = st.betsOpen.months || {};
+      const nextOpen = !isMonthBetsOpen(mVal);
+      st.betsOpen.months[mVal] = nextOpen;
+      save(); renderBets();
+      pop(nextOpen ? `Scommesse ${mLabel(mVal)} aperte` : `Scommesse ${mLabel(mVal)} chiuse`);
+    });
     document.getElementById("sLock").addEventListener("click", () => {
       const w = document.getElementById("bActor").value, t = document.getElementById("sTarget").value;
-      if (!canPts() || !w || !t || st.sBets[w]) return;
+      if (!canPts() || !isYearBetsOpen() || !w || !t || st.sBets[w]) return;
       st.sBets[w] = t; save(); renderBets(); pop("Bloccata");
     });
     document.getElementById("mLock").addEventListener("click", () => {
       const w = document.getElementById("bActor").value, m = document.getElementById("bMonth").value, t = document.getElementById("mTarget").value;
-      if (!canPts() || !w || !m || !t) return;
+      if (!canPts() || !isMonthBetsOpen(m) || !w || !m || !t) return;
       st.mBets[m] = st.mBets[m] || {};
       if (st.mBets[m][w]) return;
       st.mBets[m][w] = t; save(); renderBets(); pop("Bloccata");
@@ -3664,13 +4005,13 @@
     document.getElementById("sLastLock").addEventListener("click", () => {
       st.sLastBets = st.sLastBets || {};
       const w = document.getElementById("bActor").value, t = document.getElementById("sLastTarget").value;
-      if (!canPts() || !w || !t || st.sLastBets[w]) return;
+      if (!canPts() || !isYearBetsOpen() || !w || !t || st.sLastBets[w]) return;
       st.sLastBets[w] = t; save(); renderBets(); pop("Bloccata");
     });
     document.getElementById("mLastLock").addEventListener("click", () => {
       st.mLastBets = st.mLastBets || {};
       const w = document.getElementById("bActor").value, m = document.getElementById("bMonth").value, t = document.getElementById("mLastTarget").value;
-      if (!canPts() || !w || !m || !t) return;
+      if (!canPts() || !isMonthBetsOpen(m) || !w || !m || !t) return;
       st.mLastBets[m] = st.mLastBets[m] || {};
       if (st.mLastBets[m][w]) return;
       st.mLastBets[m][w] = t; save(); renderBets(); pop("Bloccata");
