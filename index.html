@@ -1731,26 +1731,11 @@
         : '<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>';
     }
 
-    function recentDelta7d(pid, monthFilter) {
-      const cutoff = Date.now() - 7 * 86400000;
+    function delta24h(pid, monthFilter) {
+      const cutoff = Date.now() - 86400000;
       return cache
         .filter(l => l.pid === pid && l.ts >= cutoff && (!monthFilter || l.month === monthFilter))
         .reduce((a, b) => a + Number(b.delta || 0), 0);
-    }
-
-    function toggleRankGap(ev, pid, aboveName, diff) {
-      ev.stopPropagation();
-      const box = document.getElementById("gapDetail_" + pid);
-      if (!box) return;
-      const isOpen = !box.classList.contains("hidden");
-      document.querySelectorAll(".gap-detail-box").forEach(el => el.classList.add("hidden"));
-      if (isOpen) return;
-      if (diff <= 0) {
-        box.innerHTML = `In testa o a pari punti con <b>${esc(aboveName)}</b> · <span style="cursor:pointer; text-decoration:underline;" onclick="openPr('${pid}')">Apri profilo →</span>`;
-      } else {
-        box.innerHTML = `Servono <b>+${diff} pt</b> per superare <b>${esc(aboveName)}</b> · <span style="cursor:pointer; text-decoration:underline;" onclick="openPr('${pid}')">Apri profilo →</span>`;
-      }
-      box.classList.remove("hidden");
     }
 
     function renderRank() {
@@ -1763,62 +1748,38 @@
       sel.value = ms.includes(prev) ? prev : st.month;
 
       const rows = monthly ? mRank(sel.value) : tRank();
-      const maxPts = Math.max(1, ...rows.map(x => Math.max(0, x.pts)));
-      const minPts = Math.min(0, ...rows.map(x => x.pts));
-      const span = Math.max(1, maxPts - minPts);
+      const miniCup = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true" style="width:13px; height:13px; color:var(--blue); flex-shrink:0;"><path d="M8 21h8M12 16v5M7 4h10v5a5 5 0 0 1-10 0V4z"/></svg>';
 
       document.getElementById("rankList").innerHTML = rows.map((r, i) => {
         const first = i === 0;
-        const second = i === 1 && rows.length > 2;
-        const third = i === 2 && rows.length > 3;
         const last = rows.length > 1 && i === rows.length - 1;
         const cls = [
           "row-card",
           first ? "first" : "",
-          second ? "second" : "",
-          third ? "third" : "",
           last ? "last" : ""
         ].filter(Boolean).join(" ");
 
-        const bdg = first
-          ? '<span class="tag first">1°</span>'
-          : (second
-            ? '<span class="tag second">2°</span>'
-            : (third
-              ? '<span class="tag third">3°</span>'
-              : (last ? '<span class="tag last">Ultimo</span>' : "")));
-
-        const d7 = recentDelta7d(r.p.id, monthly ? sel.value : null);
-        const trendHtml = d7 > 0
-          ? `<span class="trend-chip up">↗ +${d7}</span>`
-          : (d7 < 0
-            ? `<span class="trend-chip dn">↘ ${d7}</span>`
-            : `<span class="trend-chip eq">→ 0</span>`);
-
-        const above = i > 0 ? rows[i - 1] : null;
-        const diffAbove = above ? Math.max(0, above.pts - r.pts + 1) : 0;
-        const gapTrigger = above
-          ? `<button type="button" class="btn btn-s btn-xs" style="padding:2px 7px; font-size:0.65rem;" onclick="toggleRankGap(event, '${r.p.id}', '${esc(above.p.name)}', ${diffAbove})">-${Math.max(0, above.pts - r.pts)} vs ${r.pos - 1}°</button>`
-          : "";
-
-        const pctWidth = Math.max(6, Math.min(100, Math.round(((r.pts - minPts) / span) * 100)));
+        const lastTag = last ? '<span class="tag last">Ultimo</span>' : "";
+        const d24 = delta24h(r.p.id, monthly ? sel.value : null);
+        const arrowHtml = d24 > 0
+          ? `<span style="color:var(--blue); font-weight:900; font-size:0.88rem; line-height:1;" aria-label="Punti guadagnati nelle ultime 24 ore">↑</span>`
+          : (d24 < 0
+            ? `<span style="color:var(--red); font-weight:900; font-size:0.88rem; line-height:1;" aria-label="Punti persi nelle ultime 24 ore">↓</span>`
+            : "");
 
         return `
           <div class="${cls}" data-pid="${r.p.id}" onclick="openPr('${r.p.id}')">
             <div class="row-l">
-              <div class="rank-num">${r.pos}</div>
+              <div class="rank-num" style="display:flex; align-items:center; justify-content:center; gap:2px;">${r.pos}${first ? miniCup : ""}</div>
               <div class="av" style="${avBg(r.p)} color:#fff;">${face(r.p)}</div>
               <div style="min-width:0;">
-                <div class="name-wrap"><span class="p-name">${esc(r.p.name)}</span>${bdg}${gapTrigger}</div>
-                <div class="muted">+${r.bonus} · -${r.malus}</div>
-                <div id="gapDetail_${r.p.id}" class="gap-detail-box hidden"></div>
+                <div class="name-wrap"><span class="p-name">${esc(r.p.name)}</span>${lastTag}</div>
               </div>
             </div>
             <div class="pts-wrap-r">
-              ${trendHtml}
+              ${arrowHtml}
               <div class="pts-r"><div class="pts-n">${r.pts}</div></div>
             </div>
-            <div class="rank-prog-track"><div class="rank-prog-fill" style="width:${pctWidth}%;"></div></div>
           </div>
         `;
       }).join("");
