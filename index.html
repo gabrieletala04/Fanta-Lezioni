@@ -2394,6 +2394,32 @@
       renderPr();
     }
 
+    function toggleCourseEdit(forceState) {
+      const box = document.getElementById("courseEditBox");
+      if (!box) return;
+      const nextHidden = typeof forceState === "boolean" ? !forceState : !box.classList.contains("hidden");
+      box.classList.toggle("hidden", nextHidden);
+      if (!nextHidden) {
+        const inp = document.getElementById("prCourseInput");
+        if (inp) inp.focus();
+      }
+    }
+
+    function saveCourse(pid) {
+      if (!canPts()) return;
+      const p = getP(pid);
+      const inp = document.getElementById("prCourseInput");
+      if (!p || !inp) return;
+      const course = inp.value.trim();
+      p.course = course;
+      if (course) {
+        st.courses = Array.from(new Set([...(st.courses || []), course]));
+      }
+      save();
+      renderAll();
+      pop(course ? "Corso aggiornato" : "Corso rimosso");
+    }
+
     function renderPts() {
       const pSel = document.getElementById("pPlayer");
       const keepP = pSel.value, keepR = document.getElementById("pRule").value, keepV = document.getElementById("pVarVal").value;
@@ -2946,7 +2972,20 @@
               ${won.length ? `<div style="display:flex; flex-wrap:wrap; gap:4px; margin-top:4px; align-items:center;"><span class="muted">Mesi vinti:</span>${won.map(wn => `<span class="pill-val pos">${esc(wn)}</span>`).join("")}</div>` : ""}
             </div>
           </div>
-          <span class="course-tag">${pCourse(p) ? esc(pCourse(p)) : "Nessun corso"}</span>
+          <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+            <span class="course-tag">${pCourse(p) ? esc(pCourse(p)) : "Nessun corso"}</span>
+            <button type="button" class="btn btn-s btn-xs own" id="btnEditCourse" onclick="toggleCourseEdit()">Modifica corso</button>
+          </div>
+        </div>
+        <div id="courseEditBox" class="panel hidden own" style="margin-top:10px;">
+          <div style="display:flex; gap:8px; align-items:flex-end; flex-wrap:wrap;">
+            <div class="field" style="flex:1; min-width:180px;">
+              <label for="prCourseInput">Corso del profilo</label>
+              <input type="text" id="prCourseInput" list="courseSuggestions" maxlength="32" value="${esc(pCourse(p))}" placeholder="Es. Informatica, Design, Economia..." />
+            </div>
+            <button type="button" class="btn btn-b btn-xs" onclick="saveCourse('${esc(p.id)}')">Salva corso</button>
+            <button type="button" class="btn btn-s btn-xs" onclick="toggleCourseEdit(false)">Annulla</button>
+          </div>
         </div>
         <div class="stats">
           <div class="stat"><div class="l">Bonus</div><div class="v" style="color:var(--blue);">+${r.bonus}</div></div>
