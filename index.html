@@ -3447,6 +3447,15 @@
       `;
     }
 
+    function isMonthClosed(mVal) {
+      const key = mVal || st.month || curM();
+      return (st.closedM || []).includes(key) || (st.winners || []).some(w => w.month === key);
+    }
+
+    function isSeasonClosed() {
+      return Boolean(st.closedS) || Boolean(st.champ);
+    }
+
     function renderWin() {
       const wSel = document.getElementById("wCourse");
       const courses = allCourses();
@@ -3467,6 +3476,23 @@
         mPick.value = (prevM && ms.includes(prevM)) ? prevM : defaultM;
       }
       const chosenM = (mPick && mPick.value) || defaultM;
+
+      const closeMInput = document.getElementById("closeM");
+      if (closeMInput && !closeMInput.value) closeMInput.value = chosenM || st.month;
+      const targetCloseM = (closeMInput && closeMInput.value) || chosenM || st.month;
+      const mClosed = isMonthClosed(targetCloseM);
+      const sClosed = isSeasonClosed();
+
+      const btnCloseM = document.getElementById("btnCloseM");
+      if (btnCloseM) {
+        btnCloseM.innerHTML = `${tinyLockSvg(!mClosed)}<span>${mClosed ? "Apri mese" : "Chiudi mese (+1)"}</span>`;
+        btnCloseM.className = "btn btn-xs " + (mClosed ? "btn-b" : "btn-r");
+      }
+      const btnCloseS = document.getElementById("btnCloseS");
+      if (btnCloseS) {
+        btnCloseS.innerHTML = `${tinyLockSvg(!sClosed)}<span>${sClosed ? "Apri anno" : "Chiudi anno (+5)"}</span>`;
+        btnCloseS.className = "btn btn-xs " + (sClosed ? "btn-b" : "btn-r");
+      }
 
       const chosenC = wSel.value;
       const cFocus = document.getElementById("courseWinFocus");
@@ -4331,10 +4357,19 @@
       st.mLastBets[m][w] = t; save(); renderBets(); pop("Bloccata");
     });
 
+    document.getElementById("closeM").addEventListener("change", renderWin);
+
     document.getElementById("btnCloseM").addEventListener("click", () => {
       if (!isAdm()) { pop("Solo Admin"); return; }
       const m = document.getElementById("closeM").value || st.month;
-      if (st.closedM.includes(m)) return;
+      st.closedM = st.closedM || [];
+      if (isMonthClosed(m)) {
+        st.closedM = st.closedM.filter(x => x !== m);
+        st.winners = (st.winners || []).filter(w => w.month !== m);
+        st.logs = (st.logs || []).filter(l => !(l.month === m && (l.title === "Bonus mese" || l.title === "Bonus ultimo posto mese")));
+        save(); renderAll(); pop(`Mese ${mLabel(m)} riaperto`);
+        return;
+      }
       const mRows = mRank(m);
       const win = mRows[0];
       const lastP = mRows.length > 1 ? mRows[mRows.length - 1] : null;
@@ -4353,7 +4388,14 @@
     });
 
     document.getElementById("btnCloseS").addEventListener("click", () => {
-      if (!isAdm() || st.closedS) { pop(isAdm() ? "Già chiusa" : "Solo Admin"); return; }
+      if (!isAdm()) { pop("Solo Admin"); return; }
+      if (isSeasonClosed()) {
+        st.closedS = false;
+        st.champ = null;
+        st.logs = (st.logs || []).filter(l => !(l.title === "Bonus stagione" || l.title === "Bonus ultimo posto totale"));
+        save(); renderAll(); pop("Anno riaperto");
+        return;
+      }
       const tRows = tRank();
       const champ = tRows[0];
       const lastP = tRows.length > 1 ? tRows[tRows.length - 1] : null;
