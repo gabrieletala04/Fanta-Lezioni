@@ -2304,6 +2304,337 @@
       height: 100%;
     }
 
+  
+    /* ==========================================================================
+       CERIMONIA DI PREMIAZIONE SCENOGRAFICA — 5 CATEGORIE (3 ATTI PER CATEGORIA)
+       ========================================================================== */
+    .ceremony-launch-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      background: linear-gradient(135deg, rgba(37, 99, 235, 0.16), rgba(225, 29, 72, 0.14));
+      color: var(--txt);
+      font-size: 0.74rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.2s ease;
+    }
+    .ceremony-launch-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 18px rgba(37, 99, 235, 0.22);
+    }
+
+    #ceremonyOverlay {
+      position: fixed;
+      inset: 0;
+      z-index: 95;
+      background: radial-gradient(circle at 50% 18%, #1e293b 0%, #090d16 58%, #04060b 100%);
+      color: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 16px 16px 20px;
+      overflow: hidden;
+      transition: background 0.65s ease;
+    }
+    #ceremonyOverlay.hidden {
+      display: none !important;
+    }
+    #ceremonyOverlay.mood-acc {
+      background: radial-gradient(circle at 50% 20%, #1d3557 0%, #0b132b 60%, #050811 100%);
+    }
+    #ceremonyOverlay.mood-sostenibilita {
+      background: radial-gradient(circle at 50% 22%, #064e3b 0%, #052e23 60%, #02140f 100%);
+    }
+    #ceremonyOverlay.mood-patrimonio {
+      background: radial-gradient(circle at 50% 20%, #452c08 0%, #172554 62%, #060a17 100%);
+    }
+    #ceremonyOverlay.mood-sfida {
+      background: radial-gradient(circle at 50% 20%, #7f1d1d 0%, #271020 60%, #0a050a 100%);
+    }
+    #ceremonyOverlay.mood-singola {
+      background: radial-gradient(circle at 50% 18%, #581c87 0%, #17153b 58%, #060512 100%);
+    }
+
+    #ceremonyFxCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .cer-top-bar {
+      position: relative;
+      z-index: 4;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .cer-cat-pills {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    .cer-cat-pill {
+      padding: 4px 9px;
+      border-radius: 999px;
+      font-size: 0.66rem;
+      font-weight: 800;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(15, 23, 42, 0.55);
+      color: #cbd5e1;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .cer-cat-pill.active {
+      background: #f8fafc;
+      color: #090d16;
+      border-color: #f8fafc;
+    }
+
+    .cer-controls-top {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .cer-ghost-btn {
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(15, 23, 42, 0.65);
+      color: #f8fafc;
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+    }
+    .cer-ghost-btn:hover {
+      background: rgba(255, 255, 255, 0.14);
+    }
+
+    .cer-progress-wrap {
+      position: relative;
+      z-index: 4;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-top: 10px;
+      max-width: 720px;
+      width: 100%;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .cer-step-seg {
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.18);
+      overflow: hidden;
+    }
+    .cer-step-seg > span {
+      display: block;
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #fbbf24, #60a5fa, #fb7185);
+      transition: width 0.35s ease;
+    }
+    .cer-step-seg.done > span,
+    .cer-step-seg.current > span {
+      width: 100%;
+    }
+
+    .cer-stage {
+      position: relative;
+      z-index: 3;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      max-width: 760px;
+      width: 100%;
+      margin: 0 auto;
+      text-align: center;
+      padding: 12px 6px;
+      overflow-y: auto;
+    }
+
+    @keyframes cerSlowFadeIn {
+      0% { opacity: 0; transform: translateY(14px) scale(0.98); filter: blur(4px); }
+      100% { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+    }
+
+    @keyframes cerTitlePop {
+      0% { opacity: 0; transform: scale(0.45) rotate(-3deg); }
+      65% { opacity: 1; transform: scale(1.09) rotate(1deg); }
+      100% { opacity: 1; transform: scale(1) rotate(0deg); }
+    }
+
+    @keyframes cerBounceHero {
+      0% { opacity: 0; transform: translateY(36px) scale(0.82); }
+      55% { opacity: 1; transform: translateY(-12px) scale(1.05); }
+      80% { transform: translateY(4px) scale(0.98); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @keyframes cerSlideSnap {
+      0% { opacity: 0; transform: scale(1.45) skewX(-6deg); }
+      70% { opacity: 1; transform: scale(0.96) skewX(2deg); }
+      100% { opacity: 1; transform: scale(1) skewX(0deg); }
+    }
+
+    @keyframes cerRowCascade {
+      0% { opacity: 0; transform: translateY(18px) scale(0.96); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .cer-suspense-quote {
+      font-size: clamp(1.22rem, 3.4vw, 2rem);
+      font-weight: 700;
+      line-height: 1.38;
+      max-width: 600px;
+      color: #f1f5f9;
+      letter-spacing: -0.015em;
+      animation: cerSlowFadeIn 1.4s ease forwards;
+      text-shadow: 0 6px 28px rgba(0, 0, 0, 0.55);
+    }
+
+    .cer-suspense-sub {
+      margin-top: 14px;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: rgba(248, 250, 252, 0.58);
+      animation: cerSlowFadeIn 2.2s ease forwards;
+    }
+
+    .cer-mega-title {
+      font-size: clamp(2.35rem, 8.5vw, 4.9rem);
+      font-weight: 950;
+      letter-spacing: -0.03em;
+      line-height: 1.02;
+      color: #ffffff;
+      text-transform: uppercase;
+      text-shadow: 0 10px 36px rgba(0, 0, 0, 0.65), 0 0 42px rgba(251, 191, 36, 0.35);
+      padding: 10px 14px;
+    }
+    .cer-mega-title.anim-pop { animation: cerTitlePop 0.72s cubic-bezier(0.2, 1.35, 0.35, 1) both; }
+    .cer-mega-title.anim-bounce { animation: cerBounceHero 0.85s cubic-bezier(0.22, 1.25, 0.36, 1) both; }
+    .cer-mega-title.anim-snap { animation: cerSlideSnap 0.55s cubic-bezier(0.16, 1, 0.3, 1) both; }
+
+    .cer-intro-rank-line {
+      font-size: clamp(1.05rem, 2.7vw, 1.45rem);
+      font-weight: 800;
+      color: #fde68a;
+      margin-bottom: 12px;
+      animation: cerSlowFadeIn 0.5s ease both;
+    }
+
+    .cer-board-wrap {
+      width: 100%;
+      max-width: 620px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      text-align: left;
+    }
+
+    .cer-rank-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 11px 14px;
+      border-radius: 18px;
+      background: rgba(15, 23, 42, 0.76);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(12px);
+      animation: cerRowCascade 0.45s cubic-bezier(0.2, 0.95, 0.3, 1) both;
+    }
+
+    .cer-rank-item.is-first {
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.28), rgba(37, 99, 235, 0.28));
+      border: 1.5px solid #fbbf24;
+      box-shadow: 0 0 28px rgba(251, 191, 36, 0.28);
+      transform: scale(1.015);
+    }
+
+    .cer-rank-item.is-hidden-slot {
+      opacity: 0.48;
+      border-style: dashed;
+    }
+
+    .cer-rank-pos {
+      width: 34px;
+      height: 34px;
+      border-radius: 11px;
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      font-size: 0.88rem;
+      background: rgba(255, 255, 255, 0.1);
+      flex-shrink: 0;
+    }
+    .cer-rank-item.is-first .cer-rank-pos {
+      background: #fbbf24;
+      color: #090d16;
+    }
+
+    .cer-rank-pts {
+      font-weight: 950;
+      font-size: 1.05rem;
+      color: #93c5fd;
+      white-space: nowrap;
+    }
+    .cer-rank-item.is-first .cer-rank-pts {
+      color: #fde047;
+    }
+
+    .cer-bottom-bar {
+      position: relative;
+      z-index: 4;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      max-width: 760px;
+      width: 100%;
+      margin: 0 auto;
+      padding-top: 8px;
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .cer-action-btn {
+      padding: 9px 15px;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
+      font-size: 0.8rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .cer-action-btn.primary {
+      background: linear-gradient(135deg, #2563eb, #e11d48);
+      border-color: transparent;
+      box-shadow: 0 6px 20px rgba(37, 99, 235, 0.35);
+    }
+    .cer-action-btn:disabled {
+      opacity: 0.38;
+      cursor: not-allowed;
+    }
+
   </style>
 </head>
 <body>
@@ -2353,7 +2684,10 @@
     <section id="v-classifica" class="sec">
       <div class="card">
         <div class="head-row">
-          <h2>Classifica</h2>
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+            <h2>Classifica</h2>
+            <button type="button" class="ceremony-launch-btn" onclick="openCeremony(0)">✦ Premiazione</button>
+          </div>
           <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
             <select id="cPick" aria-label="Seleziona classifica o corso" style="max-width:210px; padding:6px 10px; font-size:0.78rem; font-weight:700; border-radius:12px;"></select>
             <button type="button" class="btn btn-b btn-xs own" id="btnOpenCreate">+ Profilo</button>
@@ -2793,11 +3127,40 @@
     </section>
   </div>
 
+
+  <!-- Overlay Scenografico Premiazione (5 Categorie x 3 Slide) -->
+  <div id="ceremonyOverlay" class="hidden mood-acc" role="dialog" aria-modal="true" aria-label="Premiazione scenografica">
+    <canvas id="ceremonyFxCanvas"></canvas>
+
+    <div class="cer-top-bar">
+      <div class="cer-cat-pills" id="cerCategoryPills"></div>
+      <div class="cer-controls-top">
+        <button type="button" class="cer-ghost-btn" id="cerAudioToggle" aria-pressed="true">Audio: ON</button>
+        <button type="button" class="cer-ghost-btn" id="cerCloseBtn">Esci ✕</button>
+      </div>
+    </div>
+
+    <div class="cer-progress-wrap" id="cerProgressBars"></div>
+
+    <div class="cer-stage" id="cerStage"></div>
+
+    <div class="cer-bottom-bar">
+      <button type="button" class="cer-action-btn" id="cerPrevBtn">← Indietro</button>
+      <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+        <button type="button" class="cer-action-btn" id="cerRevealNextBtn">Svela prossimo</button>
+        <button type="button" class="cer-action-btn primary" id="cerNextBtn">Avanti →</button>
+      </div>
+    </div>
+  </div>
+
       <!-- 7. RECAP -->
     <section id="v-recap" class="sec hidden">
       <div class="card">
         <div class="head-row">
-          <h2>Recap</h2>
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+            <h2>Recap</h2>
+            <button type="button" class="ceremony-launch-btn" onclick="openCeremony(0)">✦ Premiazione</button>
+          </div>
           <button type="button" id="btnToggleRecapMode" class="btn btn-b btn-xs own">Attiva Recap</button>
         </div>
         <div id="recapContent"></div>
@@ -6419,6 +6782,527 @@ function renderAll() {
       pop(st.recapActive ? "Recap attivato" : "Recap bloccato");
     });
 
+  </script>
+  <script>
+
+    // ========================================================================
+    // REGIA PREMIAZIONE SCENOGRAFICA (5 CATEGORIE · SLIDE 1-2-3 · AUDIO + FX)
+    // ========================================================================
+    const CEREMONY_CATEGORIES = [
+      {
+        key: "acc",
+        label: "ACC",
+        title: "ACC",
+        moodClass: "mood-acc",
+        animClass: "anim-pop",
+        suspenseText: "È stato un anno intenso, ma ora tiriamo le somme...",
+        suspenseSub: "Atmosfera concentrata · Pausa di bilancio",
+        kickoffText: "Pronti a scoprire chi ha dominato ACC?",
+        palette: ["#38bdf8", "#60a5fa", "#fbbf24", "#f8fafc"],
+        intensity: 1.0
+      },
+      {
+        key: "sostenibilita",
+        label: "Sostenibilità",
+        title: "SOSTENIBILITÀ",
+        moodClass: "mood-sostenibilita",
+        animClass: "anim-bounce",
+        suspenseText: "Ogni scelta lascia un segno. È il momento di vedere chi ha fatto davvero la differenza.",
+        suspenseSub: "Scelte concrete e visione sul futuro",
+        kickoffText: "Ecco la classifica Sostenibilità!",
+        palette: ["#34d399", "#10b981", "#a7f3d0", "#fbbf24"],
+        intensity: 1.15
+      },
+      {
+        key: "patrimonio",
+        label: "Patrimonio",
+        title: "PATRIMONIO",
+        moodClass: "mood-patrimonio",
+        animClass: "anim-pop",
+        suspenseText: "Valore, cura, continuità: ora vediamo chi ha custodito e fatto crescere il patrimonio.",
+        suspenseSub: "Non solo numeri, ma ciò che resta",
+        kickoffText: "Si parte con la classifica Patrimonio!",
+        palette: ["#fbbf24", "#f59e0b", "#fde68a", "#93c5fd"],
+        intensity: 1.25
+      },
+      {
+        key: "sfida",
+        label: "Sfida tra corsi",
+        title: "SFIDA TRA CORSI",
+        moodClass: "mood-sfida",
+        animClass: "anim-snap",
+        suspenseText: "Orgoglio, spirito di squadra e rivalità sana... quale corso avrà avuto la meglio?",
+        suspenseSub: "Le sfide sono finite. Ora parla il campo.",
+        kickoffText: "Ed ecco come si è chiusa la sfida tra i corsi...",
+        palette: ["#fb7185", "#f43f5e", "#60a5fa", "#fbbf24"],
+        intensity: 1.35
+      },
+      {
+        key: "singola",
+        label: "Classifica singola",
+        title: "CLASSIFICA SINGOLA",
+        moodClass: "mood-singola",
+        animClass: "anim-bounce",
+        suspenseText: "Abbiamo visto i gruppi, le categorie e le sfide... ma ora arriva il momento dei singoli.",
+        suspenseSub: "Gran finale · L'attenzione è al massimo",
+        kickoffText: "Si parte! Ecco la classifica singola.",
+        palette: ["#fbbf24", "#f472b6", "#60a5fa", "#34d399", "#fb7185"],
+        intensity: 1.65
+      }
+    ];
+
+    let cerState = {
+      open: false,
+      catIdx: 0,
+      slideIdx: 0, // 0 = Suspense, 1 = Titolo Esplosione, 2 = Classifica Graduale
+      revealedCount: 0,
+      audioOn: true,
+      fxParticles: [],
+      fxRaf: null,
+      audioCtx: null
+    };
+
+    function cerEnsureAudio() {
+      if (!cerState.audioOn) return null;
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return null;
+      if (!cerState.audioCtx) cerState.audioCtx = new Ctx();
+      if (cerState.audioCtx.state === "suspended") cerState.audioCtx.resume().catch(() => {});
+      return cerState.audioCtx;
+    }
+
+    function cerPlaySound(kind) {
+      const ctx = cerEnsureAudio();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+
+      if (kind === "drumroll") {
+        // Piccolo rullo di tamburi calibrato sulle slide di suspense
+        for (let i = 0; i < 8; i++) {
+          const t = now + i * 0.09;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(115 + (i % 2) * 14, t);
+          osc.frequency.exponentialRampToValueAtTime(52, t + 0.075);
+          gain.gain.setValueAtTime(0.001, t);
+          gain.gain.linearRampToValueAtTime(0.045, t + 0.012);
+          gain.gain.exponentialRampToValueAtTime(0.0008, t + 0.08);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(t);
+          osc.stop(t + 0.085);
+        }
+      } else if (kind === "explosion") {
+        // Pop + bagliore festoso per l'esplosione del titolo
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(180, now);
+        osc.frequency.exponentialRampToValueAtTime(520, now + 0.14);
+        osc.frequency.exponentialRampToValueAtTime(110, now + 0.36);
+        gain.gain.setValueAtTime(0.08, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.38);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.4);
+
+        [523.25, 659.25, 783.99, 1046.5].forEach((freq, idx) => {
+          const t = now + 0.08 + idx * 0.055;
+          const chime = ctx.createOscillator();
+          const cGain = ctx.createGain();
+          chime.type = "triangle";
+          chime.frequency.setValueAtTime(freq, t);
+          cGain.gain.setValueAtTime(0.032, t);
+          cGain.gain.exponentialRampToValueAtTime(0.0008, t + 0.22);
+          chime.connect(cGain);
+          cGain.connect(ctx.destination);
+          chime.start(t);
+          chime.stop(t + 0.24);
+        });
+      } else if (kind === "reveal") {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(440, now);
+        osc.frequency.exponentialRampToValueAtTime(660, now + 0.11);
+        gain.gain.setValueAtTime(0.035, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.14);
+      } else if (kind === "fanfare") {
+        // Applauso/accordo finale sul 1° posto
+        const notes = [523.25, 659.25, 783.99, 1046.5];
+        notes.forEach((f, idx) => {
+          const t = now + idx * 0.07;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(f, t);
+          gain.gain.setValueAtTime(0.045, t);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.42);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(t);
+          osc.stop(t + 0.45);
+        });
+      }
+    }
+
+    function cerSpawnBurst(palette, count, fireworksSides) {
+      const canvas = document.getElementById("ceremonyFxCanvas");
+      if (!canvas) return;
+      const w = canvas.width = window.innerWidth;
+      const h = canvas.height = window.innerHeight;
+
+      for (let i = 0; i < count; i++) {
+        const isStar = i % 3 === 0;
+        const fromSide = fireworksSides && (i % 4 === 0 || i % 4 === 1);
+        const startX = fromSide ? (i % 2 === 0 ? w * 0.12 : w * 0.88) : (Math.random() * w);
+        const startY = fromSide ? (h * (0.25 + Math.random() * 0.35)) : (-20 - Math.random() * 120);
+        const angle = fromSide ? (-Math.PI * 0.85 + Math.random() * Math.PI * 0.7) : (Math.PI * 0.35 + Math.random() * Math.PI * 0.3);
+        const speed = fromSide ? (2.2 + Math.random() * 5.2) : (2.0 + Math.random() * 4.2);
+
+        cerState.fxParticles.push({
+          x: startX,
+          y: startY,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          size: isStar ? (5 + Math.random() * 5) : (5 + Math.random() * 6),
+          color: palette[i % palette.length],
+          rot: Math.random() * Math.PI * 2,
+          vRot: (Math.random() - 0.5) * 0.16,
+          kind: isStar ? "star" : "confetti",
+          alpha: 1,
+          life: 140 + Math.random() * 80
+        });
+      }
+
+      if (!cerState.fxRaf) cerLoopFx();
+    }
+
+    function cerLoopFx() {
+      const canvas = document.getElementById("ceremonyFxCanvas");
+      if (!canvas || !cerState.open) {
+        cerState.fxRaf = null;
+        return;
+      }
+      const ctx = canvas.getContext("2d");
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      cerState.fxParticles.forEach(p => {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.055;
+        p.vx *= 0.992;
+        p.rot += p.vRot;
+        p.life -= 1;
+        if (p.life < 35) p.alpha = Math.max(0, p.life / 35);
+
+        ctx.save();
+        ctx.globalAlpha = p.alpha;
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rot);
+        ctx.fillStyle = p.color;
+
+        if (p.kind === "star") {
+          ctx.beginPath();
+          for (let s = 0; s < 5; s++) {
+            const a1 = (s * 2 * Math.PI) / 5;
+            const a2 = a1 + Math.PI / 5;
+            ctx.lineTo(Math.cos(a1) * p.size, Math.sin(a1) * p.size);
+            ctx.lineTo(Math.cos(a2) * (p.size * 0.45), Math.sin(a2) * (p.size * 0.45));
+          }
+          ctx.closePath();
+          ctx.fill();
+        } else {
+          ctx.fillRect(-p.size * 0.6, -p.size * 0.35, p.size * 1.2, p.size * 0.7);
+        }
+        ctx.restore();
+      });
+
+      cerState.fxParticles = cerState.fxParticles.filter(p => p.life > 0 && p.y < canvas.height + 40);
+      if (cerState.fxParticles.length > 0) {
+        cerState.fxRaf = requestAnimationFrame(cerLoopFx);
+      } else {
+        cerState.fxRaf = null;
+      }
+    }
+
+    function cerCategoryStandings(catKey) {
+      const monthly = document.getElementById("tabMes")?.classList.contains("active");
+      const selMonth = document.getElementById("mPick")?.value || st.month || curM();
+      const base = monthly ? mRank(selMonth) : tRank();
+
+      if (catKey === "acc" || catKey === "sostenibilita" || catKey === "patrimonio") {
+        const targetCourse = catKey === "acc" ? "ACC" : (catKey === "sostenibilita" ? "SOSTENIBILITÀ" : "PATRIMONIO");
+        const filtered = base.filter(r => courseDisplayName(pCourse(r.p)) === targetCourse);
+        const list = filtered.length ? filtered : base;
+        return list.map((r, idx) => ({
+          pos: idx + 1,
+          name: r.p.name,
+          sub: pCourse(r.p) || targetCourse,
+          ptsText: `${r.pts} pt`,
+          avStyle: avBg(r.p),
+          faceText: face(r.p)
+        }));
+      }
+
+      if (catKey === "sfida") {
+        const cRows = courseBattleRank(monthly, selMonth);
+        return cRows.map((c, idx) => ({
+          pos: idx + 1,
+          name: c.course,
+          sub: `${c.membersCount} ${c.membersCount === 1 ? "iscritto" : "iscritti"} · Tot ${c.pts} pt`,
+          ptsText: `${c.avgDisplay} media`,
+          avStyle: "background:linear-gradient(135deg,#2563eb,#e11d48);",
+          faceText: courseDisplayName(c.course).slice(0, 1) || "C"
+        }));
+      }
+
+      // Classifica singola (gran finale)
+      return base.map((r, idx) => ({
+        pos: idx + 1,
+        name: r.p.name,
+        sub: pCourse(r.p) ? courseDisplayName(pCourse(r.p)) : "Singola",
+        ptsText: `${r.pts} pt`,
+        avStyle: avBg(r.p),
+        faceText: face(r.p)
+      }));
+    }
+
+    function openCeremony(startCatIdx) {
+      cerState.open = true;
+      cerState.catIdx = typeof startCatIdx === "number" ? startCatIdx : 0;
+      cerState.slideIdx = 0;
+      cerState.revealedCount = 0;
+      cerState.fxParticles = [];
+      const ov = document.getElementById("ceremonyOverlay");
+      if (ov) ov.classList.remove("hidden");
+      renderCeremony();
+      cerPlaySound("drumroll");
+    }
+
+    function closeCeremony() {
+      cerState.open = false;
+      cerState.fxParticles = [];
+      const ov = document.getElementById("ceremonyOverlay");
+      if (ov) ov.classList.add("hidden");
+    }
+
+    function cerGoSlide(catIdx, slideIdx) {
+      const maxCat = CEREMONY_CATEGORIES.length - 1;
+      if (catIdx < 0) { catIdx = 0; slideIdx = 0; }
+      if (slideIdx < 0) {
+        if (catIdx > 0) { catIdx--; slideIdx = 2; }
+        else slideIdx = 0;
+      } else if (slideIdx > 2) {
+        if (catIdx < maxCat) { catIdx++; slideIdx = 0; }
+        else { closeCeremony(); return; }
+      }
+
+      cerState.catIdx = catIdx;
+      cerState.slideIdx = slideIdx;
+      const rows = cerCategoryStandings(CEREMONY_CATEGORIES[catIdx].key);
+      // Parte svelando l'ultima posizione dal basso per creare suspense
+      cerState.revealedCount = slideIdx === 2 ? (rows.length > 1 ? 1 : rows.length) : 0;
+
+      renderCeremony();
+
+      const cat = CEREMONY_CATEGORIES[cerState.catIdx];
+      if (cerState.slideIdx === 0) {
+        cerPlaySound("drumroll");
+      } else if (cerState.slideIdx === 1) {
+        cerPlaySound("explosion");
+        cerSpawnBurst(cat.palette, Math.round(55 * cat.intensity), true);
+      } else if (cerState.slideIdx === 2) {
+        cerPlaySound("reveal");
+        if (rows.length <= 1) {
+          cerState.revealedCount = rows.length;
+          renderCeremony();
+          cerSpawnBurst(cat.palette, Math.round(45 * cat.intensity), true);
+          cerPlaySound("fanfare");
+        }
+      }
+    }
+
+    function cerRevealNextStep() {
+      const cat = CEREMONY_CATEGORIES[cerState.catIdx];
+      if (cerState.slideIdx !== 2) {
+        cerGoSlide(cerState.catIdx, cerState.slideIdx + 1);
+        return;
+      }
+      const rows = cerCategoryStandings(cat.key);
+      if (cerState.revealedCount < rows.length) {
+        cerState.revealedCount++;
+        const isFirstRevealed = cerState.revealedCount === rows.length;
+        cerPlaySound(isFirstRevealed ? "fanfare" : "reveal");
+        if (isFirstRevealed) {
+          cerSpawnBurst(cat.palette, Math.round(70 * cat.intensity), true);
+        } else {
+          cerSpawnBurst(cat.palette, 18, false);
+        }
+        renderCeremony();
+      } else {
+        cerGoSlide(cerState.catIdx + 1, 0);
+      }
+    }
+
+    function renderCeremony() {
+      if (!cerState.open) return;
+      const cat = CEREMONY_CATEGORIES[cerState.catIdx];
+      const ov = document.getElementById("ceremonyOverlay");
+      if (ov) {
+        ov.className = cat.moodClass;
+      }
+
+      const pillsEl = document.getElementById("cerCategoryPills");
+      if (pillsEl) {
+        pillsEl.innerHTML = CEREMONY_CATEGORIES.map((c, idx) =>
+          `<button type="button" class="cer-cat-pill ${idx === cerState.catIdx ? "active" : ""}" onclick="cerGoSlide(${idx}, 0)">${idx + 1}. ${esc(c.label)}</button>`
+        ).join("");
+      }
+
+      const progEl = document.getElementById("cerProgressBars");
+      if (progEl) {
+        const stepNames = ["1. Suspense", "2. Esplosione", "3. Classifica"];
+        progEl.innerHTML = stepNames.map((nm, idx) => {
+          const cls = idx < cerState.slideIdx ? "done" : (idx === cerState.slideIdx ? "current" : "");
+          return `<div class="cer-step-seg ${cls}" title="${nm}"><span></span></div>`;
+        }).join("");
+      }
+
+      const stage = document.getElementById("cerStage");
+      const revealBtn = document.getElementById("cerRevealNextBtn");
+      const nextBtn = document.getElementById("cerNextBtn");
+      const prevBtn = document.getElementById("cerPrevBtn");
+      if (!stage) return;
+
+      if (prevBtn) prevBtn.disabled = (cerState.catIdx === 0 && cerState.slideIdx === 0);
+
+      if (cerState.slideIdx === 0) {
+        stage.innerHTML = `
+          <div class="cer-suspense-quote">«${esc(cat.suspenseText)}»</div>
+          <div class="cer-suspense-sub">${esc(cat.suspenseSub)}</div>
+        `;
+        if (revealBtn) {
+          revealBtn.textContent = "Esplodi titolo →";
+          revealBtn.disabled = false;
+        }
+        if (nextBtn) nextBtn.textContent = "Titolo →";
+      } else if (cerState.slideIdx === 1) {
+        stage.innerHTML = `
+          <div class="cer-mega-title ${cat.animClass}">${esc(cat.title)}</div>
+          <div class="cer-suspense-sub" style="margin-top:18px;">${esc(cat.label)} · Premiazione</div>
+        `;
+        if (revealBtn) {
+          revealBtn.textContent = "Avvia classifica →";
+          revealBtn.disabled = false;
+        }
+        if (nextBtn) nextBtn.textContent = "Classifica →";
+      } else {
+        const rows = cerCategoryStandings(cat.key);
+        const total = rows.length;
+        // Svela prima le posizioni più in basso (dal fondo verso il 1° posto)
+        const revealedIndices = new Set();
+        for (let k = 0; k < Math.min(total, cerState.revealedCount); k++) {
+          revealedIndices.add(total - 1 - k);
+        }
+        const firstRevealed = revealedIndices.has(0);
+
+        const listHtml = rows.map((r, idx) => {
+          const isShown = revealedIndices.has(idx);
+          const isFirst = idx === 0 && isShown;
+          const cls = [
+            "cer-rank-item",
+            isFirst ? "is-first" : "",
+            !isShown ? "is-hidden-slot" : ""
+          ].filter(Boolean).join(" ");
+
+          if (!isShown) {
+            return `
+              <div class="${cls}" style="animation-delay:${idx * 55}ms">
+                <div style="display:flex; align-items:center; gap:12px;">
+                  <div class="cer-rank-pos">${r.pos}°</div>
+                  <div>
+                    <div style="font-weight:800; font-size:0.92rem; color:#cbd5e1;">In attesa di svelamento...</div>
+                    <div style="font-size:0.7rem; color:#94a3b8;">Posizione ${r.pos}° su ${total}</div>
+                  </div>
+                </div>
+                <div class="cer-rank-pts">?</div>
+              </div>
+            `;
+          }
+
+          return `
+            <div class="${cls}" style="animation-delay:${idx * 55}ms">
+              <div style="display:flex; align-items:center; gap:12px; min-width:0;">
+                <div class="cer-rank-pos">${isFirst ? "★" : r.pos + "°"}</div>
+                <div class="av" style="width:38px; height:38px; font-size:14px; ${r.avStyle} color:#fff;">${r.faceText}</div>
+                <div style="min-width:0;">
+                  <div style="font-weight:900; font-size:0.96rem; color:#fff;">${esc(r.name)} ${isFirst ? '<span style="margin-left:6px; font-size:0.68rem; padding:2px 8px; border-radius:999px; background:#fbbf24; color:#090d16; font-weight:900;">1° POSTO</span>' : ""}</div>
+                  <div style="font-size:0.72rem; color:#cbd5e1;">${esc(r.sub)}</div>
+                </div>
+              </div>
+              <div class="cer-rank-pts">${esc(r.ptsText)}</div>
+            </div>
+          `;
+        }).join("");
+
+        stage.innerHTML = `
+          <div class="cer-intro-rank-line">${esc(cat.kickoffText)}</div>
+          <div class="cer-board-wrap">${listHtml}</div>
+        `;
+
+        const allShown = cerState.revealedCount >= total;
+        const isLastCat = cerState.catIdx >= CEREMONY_CATEGORIES.length - 1;
+        if (revealBtn) {
+          revealBtn.textContent = allShown ? (isLastCat ? "Fine premiazione" : "Prossima categoria →") : "Svela posizione successiva";
+          revealBtn.disabled = false;
+        }
+        if (nextBtn) {
+          nextBtn.textContent = isLastCat ? "Termina ✓" : "Categoria succ. →";
+        }
+        if (firstRevealed && allShown) {
+          cerSpawnBurst(cat.palette, 22, true);
+        }
+      }
+
+      const audBtn = document.getElementById("cerAudioToggle");
+      if (audBtn) {
+        audBtn.textContent = cerState.audioOn ? "Audio: ON" : "Audio: OFF";
+        audBtn.setAttribute("aria-pressed", String(cerState.audioOn));
+      }
+    }
+
+    function initCeremonyControls() {
+      document.getElementById("cerCloseBtn")?.addEventListener("click", closeCeremony);
+      document.getElementById("cerAudioToggle")?.addEventListener("click", () => {
+        cerState.audioOn = !cerState.audioOn;
+        renderCeremony();
+      });
+      document.getElementById("cerPrevBtn")?.addEventListener("click", () => {
+        cerGoSlide(cerState.catIdx, cerState.slideIdx - 1);
+      });
+      document.getElementById("cerNextBtn")?.addEventListener("click", () => {
+        cerGoSlide(cerState.catIdx + 1, 0);
+      });
+      document.getElementById("cerRevealNextBtn")?.addEventListener("click", cerRevealNextStep);
+
+      document.addEventListener("keydown", (e) => {
+        if (!cerState.open) return;
+        if (e.key === "Escape") closeCeremony();
+        else if (e.key === "ArrowRight") cerRevealNextStep();
+        else if (e.key === "ArrowLeft") cerGoSlide(cerState.catIdx, cerState.slideIdx - 1);
+      });
+    }
+
+    initCeremonyControls();
   </script>
 </body>
 </html>
