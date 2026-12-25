@@ -1167,6 +1167,13 @@
           <h2>Regolamento</h2>
           <button type="button" class="btn btn-b btn-xs own" id="btnOpenRule">+ Regola</button>
         </div>
+        <div class="field" style="margin-bottom:10px;">
+          <label for="ruleSearch">Cerca regola</label>
+          <div style="display:flex; gap:6px;">
+            <input type="text" id="ruleSearch" placeholder="Parola chiave (es. ritardo, voto, +10...)" />
+            <button type="button" class="btn btn-s btn-xs" id="btnClearRuleSearch">✕</button>
+          </div>
+        </div>
         <form id="ruleForm" class="panel hidden" style="margin-bottom:10px;">
           <div class="grid">
             <div class="field">
@@ -1218,11 +1225,38 @@
       </div>
     </section>
 
-    <!-- 4. SCOMMESSE -->
+    <!-- 4. RUOTA DELLA FORTUNA -->
+    <section id="v-ruota" class="sec hidden">
+      <div class="card">
+        <div class="head-row">
+          <h2>Ruota della Fortuna</h2>
+          <span id="wheelWeekBadge" class="pill-val pos">Settimana</span>
+        </div>
+        <div class="notice inf">A inizio settimana si fanno girare le due ruote: il bonus e il malus estratti valgono doppio (x2) per tutta la settimana.</div>
+        <div class="two-col">
+          <div class="panel b" style="text-align:center;">
+            <span style="font-size:0.76rem; font-weight:800; color:var(--blue);">RUOTA BONUS (x2)</span>
+            <div id="wheelBonusBox" style="margin:12px 0; padding:14px 10px; border-radius:16px; background:var(--glass-hi); border:1px solid var(--border); min-height:76px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px;"></div>
+            <div id="wheelBonusList" class="muted" style="font-size:0.7rem;"></div>
+          </div>
+          <div class="panel r" style="text-align:center;">
+            <span style="font-size:0.76rem; font-weight:800; color:var(--red);">RUOTA MALUS (x2)</span>
+            <div id="wheelMalusBox" style="margin:12px 0; padding:14px 10px; border-radius:16px; background:var(--glass-hi); border:1px solid var(--border); min-height:76px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px;"></div>
+            <div id="wheelMalusList" class="muted" style="font-size:0.7rem;"></div>
+          </div>
+        </div>
+        <div class="own" style="margin-top:12px; display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;">
+          <span class="muted" id="wheelSpinInfo">Estrazione casuale valida per la settimana corrente</span>
+          <button type="button" id="btnSpinWheel" class="btn btn-b">Gira le due ruote</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. SCOMMESSE -->
     <section id="v-scommesse" class="sec hidden">
       <div class="card">
         <div class="head-row"><h2>Scommesse</h2></div>
-        <div class="notice inf">Totale: +5 pt · Mensile: +1 pt · Non modificabili</div>
+        <div class="notice inf">1° posto Totale: +5 pt · Mensile: +1 pt · Ultimo posto Totale: +5 pt · Mensile: +1 pt · Non modificabili</div>
         <div class="grid" style="margin-bottom:10px;">
           <div class="field own">
             <label for="bActor">Giocatore</label>
@@ -1235,7 +1269,7 @@
         </div>
         <div class="two-col">
           <div class="panel b">
-            <span style="font-size:0.76rem; font-weight:800; color:var(--blue);">Totale (+5)</span>
+            <span style="font-size:0.76rem; font-weight:800; color:var(--blue);">1° Totale (+5)</span>
             <div id="sInfo" style="margin:7px 0; font-size:0.78rem;"></div>
             <div id="sBox" class="own" style="display:flex; gap:6px;">
               <select id="sTarget"></select>
@@ -1243,7 +1277,7 @@
             </div>
           </div>
           <div class="panel r">
-            <span style="font-size:0.76rem; font-weight:800; color:var(--red);">Mensile (+1)</span>
+            <span style="font-size:0.76rem; font-weight:800; color:var(--red);">1° Mensile (+1)</span>
             <div id="mInfo" style="margin:7px 0; font-size:0.78rem;"></div>
             <div id="mBox" class="own" style="display:flex; gap:6px;">
               <select id="mTarget"></select>
@@ -1251,15 +1285,39 @@
             </div>
           </div>
         </div>
+        <div class="two-col" style="margin-top:10px;">
+          <div class="panel b">
+            <span style="font-size:0.76rem; font-weight:800; color:var(--blue);">Ultimo posto Totale (+5)</span>
+            <div id="sLastInfo" style="margin:7px 0; font-size:0.78rem;"></div>
+            <div id="sLastBox" class="own" style="display:flex; gap:6px;">
+              <select id="sLastTarget"></select>
+              <button type="button" id="sLastLock" class="btn btn-b btn-xs">Conferma</button>
+            </div>
+          </div>
+          <div class="panel r">
+            <span style="font-size:0.76rem; font-weight:800; color:var(--red);">Ultimo posto Mensile (+1)</span>
+            <div id="mLastInfo" style="margin:7px 0; font-size:0.78rem;"></div>
+            <div id="mLastBox" class="own" style="display:flex; gap:6px;">
+              <select id="mLastTarget"></select>
+              <button type="button" id="mLastLock" class="btn btn-r btn-xs">Conferma</button>
+            </div>
+          </div>
+        </div>
         <div id="betsRecap" style="margin-top:10px;"></div>
       </div>
     </section>
 
-    <!-- 5. VINCITORI -->
+    <!-- 6. VINCITORI -->
     <section id="v-vincitori" class="sec hidden">
       <div class="card">
         <div class="head-row"><h2>Vincitori</h2></div>
         <div id="overallLead" class="panel b" style="margin-bottom:10px;"></div>
+        <div class="panel b" style="margin-bottom:10px;">
+          <div class="head-row" style="margin-bottom:6px;">
+            <span style="font-size:0.76rem; font-weight:800; color:var(--blue);">CRONOLOGIA 1° POSTO & SORPASSI</span>
+          </div>
+          <div id="leadTimeline"></div>
+        </div>
         <div class="panel r own" style="margin-bottom:10px;">
           <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:flex-end;">
             <div class="field" style="min-width:145px;">
@@ -1334,7 +1392,7 @@
     </div>
   </div>
 
-  <nav class="bar" aria-label="Navigazione">
+  <nav class="bar" aria-label="Navigazione" style="grid-template-columns: repeat(7, 1fr);">
     <button type="button" class="active" data-s="v-classifica" aria-label="Classifica">
       <svg class="ico" viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4z"/></svg>
     </button>
@@ -1343,6 +1401,9 @@
     </button>
     <button type="button" data-s="v-regole" aria-label="Regole">
       <svg class="ico" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>
+    </button>
+    <button type="button" data-s="v-ruota" aria-label="Ruota della Fortuna">
+      <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/><path d="M12 3v6.5M12 14.5V21M3 12h6.5M14.5 12H21M5.6 5.6l4.6 4.6M13.8 13.8l4.6 4.6M18.4 5.6l-4.6 4.6M10.2 13.8l-4.6 4.6"/></svg>
     </button>
     <button type="button" data-s="v-scommesse" aria-label="Scommesse">
       <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/></svg>
@@ -1417,10 +1478,14 @@
         ],
         sBets: {},
         mBets: {},
+        sLastBets: {},
+        mLastBets: {},
         winners: [],
         closedM: [],
         closedS: false,
-        champ: null
+        champ: null,
+        wheel: { weekKey: "", bonusRuleId: "", malusRuleId: "", spunAt: 0 },
+        leadHistory: []
       };
     }
 
@@ -1432,7 +1497,7 @@
     st.theme = local(KEY + "_theme") || "light";
 
     // Archivio condiviso: app/main (profili, regole, scommesse) + un documento di punti per mese
-    const SHARED = ["players", "rules", "sBets", "mBets", "winners", "closedM", "closedS", "champ"];
+    const SHARED = ["players", "rules", "sBets", "mBets", "sLastBets", "mLastBets", "winners", "closedM", "closedS", "champ", "wheel", "leadHistory"];
     let db = null, owner = false, ready = false, pending = 0, latest = null;
     let stored = {};
     let queue = Promise.resolve();
@@ -1673,9 +1738,85 @@
       return `<div class="streak-fires" style="grid-template-columns: repeat(${slotsCount}, 1fr);" aria-label="${litCount} fuocherelli accesi su ${slotsCount}">${slots}</div>`;
     }
 
+    function currentWeekKey(ts = Date.now()) {
+      const d = new Date(Date.UTC(new Date(ts).getFullYear(), new Date(ts).getMonth(), new Date(ts).getDate()));
+      const day = d.getUTCDay() || 7;
+      d.setUTCDate(d.getUTCDate() + 4 - day);
+      const yearStart = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
+      const weekNo = Math.ceil((((d - yearStart) / 86400000) + 1) / 7);
+      return `${d.getUTCFullYear()}-W${String(weekNo).padStart(2, "0")}`;
+    }
+
+    function activeWheel() {
+      const wk = currentWeekKey();
+      const w = st.wheel || {};
+      const active = w.weekKey === wk;
+      const bRule = active ? st.rules.find(r => r.id === w.bonusRuleId && r.type === "bonus") : null;
+      const mRule = active ? st.rules.find(r => r.id === w.malusRuleId && r.type === "malus") : null;
+      return { weekKey: wk, active, bRule, mRule, spunAt: active ? w.spunAt : 0 };
+    }
+
+    function wheelMultiplier(ruleTitle) {
+      const aw = activeWheel();
+      if (!aw.active) return 1;
+      if (aw.bRule && aw.bRule.title === ruleTitle) return 2;
+      if (aw.mRule && aw.mRule.title === ruleTitle) return 2;
+      return 1;
+    }
+
+    function syncLeadHistory() {
+      if (!st.players.length) return;
+      const ordered = [...cache].sort((a, b) => a.ts - b.ts);
+      const scores = {};
+      st.players.forEach(p => { scores[p.id] = 0; });
+      const hist = [];
+      let curLeaderId = null;
+      let startTs = null;
+
+      const pushSeg = (endTs) => {
+        if (!curLeaderId) return;
+        const pl = getP(curLeaderId);
+        if (!pl) return;
+        hist.push({
+          pid: curLeaderId,
+          name: pl.name,
+          fromTs: startTs,
+          toTs: endTs,
+          fromLabel: shortDay(startTs),
+          toLabel: endTs ? shortDay(endTs) : "Ora"
+        });
+      };
+
+      const computeLeader = () => {
+        const ranked = [...st.players].sort((a, b) => (scores[b.id] || 0) - (scores[a.id] || 0) || a.name.localeCompare(b.name));
+        return ranked[0]?.id || null;
+      };
+
+      if (!ordered.length) {
+        const lid = computeLeader();
+        if (lid) pushSeg(null);
+      } else {
+        ordered.forEach((l, idx) => {
+          scores[l.pid] = (scores[l.pid] || 0) + Number(l.delta || 0);
+          const lid = computeLeader();
+          if (idx === 0) {
+            curLeaderId = lid;
+            startTs = l.ts;
+          } else if (lid !== curLeaderId) {
+            pushSeg(l.ts);
+            curLeaderId = lid;
+            startTs = l.ts;
+          }
+        });
+        pushSeg(null);
+      }
+      st.leadHistory = hist.reverse();
+    }
+
     let cache = [];
     function refreshLogs() {
       cache = st.logs.concat(st.players.flatMap(p => streakInfo(p.id).awards)).sort((a, b) => b.ts - a.ts);
+      syncLeadHistory();
     }
 
     function months() {
@@ -1807,8 +1948,10 @@
 
       const rSel = document.getElementById("pRule");
       rSel.innerHTML = st.rules.map(r => {
+        const mult = wheelMultiplier(r.title);
+        const xTag = mult > 1 ? " · x2 RUOTA" : "";
         const d = r.mode === "fixed" ? `${r.fixed > 0 ? "+" : ""}${r.fixed}` : `${r.min}..${r.max}`;
-        return `<option value="${r.id}">${esc(r.title)} (${d})</option>`;
+        return `<option value="${r.id}">${esc(r.title)} (${d}${xTag})</option>`;
       }).join("");
       if (getP(keepP)) pSel.value = keepP;
       const same = st.rules.some(r => r.id === keepR);
@@ -1837,11 +1980,14 @@
         box.innerHTML = `<span class="muted">Seleziona giocatore e regola per l'anteprima</span>`;
         return;
       }
-      const delta = r.mode === "fixed" ? Number(r.fixed) : Number(document.getElementById("pVarVal").value || 0);
+      const baseDelta = r.mode === "fixed" ? Number(r.fixed) : Number(document.getElementById("pVarVal").value || 0);
+      const mult = wheelMultiplier(r.title);
+      const delta = baseDelta * mult;
       const sign = delta > 0 ? `+${delta}` : `${delta}`;
+      const wheelTag = mult > 1 ? ` <span class="pill-val pos">x2 Ruota</span>` : "";
       box.className = "live-preview own " + (delta >= 0 ? "is-pos" : "is-neg");
       box.innerHTML = `
-        <div><b>Anteprima:</b> ${sign} pt a <b>${esc(p.name)}</b> (${esc(r.title)})</div>
+        <div><b>Anteprima:</b> ${sign} pt a <b>${esc(p.name)}</b> (${esc(r.title)})${wheelTag}</div>
         <span class="pill-val ${delta >= 0 ? "pos" : "neg"}">${mLabel(m)}</span>
       `;
     }
@@ -1877,11 +2023,14 @@
 
     function addLog(pid, title, delta, m, note) {
       if (!getP(pid)) return;
+      const mult = wheelMultiplier(title);
+      const finalDelta = Number(delta) * mult;
+      const finalTitle = mult > 1 ? `${title} (x2 Ruota)` : title;
       st.logs.unshift({
         id: "l_" + Date.now() + "_" + Math.random().toString(36).slice(2, 5),
-        pid, title, delta: Number(delta), month: m || st.month, note: note || "", ts: Date.now()
+        pid, title: finalTitle, delta: finalDelta, month: m || st.month, note: note || "", ts: Date.now()
       });
-      save(); renderAll(); triggerPulse(pid, delta); pop(`${delta >= 0 ? "+" : ""}${delta}`);
+      save(); renderAll(); triggerPulse(pid, finalDelta); pop(`${finalDelta >= 0 ? "+" : ""}${finalDelta}`);
     }
 
     function fastAdd(rid) {
@@ -1893,22 +2042,68 @@
     }
 
     function renderRules() {
-      // grandezza della regola, senza segno; per le variabili conta il valore massimo possibile
+      const q = (document.getElementById("ruleSearch")?.value || "").trim().toLowerCase();
       const size = (r) => r.mode === "fixed" ? Math.abs(r.fixed) : Math.max(Math.abs(r.min), Math.abs(r.max));
-      const col = (t) => st.rules.filter(r => r.type === t).sort((a, b) => size(a) - size(b)).map(r => {
-        const v = r.mode === "fixed" ? `${r.fixed > 0 ? "+" : ""}${r.fixed}` : `${r.min}..${r.max}`;
-        return `
-          <div class="mini-row">
-            <span><b>${esc(r.title)}</b></span>
-            <div style="display:flex; align-items:center; gap:5px;">
-              <span class="pill-val ${t === "bonus" ? "pos" : "neg"}">${v}</span>
-              <button type="button" class="btn btn-s btn-xs own" onclick="rmRule('${r.id}')">✕</button>
+      const col = (t) => {
+        const items = st.rules.filter(r => {
+          if (r.type !== t) return false;
+          if (!q) return true;
+          const vStr = r.mode === "fixed" ? `${r.fixed > 0 ? "+" : ""}${r.fixed}` : `${r.min}..${r.max}`;
+          return r.title.toLowerCase().includes(q) || vStr.toLowerCase().includes(q) || r.mode.toLowerCase().includes(q);
+        }).sort((a, b) => size(a) - size(b));
+        if (!items.length) return `<div class="muted" style="margin-top:8px;">Nessuna regola trovata</div>`;
+        return items.map(r => {
+          const v = r.mode === "fixed" ? `${r.fixed > 0 ? "+" : ""}${r.fixed}` : `${r.min}..${r.max}`;
+          const mult = wheelMultiplier(r.title);
+          return `
+            <div class="mini-row">
+              <span><b>${esc(r.title)}</b>${mult > 1 ? ' <span class="pill-val pos">x2</span>' : ""}</span>
+              <div style="display:flex; align-items:center; gap:5px;">
+                <span class="pill-val ${t === "bonus" ? "pos" : "neg"}">${v}</span>
+                <button type="button" class="btn btn-s btn-xs own" onclick="rmRule('${r.id}')">✕</button>
+              </div>
             </div>
-          </div>
-        `;
-      }).join("");
+          `;
+        }).join("");
+      };
       document.getElementById("bonusCol").innerHTML = col("bonus");
       document.getElementById("malusCol").innerHTML = col("malus");
+    }
+
+    function renderWheel() {
+      const badge = document.getElementById("wheelWeekBadge");
+      const bBox = document.getElementById("wheelBonusBox");
+      const mBox = document.getElementById("wheelMalusBox");
+      const bList = document.getElementById("wheelBonusList");
+      const mList = document.getElementById("wheelMalusList");
+      const info = document.getElementById("wheelSpinInfo");
+      if (!badge || !bBox || !mBox) return;
+
+      const aw = activeWheel();
+      const bonuses = st.rules.filter(r => r.type === "bonus");
+      const maluses = st.rules.filter(r => r.type === "malus");
+
+      badge.textContent = aw.weekKey;
+      bList.textContent = bonuses.length ? "In ruota: " + bonuses.map(r => r.title).join(" · ") : "Nessun bonus disponibile";
+      mList.textContent = maluses.length ? "In ruota: " + maluses.map(r => r.title).join(" · ") : "Nessun malus disponibile";
+
+      if (aw.bRule) {
+        const val = aw.bRule.mode === "fixed" ? `${aw.bRule.fixed > 0 ? "+" : ""}${aw.bRule.fixed}` : `${aw.bRule.min}..${aw.bRule.max}`;
+        bBox.innerHTML = `<div style="font-weight:900; font-size:1rem; color:var(--blue);">${esc(aw.bRule.title)}</div><span class="pill-val pos">${val} · Vale doppio (x2)</span>`;
+      } else {
+        bBox.innerHTML = `<div class="muted">Non ancora estratto per ${aw.weekKey}</div>`;
+      }
+
+      if (aw.mRule) {
+        const val = aw.mRule.mode === "fixed" ? `${aw.mRule.fixed > 0 ? "+" : ""}${aw.mRule.fixed}` : `${aw.mRule.min}..${aw.mRule.max}`;
+        mBox.innerHTML = `<div style="font-weight:900; font-size:1rem; color:var(--red);">${esc(aw.mRule.title)}</div><span class="pill-val neg">${val} · Vale doppio (x2)</span>`;
+      } else {
+        mBox.innerHTML = `<div class="muted">Non ancora estratto per ${aw.weekKey}</div>`;
+      }
+
+      info.textContent = aw.spunAt
+        ? `Estratto il ${dtLabel(aw.spunAt)} per la settimana ${aw.weekKey}`
+        : `Estrazione casuale valida per la settimana ${aw.weekKey}`;
     }
 
     function rmRule(id) {
@@ -1918,6 +2113,9 @@
     }
 
     function renderBets() {
+      st.sLastBets = st.sLastBets || {};
+      st.mLastBets = st.mLastBets || {};
+
       const who = document.getElementById("bActor");
       const cur = who.value || st.me || st.players[0]?.id;
       who.innerHTML = st.players.map(p => `<option value="${p.id}">${esc(p.name)}</option>`).join("");
@@ -1932,6 +2130,8 @@
       const opts = st.players.map(p => `<option value="${p.id}">${esc(p.name)}</option>`).join("");
       document.getElementById("sTarget").innerHTML = opts;
       document.getElementById("mTarget").innerHTML = opts;
+      document.getElementById("sLastTarget").innerHTML = opts;
+      document.getElementById("mLastTarget").innerHTML = opts;
 
       const wid = who.value, mVal = mSel.value;
       const sb = st.sBets[wid];
@@ -1942,10 +2142,20 @@
       document.getElementById("mInfo").textContent = mb ? `→ ${getP(mb)?.name || ""}` : "";
       document.getElementById("mBox").classList.toggle("hidden", Boolean(mb));
 
+      const slb = st.sLastBets[wid];
+      document.getElementById("sLastInfo").textContent = slb ? `→ ${getP(slb)?.name || ""}` : "";
+      document.getElementById("sLastBox").classList.toggle("hidden", Boolean(slb));
+
+      const mlb = (st.mLastBets[mVal] || {})[wid];
+      document.getElementById("mLastInfo").textContent = mlb ? `→ ${getP(mlb)?.name || ""}` : "";
+      document.getElementById("mLastBox").classList.toggle("hidden", Boolean(mlb));
+
       document.getElementById("betsRecap").innerHTML = st.players.map(p => {
         const a = getP(st.sBets[p.id])?.name || "-";
         const b = getP((st.mBets[mVal] || {})[p.id])?.name || "-";
-        return `<div class="mini-row"><b>${esc(p.name)}</b><span class="muted">Totale: ${esc(a)} · Mese: ${esc(b)}</span></div>`;
+        const al = getP(st.sLastBets[p.id])?.name || "-";
+        const bl = getP((st.mLastBets[mVal] || {})[p.id])?.name || "-";
+        return `<div class="mini-row"><b>${esc(p.name)}</b><span class="muted" style="text-align:right;">1° Tot: ${esc(a)} · 1° Mese: ${esc(b)}<br/>Ultimo Tot: ${esc(al)} · Ultimo Mese: ${esc(bl)}</span></div>`;
       }).join("");
     }
 
@@ -1954,6 +2164,21 @@
       document.getElementById("overallLead").innerHTML = l
         ? `<div style="display:flex; align-items:center; justify-content:space-between; gap:8px;"><b>${esc(l.p.name)}</b><span class="pill-val pos">${l.pts} pt</span></div>`
         : "";
+
+      const hist = st.leadHistory || [];
+      document.getElementById("leadTimeline").innerHTML = hist.length
+        ? hist.map((h, idx) => {
+          const isOverTake = idx < hist.length - 1;
+          return `<div class="mini-row">
+            <div>
+              <b>${esc(h.name)}</b>
+              <span class="muted"> · ${h.fromLabel} → ${h.toLabel}</span>
+            </div>
+            <span class="pill-val ${idx === 0 ? "pos" : "neg"}">${idx === 0 ? "In vetta" : (isOverTake ? "Sorpassato" : "Tappa")}</span>
+          </div>`;
+        }).join("")
+        : `<div class="muted">Nessun movimento registrato per la vetta</div>`;
+
       if (!document.getElementById("closeM").value) document.getElementById("closeM").value = st.month;
       document.getElementById("winList").innerHTML = st.winners.map(w =>
         `<div class="mini-row"><span><b>${mLabel(w.month)}</b> · ${esc(w.name)}</span><span class="pill-val pos">${w.pts}</span></div>`
@@ -2048,8 +2273,8 @@
       let avg = "0.0";
       if (list.length) {
         const ts = list.map(x => x.ts);
-        const w = Math.max(1, (Math.max(...ts, Date.now()) - Math.min(...ts)) / (7 * 86400000));
-        avg = (r.pts / w).toFixed(1);
+        const d = Math.max(1, (Math.max(...ts, Date.now()) - Math.min(...ts)) / 86400000);
+        avg = (r.pts / d).toFixed(1);
       }
       const mPos = months().map(m => mRank(m).find(x => x.p.id === p.id)?.pos).filter(Boolean);
       const best = mPos.length ? Math.min(...mPos) : r.pos;
@@ -2073,7 +2298,7 @@
                 ${r.pos}° posto
                 ${r.pos === 1 ? '<svg class="ico" role="img" aria-label="Primo in classifica" viewBox="0 0 24 24" style="width:20px; height:20px; color:var(--blue);"><path d="M8 21h8M12 15v6M7 4h10v6a5 5 0 0 1-10 0V4zM7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3"/></svg>' : ""}
               </div>
-              <div class="muted">${won.length ? "Mesi vinti: " + won.join(", ") : ""}</div>
+              ${won.length ? `<div style="display:flex; flex-wrap:wrap; gap:4px; margin-top:4px; align-items:center;"><span class="muted">Mesi vinti:</span>${won.map(wn => `<span class="pill-val pos">${esc(wn)}</span>`).join("")}</div>` : ""}
             </div>
           </div>
           <button type="button" class="btn btn-s btn-xs own" onclick="st.me='${p.id}'; save(); pop('Attivo');">Profilo attivo</button>
@@ -2081,7 +2306,7 @@
         <div class="stats">
           <div class="stat"><div class="l">Bonus</div><div class="v" style="color:var(--blue);">+${r.bonus}</div></div>
           <div class="stat"><div class="l">Malus</div><div class="v" style="color:var(--red);">-${r.malus}</div></div>
-          <div class="stat"><div class="l">Media/sett</div><div class="v">${avg}</div></div>
+          <div class="stat"><div class="l">Media/giorno</div><div class="v">${avg}</div></div>
           <div class="stat"><div class="l">Min/Max pos</div><div class="v">${best}°/${worst}°</div></div>
         </div>
         ${extraStats(p.id)}
@@ -2320,7 +2545,7 @@
       const chip = document.getElementById("roleChip");
       chip.className = "role-pill " + st.role;
       chip.textContent = owner ? "Admin" : "Sola lettura";
-      renderRank(); renderPts(); renderRules(); renderBets(); renderWin(); renderPr(); renderHist();
+      renderRank(); renderPts(); renderRules(); renderWheel(); renderBets(); renderWin(); renderPr(); renderHist();
       document.body.classList.toggle("ro", !canPts());
     }
 
@@ -2402,6 +2627,28 @@
       save(); e.target.reset(); document.getElementById("ruleForm").classList.add("hidden"); renderAll();
     });
 
+    document.getElementById("ruleSearch").addEventListener("input", renderRules);
+    document.getElementById("btnClearRuleSearch").addEventListener("click", () => {
+      document.getElementById("ruleSearch").value = "";
+      renderRules();
+    });
+
+    document.getElementById("btnSpinWheel").addEventListener("click", () => {
+      if (!canPts()) { pop("Solo Admin"); return; }
+      const bonuses = st.rules.filter(r => r.type === "bonus");
+      const maluses = st.rules.filter(r => r.type === "malus");
+      if (!bonuses.length || !maluses.length) { pop("Servono almeno 1 bonus e 1 malus"); return; }
+      const pickB = bonuses[Math.floor(Math.random() * bonuses.length)];
+      const pickM = maluses[Math.floor(Math.random() * maluses.length)];
+      st.wheel = {
+        weekKey: currentWeekKey(),
+        bonusRuleId: pickB.id,
+        malusRuleId: pickM.id,
+        spunAt: Date.now()
+      };
+      save(); renderAll(); pop("Ruote estratte (x2)");
+    });
+
     document.getElementById("bActor").addEventListener("change", renderBets);
     document.getElementById("bMonth").addEventListener("change", renderBets);
     document.getElementById("sLock").addEventListener("click", () => {
@@ -2416,30 +2663,58 @@
       if (st.mBets[m][w]) return;
       st.mBets[m][w] = t; save(); renderBets(); pop("Bloccata");
     });
+    document.getElementById("sLastLock").addEventListener("click", () => {
+      st.sLastBets = st.sLastBets || {};
+      const w = document.getElementById("bActor").value, t = document.getElementById("sLastTarget").value;
+      if (!canPts() || !w || !t || st.sLastBets[w]) return;
+      st.sLastBets[w] = t; save(); renderBets(); pop("Bloccata");
+    });
+    document.getElementById("mLastLock").addEventListener("click", () => {
+      st.mLastBets = st.mLastBets || {};
+      const w = document.getElementById("bActor").value, m = document.getElementById("bMonth").value, t = document.getElementById("mLastTarget").value;
+      if (!canPts() || !w || !m || !t) return;
+      st.mLastBets[m] = st.mLastBets[m] || {};
+      if (st.mLastBets[m][w]) return;
+      st.mLastBets[m][w] = t; save(); renderBets(); pop("Bloccata");
+    });
 
     document.getElementById("btnCloseM").addEventListener("click", () => {
       if (!isAdm()) { pop("Solo Admin"); return; }
       const m = document.getElementById("closeM").value || st.month;
       if (st.closedM.includes(m)) return;
-      const win = mRank(m)[0];
+      const mRows = mRank(m);
+      const win = mRows[0];
+      const lastP = mRows.length > 1 ? mRows[mRows.length - 1] : null;
       if (!win) return;
       st.closedM.push(m);
       st.winners.unshift({ month: m, pid: win.p.id, name: win.p.name, pts: win.pts });
       Object.entries(st.mBets[m] || {}).forEach(([b, t]) => {
         if (t === win.p.id) st.logs.unshift({ id: "bm_" + Date.now() + "_" + b, pid: b, title: "Bonus mese", delta: 1, month: m, note: "", ts: Date.now() });
       });
+      if (lastP) {
+        Object.entries((st.mLastBets || {})[m] || {}).forEach(([b, t]) => {
+          if (t === lastP.p.id) st.logs.unshift({ id: "bml_" + Date.now() + "_" + b, pid: b, title: "Bonus ultimo posto mese", delta: 1, month: m, note: "", ts: Date.now() });
+        });
+      }
       save(); renderAll(); pop(win.p.name);
     });
 
     document.getElementById("btnCloseS").addEventListener("click", () => {
       if (!isAdm() || st.closedS) { pop(isAdm() ? "Già chiusa" : "Solo Admin"); return; }
-      const champ = tRank()[0];
+      const tRows = tRank();
+      const champ = tRows[0];
+      const lastP = tRows.length > 1 ? tRows[tRows.length - 1] : null;
       if (!champ) return;
       st.closedS = true;
       st.champ = { id: champ.p.id, name: champ.p.name, pts: champ.pts };
       Object.entries(st.sBets || {}).forEach(([b, t]) => {
         if (t === champ.p.id) st.logs.unshift({ id: "bs_" + Date.now() + "_" + b, pid: b, title: "Bonus stagione", delta: 5, month: st.month, note: "", ts: Date.now() });
       });
+      if (lastP) {
+        Object.entries(st.sLastBets || {}).forEach(([b, t]) => {
+          if (t === lastP.p.id) st.logs.unshift({ id: "bsl_" + Date.now() + "_" + b, pid: b, title: "Bonus ultimo posto totale", delta: 5, month: st.month, note: "", ts: Date.now() });
+        });
+      }
       save(); renderAll(); pop(champ.p.name);
     });
 
